@@ -1,2 +1,89 @@
 @import "tailwindcss";
 @import "./style.css";
+
+@theme {
+  /* Colors */
+  --color-background: oklch(0.9796 0.010054 32.5157);
+  --color-foreground: oklch(0.249 0.0204 236.59);
+
+  --color-card: oklch(0.9796 0.010054 32.5157);
+  --color-card-foreground: oklch(0.249 0.0204 236.59);
+
+  --color-popover: oklch(0.9796 0.010054 32.5157);
+  --color-popover-foreground: oklch(0.249 0.0204 236.59);
+
+  --color-primary: oklch(0.6294 0.2101 29.77);
+  --color-primary-foreground: oklch(0.9796 0.010054 32.5157);
+
+  --color-secondary: oklch(0.269 0 0);
+  --color-secondary-foreground: oklch(0.9796 0.010054 32.5157);
+
+  --color-muted: oklch(0.269 0 360);
+  --color-muted-foreground: oklch(0.708 0 0);
+
+  --color-accent: oklch(0.371 0 0);
+  --color-accent-foreground: oklch(0.985 0 0);
+
+  --color-destructive: oklch(0.704 0.191 22.216);
+  --color-destructive-foreground: oklch(0.985 0 0);
+
+  --color-border: oklch(0.8785 0.0047 258.33);
+  --color-input: oklch(0.9366 0.0017 247.84);
+  --color-ring: oklch(0.556 0 0);
+
+  /* Chart colors */
+  --color-chart-1: oklch(87% 0 0);
+  --color-chart-2: oklch(70.8% 0 0);
+  --color-chart-3: oklch(55.6% 0 0);
+  --color-chart-4: oklch(43.9% 0 0);
+  --color-chart-5: oklch(37.1% 0 0);
+
+  /* Sidebar Colors */
+  --color-sidebar: oklch(0.249 0.0204 236.59);
+  --color-sidebar-foreground: oklch(0.9796 0.010054 32.5157);
+  --color-sidebar-primary: oklch(0.6294 0.2101 29.77);
+  --color-sidebar-primary-foreground: oklch(0.9796 0.010054 32.5157);
+  --color-sidebar-accent: oklch(0.269 0 0);
+  --color-sidebar-accent-foreground: oklch(0.985 0 0);
+  --color-sidebar-border: oklch(1 0 0 / 10%);
+  --color-sidebar-ring: oklch(0.439 0 0);
+
+  --color-header: oklch(0.249 0.0204 236.59);
+  --color-header-foreground: oklch(0.9796 0.010054 32.5157);
+
+  --color-footer: oklch(0.145 0 0);
+  --color-footer-foreground: oklch(0.985 0 0);
+
+  --color-code: oklch(0.2 0 0);
+  --color-code-foreground: oklch(0.708 0 0);
+  --color-code-highlight: oklch(0.27 0 0);
+  --color-code-number: oklch(0.72 0 0);
+  --color-code-selection: oklch(0.922 0 0);
+  --color-code-border: oklch(1 0 0 / 10%);
+
+  --radius: 0.5rem;
+
+  /* Fonts */
+  --display-family: "Fira Sans", sans-serif;
+  --body-family: "Raleway", sans-serif;
+}
+
+@theme inline {
+  --font-display-family: var(--display-family);
+  --font-display-weight: 700;
+
+  --font-body-family: var(--body-family);
+  --font-body-weight: 400;
+}
+
+/* Header font */
+@utility font-display {
+  font-family: var(--font-display-family);
+  font-weight: var(--font-display-weight);
+}
+
+/* Body font */
+@utility font-body {
+  font-family: var(--font-body-family);
+  font-weight: var(--font-body-weight);
+}

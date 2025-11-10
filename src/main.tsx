@@ -3,7 +3,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import queryClient from "./app/config/queryClient.ts";
+import queryClient from "./app/config/query.client.ts";
 import { mainRouter } from "./app/router/main.route.tsx";
 import "./shared/styles/index.css";
 
