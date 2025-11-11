@@ -3,7 +3,6 @@ import { createBrowserRouter } from "react-router-dom";
 import { adminRoutes } from "./segments/admin.routes";
 import { customerRoutes } from "./segments/customer.routes";
 import { riderRoutes } from "./segments/rider.routes";
-
 const routes: RouteObject[] = [
   customerRoutes,
   adminRoutes,
@@ -11,7 +10,7 @@ const routes: RouteObject[] = [
   {
     path: "*",
     lazy: async () => {
-      const not_found = await import("../../shared/pages/errors/NotFoundPage");
+      const not_found = await import("@/pages/NotFoundPage");
       return {
         Component: not_found.default,
       };
