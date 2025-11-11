@@ -137,7 +137,7 @@
   --spacing-256: 16rem;
 
   /* Container width */
-  --max-w-screen-xl: 80rem; /* 1280px */
+  --max-w-screen-xl: 90rem; /* 1440px */
 }
 
 @theme inline {
@@ -167,24 +167,23 @@
   max-width: var(--max-w-screen-xl);
   padding-inline: var(--spacing-16);
 
-  @variant lg {
-    padding-inline: var(--spacing-48);
+  @variant sm {
+    padding-inline: var(--spacing-24);
   }
 
   @variant md {
     padding-inline: var(--spacing-32);
   }
-}
 
-/* Buttons */
-@utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 24px 32px;
-  border-radius: var(--radius);
-  font-weight: 600;
-  /* transition: background-color 0.15s, box-shadow 0.15s; */
-  cursor: pointer;
+  @variant lg {
+    padding-inline: var(--spacing-40);
+  }
+
+  @variant xl {
+    padding-inline: var(--spacing-56);
+  }
+
+  @variant 2xl {
+    padding-inline: var(--spacing-80);
+  }
 }
