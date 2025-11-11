@@ -4,3 +4,20 @@
 body {
   background-color: var(--color-background);
 }
+.no-bg,
+.no-bg:focus,
+.no-bg:active,
+.no-bg:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ensure menu links are block-level and vertically aligned */
+.navigation-menu a,
+.navigation-menu .block {
+  display: block;
+}
+
+/* small utility: control grid width if w-124 is custom */
+.w-124 { width: 31rem; } /* adjust to your design */

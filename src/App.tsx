@@ -1,9 +1,15 @@
+import { Outlet } from "react-router-dom";
+import HeaderNavigation from "./modules/customer/layouts/HeaderNavigation";
+
 function App() {
   return (
-    <>
-      <h1 className="text-2xl text-primary font-body">Hello</h1>
-    </>
-  )
+    <div className="flex flex-col min-h-screen">
+      <HeaderNavigation />
+      <main className="main-container flex-1">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;

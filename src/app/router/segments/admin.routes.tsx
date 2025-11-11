@@ -1,9 +1,9 @@
 import type { RouteObject } from "react-router-dom";
 
-export const customerRoutes: RouteObject = {
-  path: "/",
+export const adminRoutes: RouteObject = {
+  path: "/admin",
   lazy: async () => {
-    const layout = await import("../../App");
+    const layout = await import("../../../shared/layouts/admin.layout");
     return {
       Component: layout.default,
     };

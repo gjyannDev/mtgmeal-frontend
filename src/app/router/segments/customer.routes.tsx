@@ -1,0 +1,20 @@
+import type { RouteObject } from "react-router-dom";
+
+export const customerRoutes: RouteObject = {
+  path: "/",
+  lazy: async () => {
+    const layout = await import("../../../App");
+    return {
+      Component: layout.default,
+    };
+  },
+  children: [
+    {
+      path: "/signin",
+      lazy: async () => ({
+        Component: (await import("../../../modules/user/pages/SignInPage"))
+          .default,
+      }),
+    },
+  ],
+};
