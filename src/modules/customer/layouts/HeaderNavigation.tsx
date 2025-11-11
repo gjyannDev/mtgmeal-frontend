@@ -28,7 +28,7 @@ export default function HeaderNavigation() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 main-container py-8">
+    <header className="sticky top-0 z-50 main-container py-16">
       <div className="flex items-center justify-between">
         <Link to="/">
           <img src={Logo} alt="MTG Meal Logo" className="w-132 " />
@@ -61,9 +61,7 @@ export default function HeaderNavigation() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>
-                  Meal Plans
-                </NavigationMenuTrigger>
+                <NavigationMenuTrigger>Meal Plans</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[556px]">
                     {meal_plans.map((meal) => (
@@ -107,7 +105,7 @@ export default function HeaderNavigation() {
               <ShoppingBag />
               <User />
             </div>
-            <Button variant="outline" className="btn btn-primary">
+            <Button variant="default" size="md">
               <Link to="">Order Now</Link>
             </Button>
           </div>
