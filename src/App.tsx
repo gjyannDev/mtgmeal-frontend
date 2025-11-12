@@ -8,7 +8,7 @@ function App() {
       <HeaderNavigation />
       <main className="main-container flex-1">
         <Outlet />
-      </main>
+      </main> 
       <FooterNavigation />
     </div>
   );

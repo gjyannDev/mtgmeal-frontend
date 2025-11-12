@@ -2,8 +2,6 @@
 @import "./style.css";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme {
   /* Colors */
   --color-background: oklch(0.9796 0.010054 32.5157);
@@ -138,6 +136,9 @@
 
   /* Container width */
   --max-w-screen-xl: 90rem; /* 1440px */
+
+  --color-black-secondary: #414651;
+  --color-placeholder: #717680;
 }
 
 @theme inline {
@@ -186,4 +187,20 @@
   @variant 2xl {
     padding-inline: var(--spacing-80);
   }
+}
+
+@utility text-white {
+  color: var(--color-background);
+}
+
+@utility text-black {
+  color: var(--color-foreground);
+}
+
+@utility text-black-secondary {
+  color: var(--color-black-secondary);
+}
+
+@utility text-placeholder {
+  color: var(--color-placeholder);
 }

@@ -28,7 +28,7 @@ export default function HeaderNavigation() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 main-container py-16">
+    <header className="top-0 z-50 main-container py-16">
       <div className="flex items-center justify-between">
         <Link to="/">
           <img src={Logo} alt="MTG Meal Logo" className="w-132 " />
