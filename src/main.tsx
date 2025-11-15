@@ -21,7 +21,7 @@ createRoot(document.getElementById("root")!).render(
         closeOnClick
         pauseOnHover={false}
         draggable
-        theme="colored"
+        theme="dark"
       />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

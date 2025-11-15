@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { signInSchema, signUpSchema } from "../user.schema";
+import { signInSchema, type signUpSchema } from "../user.schema";
 
 export type UserRole = "customer" | "admin" | "rider" | "kitchen";
 
@@ -10,6 +10,10 @@ export interface SignInPageProps {
 export interface SignInParams {
   email: string;
   password: string;
+}
+
+export interface SignUpParams extends SignInParams {
+  confirmPassword: string;
 }
 
 export interface SignInResponse {

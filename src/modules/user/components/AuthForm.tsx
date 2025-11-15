@@ -13,8 +13,12 @@ import { useForm } from "react-hook-form";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
-import { useSignIn } from "../hooks/user.hooks";
-import type { AuthValues } from "../types/user.types";
+import { useSignIn, useSignUp } from "../hooks/user.hooks";
+import type {
+  AuthValues,
+  SignInParams,
+  SignUpParams,
+} from "../types/user.types";
 import { signInSchema, signUpSchema } from "../user.schema";
 
 export default function AuthForm() {
@@ -33,15 +37,28 @@ export default function AuthForm() {
     formState: { errors, isSubmitting },
   } = form;
 
-  const { mutate: signIn, isPending } = useSignIn();
+  const { mutate: signIn, isPending: isSigningIn } = useSignIn();
+  const { mutate: signUp, isPending: isSigningUp } = useSignUp();
 
   const handleOnSubmit = (data: z.infer<typeof schema>) => {
-    signIn(data, {
+    if (!formType) {
+      signIn(data as SignInParams, {
+        onSuccess: () => {
+          toast.success("Welcome back!");
+        },
+        onError: () => {
+          toast.error("Sign in failed! Please check your credentials.");
+        },
+      });
+      return;
+    }
+
+    signUp(data as SignUpParams, {
       onSuccess: () => {
-        toast.success("Welcome back!");
+        toast.success("Account created!");
       },
       onError: () => {
-        toast.error("Sign in failed! Please check your credentials.");
+        toast.error("Sign up failed! Please check your credentials.");
       },
     });
   };
@@ -112,9 +129,9 @@ export default function AuthForm() {
         variant="default"
         size="sm"
         className="w-full"
-        disabled={isPending}
+        disabled={isSigningIn || isSigningUp || isSubmitting}
       >
-        {isPending
+        {isSigningIn || isSigningUp || isSubmitting
           ? formType
             ? "Signing up..."
             : "Signing in..."
