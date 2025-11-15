@@ -16,5 +16,12 @@ export const customerRoutes: RouteObject = {
           .default,
       }),
     },
+    {
+      path: "/signup",
+      lazy: async () => ({
+        Component: (await import("../../../modules/user/pages/SignUpPage"))
+          .default,
+      }),
+    },
   ],
 };
