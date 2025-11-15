@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
 import { useSignIn, useSignUp } from "../hooks/user.hooks";
@@ -24,6 +24,7 @@ import { signInSchema, signUpSchema } from "../user.schema";
 export default function AuthForm() {
   const { pathname } = useLocation();
   const formType = pathname.startsWith("/signup");
+  const navigate = useNavigate();
 
   const schema = formType ? signUpSchema : signInSchema;
 
@@ -56,6 +57,7 @@ export default function AuthForm() {
     signUp(data as SignUpParams, {
       onSuccess: () => {
         toast.success("Account created!");
+        navigate("/email/verify");
       },
       onError: () => {
         toast.error("Sign up failed! Please check your credentials.");

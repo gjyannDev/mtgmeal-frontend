@@ -8,7 +8,7 @@ export default function SignUpPage() {
       <div className="w-full max-w-md p-6">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-xl text-black text-center">
-            Welcome To MTG Meal
+            Welcome to MTG Meal
           </h1>
           <p className="font-body text-sm text-center text-black-secondary">
             Almost there! Just enter your details

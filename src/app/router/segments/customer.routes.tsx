@@ -23,5 +23,20 @@ export const customerRoutes: RouteObject = {
           .default,
       }),
     },
+    {
+      path: "/email/verify/:code",
+      lazy: async () => ({
+        Component: (await import("../../../modules/user/pages/VerifyEmailPage"))
+          .default,
+      }),
+    },
+    {
+      path: "/email/verify",
+      lazy: async () => ({
+        Component: (
+          await import("../../../modules/user/pages/PendingVerifyEmailPage")
+        ).default,
+      }),
+    },
   ],
 };

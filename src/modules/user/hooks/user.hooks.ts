@@ -1,10 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
-import { customerSignUp, userSignIn } from "../services/user.services";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  customerSignUp,
+  userSignIn,
+  verifyEmail,
+} from "../services/user.services";
 
 export const useSignIn = () => {
   return useMutation({
     mutationFn: userSignIn,
-    onSuccess: (data) => {},
     onError: (err) => {
       console.error(err);
     },
@@ -14,9 +17,15 @@ export const useSignIn = () => {
 export const useSignUp = () => {
   return useMutation({
     mutationFn: customerSignUp,
-    onSuccess: (data) => {},
     onError: (err) => {
       console.error(err);
     },
+  });
+};
+
+export const useVerifyEmail = (verificationCode: string) => {
+  return useQuery({
+    queryKey: ["emailVerification", verificationCode],
+    queryFn: () => verifyEmail(verificationCode),
   });
 };

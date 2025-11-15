@@ -37,3 +37,9 @@ export const customerSignUp = async ({
 
   return data;
 };
+
+export const verifyEmail = async (verificationCode: string) => {
+  const res = await api.get(`/auth/email/verify/${verificationCode}`);
+
+  return res;
+};

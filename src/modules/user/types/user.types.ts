@@ -23,6 +23,6 @@ export interface SignInResponse {
 
 type SignInValues = z.infer<typeof signInSchema>;
 type SignUpValues = z.infer<typeof signUpSchema>;
-// make confirmPassword optional so register accepts it for sign-in or sign-up
+
 export type AuthValues = SignInValues &
   Partial<Pick<SignUpValues, "confirmPassword">>;
