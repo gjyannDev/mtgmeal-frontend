@@ -3,6 +3,12 @@ import { signInSchema, type signUpSchema } from "../user.schema";
 
 export type UserRole = "customer" | "admin" | "rider" | "kitchen";
 
+type SignInValues = z.infer<typeof signInSchema>;
+type SignUpValues = z.infer<typeof signUpSchema>;
+
+export type AuthValues = SignInValues &
+  Partial<Pick<SignUpValues, "confirmPassword">>;
+
 export interface SignInPageProps {
   role?: UserRole;
 }
@@ -16,13 +22,14 @@ export interface SignUpParams extends SignInParams {
   confirmPassword: string;
 }
 
+export type ForgotPasswordParams = Pick<SignInParams, "email">;
+
 export interface SignInResponse {
   success: boolean;
   message: string;
 }
 
-type SignInValues = z.infer<typeof signInSchema>;
-type SignUpValues = z.infer<typeof signUpSchema>;
-
-export type AuthValues = SignInValues &
-  Partial<Pick<SignUpValues, "confirmPassword">>;
+export interface ResetPasswordResponse {
+  verificationCode: string;
+  password: string;
+}

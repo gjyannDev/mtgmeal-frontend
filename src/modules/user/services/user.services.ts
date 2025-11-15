@@ -1,5 +1,9 @@
 import api from "@/app/config/axios.client";
-import type { SignInParams, SignUpParams } from "../types/user.types";
+import type {
+  ResetPasswordResponse,
+  SignInParams,
+  SignUpParams,
+} from "../types/user.types";
 
 export const userSignIn = async ({ email, password }: SignInParams) => {
   const params = {
@@ -40,6 +44,26 @@ export const customerSignUp = async ({
 
 export const verifyEmail = async (verificationCode: string) => {
   const res = await api.get(`/auth/email/verify/${verificationCode}`);
+
+  return res;
+};
+
+export const sendPasswordResetEmail = async (email: string) => {
+  const res = await api.post("/auth/password/forgot", { email });
+
+  return res;
+};
+
+export const resetPassword = async ({
+  verificationCode,
+  password,
+}: ResetPasswordResponse) => {
+  const params = {
+    verificationCode: verificationCode,
+    password: password,
+  };
+
+  const res = await api.post("/auth/password/reset", params);
 
   return res;
 };

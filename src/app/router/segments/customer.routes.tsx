@@ -34,7 +34,31 @@ export const customerRoutes: RouteObject = {
       path: "/email/verify",
       lazy: async () => ({
         Component: (
-          await import("../../../modules/user/pages/PendingVerifyEmailPage")
+          await import("../../../modules/user/pages/EmailSentPage")
+        ).default,
+      }),
+    },
+    {
+      path: "/password/forgot",
+      lazy: async () => ({
+        Component: (
+          await import("../../../modules/user/pages/ForgotPasswordPage")
+        ).default,
+      }),
+    },
+    {
+      path: "/email/reset",
+      lazy: async () => ({
+        Component: (
+          await import("../../../modules/user/pages/EmailSentPage")
+        ).default,
+      }),
+    },
+    {
+      path: "/password/reset",
+      lazy: async () => ({
+        Component: (
+          await import("../../../modules/user/pages/EmailSentPage")
         ).default,
       }),
     },

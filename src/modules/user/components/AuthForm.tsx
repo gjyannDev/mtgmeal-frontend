@@ -98,12 +98,12 @@ export default function AuthForm() {
               className="placeholder:text-sm placeholder:text-placeholder"
               {...register("password")}
             />
+            <FieldError>{errors.password?.message}</FieldError>
             {!formType && (
               <FieldDescription className="text-black-secondary">
-                <Link to="">Forgot Password?</Link>
+                <Link to="/password/forgot">Forgot Password?</Link>
               </FieldDescription>
             )}
-            <FieldError>{errors.password?.message}</FieldError>
           </Field>
 
           {/* Confirm Password */}
