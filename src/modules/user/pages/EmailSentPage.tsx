@@ -30,7 +30,7 @@ export default function PendingVerifyEmailPage() {
         </p>
 
         <Button variant="default" size="sm" className="">
-          <Link to="">Resend Email</Link>
+          <Link to="/password/forgot">Resend Email</Link>
         </Button>
       </div>
     </section>

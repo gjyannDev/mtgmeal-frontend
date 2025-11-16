@@ -36,5 +36,14 @@ export const signUpSchema = signInSchema
   });
 
 export const sendPasswordResetEmailSchema = z.object({
-  email: email
-})
+  email: email,
+});
+
+export const resetPasswordSchema = signUpSchema
+  .omit({
+    email: true,
+    password: true,
+  })
+  .extend({
+    newPassword: password,
+  });

@@ -33,3 +33,5 @@ export interface ResetPasswordResponse {
   verificationCode: string;
   password: string;
 }
+
+export type ResetPasswordParams = ResetPasswordResponse

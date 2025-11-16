@@ -86,7 +86,7 @@ export default function ForgotPasswordPage() {
                 className="w-full mt-24"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Resetting Password" : "Reset Password"}
+                {isSubmitting ? "Sending Email" : "Send Email"}
               </Button>
             </form>
           </CardContent>
