@@ -1,4 +1,5 @@
 import type { RouteObject } from "react-router-dom";
+import { authRoutes } from "./auth.routes";
 
 export const customerRoutes: RouteObject = {
   path: "/",
@@ -9,13 +10,7 @@ export const customerRoutes: RouteObject = {
     };
   },
   children: [
-    {
-      path: "/signin",
-      lazy: async () => ({
-        Component: (await import("../../../modules/user/pages/SignInPage"))
-          .default,
-      }),
-    },
+    ...authRoutes,
     {
       path: "/signup",
       lazy: async () => ({
@@ -24,40 +19,10 @@ export const customerRoutes: RouteObject = {
       }),
     },
     {
-      path: "/email/verify/:code",
+      path: "/profile",
       lazy: async () => ({
-        Component: (await import("../../../modules/user/pages/VerifyEmailPage"))
+        Component: (await import("@/modules/customer/pages/UserProfilePage"))
           .default,
-      }),
-    },
-    {
-      path: "/email/verify",
-      lazy: async () => ({
-        Component: (await import("../../../modules/user/pages/EmailSentPage"))
-          .default,
-      }),
-    },
-    {
-      path: "/password/forgot",
-      lazy: async () => ({
-        Component: (
-          await import("../../../modules/user/pages/ForgotPasswordPage")
-        ).default,
-      }),
-    },
-    {
-      path: "/email/reset",
-      lazy: async () => ({
-        Component: (await import("../../../modules/user/pages/EmailSentPage"))
-          .default,
-      }),
-    },
-    {
-      path: "/password/reset",
-      lazy: async () => ({
-        Component: (
-          await import("../../../modules/user/pages/ResetPasswordPage")
-        ).default,
       }),
     },
   ],

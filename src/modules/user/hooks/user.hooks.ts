@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   customerSignUp,
+  getUser,
   resetPassword,
   sendPasswordResetEmail,
   userSignIn,
   verifyEmail,
 } from "../services/user.services";
-import type { ResetPasswordParams } from "../types/user.types";
+import type { AuthUser, ResetPasswordParams } from "../types/user.types";
 
 export const useSignIn = () => {
   return useMutation({
@@ -51,3 +52,13 @@ export const useResetUserPassword = () => {
     },
   });
 };
+
+export const useAuthUser = (opts = {}) => {
+  return useQuery<AuthUser>({
+    queryKey: ["auth"],
+    queryFn: getUser,
+    staleTime: Infinity,
+    ...opts,
+  });
+};
+  

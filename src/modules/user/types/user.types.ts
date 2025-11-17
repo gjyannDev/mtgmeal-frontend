@@ -34,4 +34,14 @@ export interface ResetPasswordResponse {
   password: string;
 }
 
-export type ResetPasswordParams = ResetPasswordResponse
+export type ResetPasswordParams = ResetPasswordResponse;
+
+export type AuthUser = {
+  _id: string;
+  email: string;
+  verified: boolean;
+  role: "customer" | "admin" | "rider";
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+};

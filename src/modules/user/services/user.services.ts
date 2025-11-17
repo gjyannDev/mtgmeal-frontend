@@ -67,3 +67,9 @@ export const resetPassword = async ({
 
   return res;
 };
+
+export const getUser = async () => {
+  const res = await api.get("/user");
+
+  return res;
+};
