@@ -16,13 +16,13 @@ TokenRefreshClient.interceptors.response.use((response) => response.data);
 const API = axios.create(options);
 
 API.interceptors.response.use(
-  (response) => response.data,
+  (response) => response,
   async (error) => {
     const { config, response } = error;
     const { status, data } = response || {};
 
     // try to refresh the access token behind the scenes
-    if (status === UNAUTHORIZED && data?.errorCode === "InvalidAccessToken") {
+    if (status === UNAUTHORIZED && data?.errorCode === "AUTH_INVALID_ACCESS_TOKEN") {
       try {
         // refresh the access token, then retry the original request
         await TokenRefreshClient.get("/auth/refresh");

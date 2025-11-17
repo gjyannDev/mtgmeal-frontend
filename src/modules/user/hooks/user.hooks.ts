@@ -61,4 +61,3 @@ export const useAuthUser = (opts = {}) => {
     ...opts,
   });
 };
-  

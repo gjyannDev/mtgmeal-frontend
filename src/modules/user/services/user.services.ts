@@ -4,7 +4,7 @@ import type {
   SignInParams,
   SignUpParams,
 } from "../types/user.types";
-
+  
 export const userSignIn = async ({ email, password }: SignInParams) => {
   const params = {
     email: email,
@@ -12,7 +12,7 @@ export const userSignIn = async ({ email, password }: SignInParams) => {
   };
 
   const res = await api.post("/auth/signin", params);
-  const data = res?.data ?? res;
+  const data = res.data;
 
   if (!data && data.success === false) {
     throw new Error(data.message || "Sign in failed");
@@ -33,7 +33,7 @@ export const customerSignUp = async ({
   };
 
   const res = await api.post("/auth/signup", params);
-  const data = res?.data ?? res;
+  const data = res.data;
 
   if (!data && data.success === false) {
     throw new Error(data.message || "Sign up failed");
@@ -45,13 +45,13 @@ export const customerSignUp = async ({
 export const verifyEmail = async (verificationCode: string) => {
   const res = await api.get(`/auth/email/verify/${verificationCode}`);
 
-  return res;
+  return res.data;
 };
 
 export const sendPasswordResetEmail = async (email: string) => {
   const res = await api.post("/auth/password/forgot", { email });
 
-  return res;
+  return res.data;
 };
 
 export const resetPassword = async ({
@@ -65,11 +65,11 @@ export const resetPassword = async ({
 
   const res = await api.post("/auth/password/reset", params);
 
-  return res;
+  return res.data;
 };
 
 export const getUser = async () => {
   const res = await api.get("/user");
 
-  return res;
+  return res.data;
 };
