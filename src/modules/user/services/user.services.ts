@@ -1,10 +1,11 @@
 import api from "@/app/config/axios.client";
 import type {
+  AuthUser,
   ResetPasswordResponse,
   SignInParams,
   SignUpParams,
 } from "../types/user.types";
-  
+
 export const userSignIn = async ({ email, password }: SignInParams) => {
   const params = {
     email: email,
@@ -68,7 +69,7 @@ export const resetPassword = async ({
   return res.data;
 };
 
-export const getUser = async () => {
+export const getUser = async (): Promise<AuthUser> => {
   const res = await api.get("/user");
 
   return res.data;

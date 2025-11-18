@@ -45,3 +45,7 @@ export type AuthUser = {
   updatedAt: string;
   __v: number;
 };
+
+export interface RoleGuardParams {
+  allowedRoles: UserRole[];
+}
