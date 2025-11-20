@@ -18,23 +18,32 @@ const API = axios.create(options);
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const { config, response } = error;
+    const { config, response } = error || {};
+    if (!response) return Promise.reject(error);
+
     const { status, data } = response || {};
 
     // try to refresh the access token behind the scenes
     if (status === UNAUTHORIZED && data?.errorCode === "AUTH_INVALID_ACCESS_TOKEN") {
-      try {
-        // refresh the access token, then retry the original request
-        await TokenRefreshClient.get("/auth/refresh");
-        return TokenRefreshClient(config);
-      } catch (error: unknown) {
-        // handle refresh errors by clearing the query cache & redirecting to login
-        queryClient.clear();
-        navigate("/signin", {
-          state: {
-            redirectUrl: window.location.pathname,
-          },
-        });
+      const originalRequest = config;
+
+      // avoid infinite retry loop
+      if (!originalRequest._retry) {
+        originalRequest._retry = true;
+        try {
+          // refresh the access token, then retry the original request using the main API instance
+          await TokenRefreshClient.get("/auth/refresh");
+          // retry with the main API so any request interceptors (e.g. adding auth header) run
+          return API(originalRequest);
+        } catch (err: unknown) {
+          // handle refresh errors by clearing the query cache & redirecting to login
+          queryClient.clear();
+          navigate("/signin", {
+            state: {
+              redirectUrl: window.location.pathname,
+            },
+          });
+        }
       }
     }
 

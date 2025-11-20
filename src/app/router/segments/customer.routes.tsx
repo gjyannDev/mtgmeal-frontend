@@ -13,6 +13,12 @@ export const customerRoutes: RouteObject = {
   children: [
     ...authRoutes,
     {
+      index: true,
+      lazy: async () => ({
+        Component: (await import("@/pages/HomePage")).default,
+      }),
+    },
+    {
       path: "/signup",
       lazy: async () => ({
         Component: (await import("../../../modules/user/pages/SignUpPage"))
