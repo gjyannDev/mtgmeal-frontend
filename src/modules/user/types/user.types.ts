@@ -49,3 +49,7 @@ export type AuthUser = {
 export interface RoleGuardParams {
   allowedRoles: UserRole[];
 }
+
+export interface CustomerDetailsTypes {
+  data: AuthUser | undefined
+}

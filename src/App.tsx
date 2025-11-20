@@ -6,6 +6,7 @@ import HeaderNavigation from "./modules/customer/layouts/HeaderNavigation";
 function App() {
   const navigate = useNavigate();
   setNavigate(navigate);
+
   return (
     <div className="flex flex-col font-body min-h-screen">
       <HeaderNavigation />

@@ -9,6 +9,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
+import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import { Menu, ShoppingBag, User } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import Logo from "../assets/images/mtgmeal-logo.svg";
@@ -26,6 +27,8 @@ export default function HeaderNavigation() {
       desc: "Balanced everyday meals.",
     },
   ];
+
+  const { data: user } = useAuthUser();
 
   return (
     <header className="top-0 z-50 main-container py-16">
@@ -84,14 +87,16 @@ export default function HeaderNavigation() {
                   <Link to="/">Weekly Menu</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={`${navigationMenuTriggerStyle()} no-bg`}
-                >
-                  <Link to="/">My Orders</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
+              {user && (
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    asChild
+                    className={`${navigationMenuTriggerStyle()} no-bg`}
+                  >
+                    <Link to="/">My Orders</Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              )}
             </NavigationMenuList>
           </NavigationMenu>
         </nav>
@@ -103,7 +108,12 @@ export default function HeaderNavigation() {
           <div className="hidden lg:flex items-center gap-2">
             <div className="flex gap-2">
               <ShoppingBag />
-              <User />
+              <Link
+                to={user ? "/profile" : "/signin"}
+                className="cursor-pointer"
+              >
+                <User />
+              </Link>
             </div>
             <Button variant="default" size="md">
               <Link to="">Order Now</Link>
