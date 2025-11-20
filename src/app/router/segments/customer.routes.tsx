@@ -1,0 +1,36 @@
+import type { RouteObject } from "react-router-dom";
+import RoleGuard from "../guards/role.guard";
+import { authRoutes } from "./auth.routes";
+
+export const customerRoutes: RouteObject = {
+  path: "/",
+  lazy: async () => {
+    const layout = await import("../../../App");
+    return {
+      Component: layout.default,
+    };
+  },
+  children: [
+    ...authRoutes,
+    {
+      path: "/signup",
+      lazy: async () => ({
+        Component: (await import("../../../modules/user/pages/SignUpPage"))
+          .default,
+      }),
+    },
+    {
+      element: <RoleGuard allowedRoles={["customer"]} />,
+      children: [
+        {
+          path: "profile",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/customer/pages/UserProfilePage")
+            ).default,
+          }),
+        },
+      ],
+    },
+  ],
+};
