@@ -33,7 +33,7 @@ export default function UserProfilePage() {
           </div>
         </Item>
       </div>
-      <Tabs className="my-24">
+      <Tabs className="my-24" defaultValue="profile">
         <TabsList className="bg-transparent flex justify-between">
           {tab_props.map((tab) => (
             <TabsTrigger key={tab.key} value={tab.value} className="text-black">
