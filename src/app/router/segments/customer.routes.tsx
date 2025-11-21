@@ -26,6 +26,13 @@ export const customerRoutes: RouteObject = {
       }),
     },
     {
+      path: "/meal-plans",
+      lazy: async () => ({
+        Component: (await import("@/modules/customer/pages/meals/MealPansPage"))
+          .default,
+      }),
+    },
+    {
       element: <RoleGuard allowedRoles={["customer"]} />,
       children: [
         {

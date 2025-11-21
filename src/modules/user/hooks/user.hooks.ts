@@ -4,6 +4,7 @@ import {
   getUser,
   resetPassword,
   sendPasswordResetEmail,
+  signOut,
   userSignIn,
   verifyEmail,
 } from "../services/user.services";
@@ -58,6 +59,17 @@ export const useAuthUser = (opts = {}) => {
     queryKey: ["auth"],
     queryFn: getUser,
     staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
     ...opts,
+  });
+};
+
+export const useSignout = () => {
+  return useMutation({
+    mutationFn: signOut,
+    onError: (err) => {
+      console.error(err);
+    },
   });
 };

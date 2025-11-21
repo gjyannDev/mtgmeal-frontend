@@ -46,6 +46,7 @@ export default function AuthForm() {
       signIn(data as SignInParams, {
         onSuccess: () => {
           toast.success("Welcome back!");
+          navigate("/")
         },
         onError: () => {
           toast.error("Sign in failed! Please check your credentials.");

@@ -74,3 +74,9 @@ export const getUser = async (): Promise<AuthUser> => {
 
   return res.data;
 };
+
+export const signOut = async () => {
+  const res = await api.get("/auth/logout");
+
+  return res.data;
+}

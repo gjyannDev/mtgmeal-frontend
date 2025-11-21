@@ -1,5 +1,14 @@
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -8,9 +17,11 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import { navigate } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
-import { Menu, ShoppingBag, User } from "lucide-react";
+import { useAuthUser, useSignout } from "@/modules/user/hooks/user.hooks";
+import { LogOutIcon, Menu, ShoppingBag, User } from "lucide-react";
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Logo from "../assets/images/mtgmeal-logo.svg";
 
@@ -27,8 +38,16 @@ export default function HeaderNavigation() {
       desc: "Balanced everyday meals.",
     },
   ];
+  const [open, setOpen] = useState(false);
 
   const { data: user } = useAuthUser();
+  const { mutate: signOut } = useSignout();
+
+  const handleUserIconClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+
+    navigate("/profile");
+  };
 
   return (
     <header className="top-0 z-50 main-container py-16">
@@ -64,7 +83,9 @@ export default function HeaderNavigation() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>Meal Plans</NavigationMenuTrigger>
+                <NavigationMenuTrigger>
+                  <Link to="/meal-plans">Meal Plans</Link>
+                </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <ul className="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[556px]">
                     {meal_plans.map((meal) => (
@@ -108,12 +129,53 @@ export default function HeaderNavigation() {
           <div className="hidden lg:flex items-center gap-2">
             <div className="flex gap-2">
               <ShoppingBag />
-              <Link
-                to={user ? "/profile" : "/signin"}
-                className="cursor-pointer"
-              >
-                <User />
-              </Link>
+              {user ? (
+                <DropdownMenu open={open} onOpenChange={setOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <div
+                      onMouseEnter={() => setOpen(true)}
+                      onMouseLeave={() => setOpen(false)}
+                      onClick={(e) => handleUserIconClick(e)}
+                      className="cursor-pointer flex items-center"
+                    >
+                      <User />
+                    </div>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    side="bottom"
+                    align="start"
+                    onMouseEnter={() => setOpen(true)}
+                    onMouseLeave={() => setOpen(false)}
+                  >
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem>
+                        <Link to="">Profile</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Link to="">Preferences</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Link to="">Security</Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem asChild onClick={() => signOut()}>
+                        <div className="flex items-center gap-2">
+                          <LogOutIcon className="size-16" />
+                          <span className="text-sm">Sign out</span>
+                        </div>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link to="/signin">
+                  <User />
+                </Link>
+              )}
             </div>
             <Button variant="default" size="md">
               <Link to="">Order Now</Link>
