@@ -204,3 +204,9 @@
 @utility text-placeholder {
   color: var(--color-placeholder);
 }
+
+@layer borders {
+  .border-sm {
+    @apply shadow-sm border-accent-foreground
+  }
+}
