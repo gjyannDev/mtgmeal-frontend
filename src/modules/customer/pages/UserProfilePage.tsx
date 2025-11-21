@@ -1,44 +1,57 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Item } from "@/components/ui/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PlaceHolderImage from "@/modules/customer/assets/images/user-placeholder.png";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import CustomerDetailsPage from "../components/tabs/CustomerDetailsPage";
+import PreferencesDetaisPage from "../components/tabs/PreferencesDetaisPage";
+import SecurityDetailsPage from "../components/tabs/SecurityDetailsPage";
 
 export default function UserProfilePage() {
   const { data: user } = useAuthUser();
 
-  return (
-    <Tabs className="grid grid-cols-[180px_1fr] py-2">
-      <aside className="">
-        <p className="mb-4 text-sm font-semibold text-muted-foreground">
-          General
-        </p>
-        <TabsList>
-          <TabsTrigger value="profile">Account Details</TabsTrigger>
-        </TabsList>
-      </aside>
+  const tab_props = [
+    { key: "profile", value: "profile", label: "Account Details" },
+    { key: "preferences", value: "preferences", label: "Preferences" },
+    { key: "security", value: "security", label: "Security" },
+  ];
 
-      <section>
+  return (
+    <section>
+      <div>
+        <Item className="flex items-center gap-3 py-12">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={PlaceHolderImage} alt="Daniela Samantha Cruz" />
+            <AvatarFallback>DS</AvatarFallback>
+          </Avatar>
+
+          <div className="flex flex-col">
+            <p className="text-sm font-semibold text-black">
+              Daniela Samantha Cruz
+            </p>
+            <p className="text-xs text-black-secondary">{user?.email}</p>
+          </div>
+        </Item>
+      </div>
+      <Tabs className="my-24" defaultValue="profile">
+        <TabsList className="bg-transparent flex justify-between">
+          {tab_props.map((tab) => (
+            <TabsTrigger key={tab.key} value={tab.value} className="text-black">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
         <TabsContent value="profile">
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle>Account Details</CardTitle>
-              <CardDescription>
-                Manage your personal information and contact details.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                TODO: Account details content.
-              </p>
-            </CardContent>
-          </Card>
+          <CustomerDetailsPage data={user} />
         </TabsContent>
-      </section>
-    </Tabs>
+        <TabsContent value="preferences">
+          <PreferencesDetaisPage />
+        </TabsContent>
+        <TabsContent value="security">
+          <SecurityDetailsPage />
+        </TabsContent>
+      </Tabs>
+    </section>
   );
 }
