@@ -1,3 +1,4 @@
+import { UserRoleEnum } from "@/modules/user/types/user.types";
 import type { RouteObject } from "react-router-dom";
 import RoleGuard from "../guards/role.guard";
 import { authRoutes } from "./auth.routes";
@@ -34,7 +35,9 @@ export const customerRoutes: RouteObject = {
       }),
     },
     {
-      element: <RoleGuard allowedRoles={["customer"]} />,
+      element: (
+        <RoleGuard requiredRole={UserRoleEnum.customer} signInPath="/signin" />
+      ),
       children: [
         {
           path: "profile",

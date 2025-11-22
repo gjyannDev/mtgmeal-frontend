@@ -1,7 +1,8 @@
-export type UserRole = "customer" | "admin" | "rider" | "kitchen";
+export type UserRole = "customer" | "admin" | "rider";
 
 export interface RoleGuardParams {
-  allowedRoles: UserRole[];
+  requiredRole: UserRole;
+  signInPath: string;
 }
 
 export interface CustomerDetailsTypes {
@@ -17,3 +18,11 @@ export type AuthUser = {
   updatedAt: string;
   __v: number;
 };
+
+export const UserRoleEnum = {
+  customer: "customer",
+  admin: "admin",
+  rider: "rider",
+} as const;
+
+export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];

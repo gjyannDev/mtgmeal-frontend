@@ -1,11 +1,11 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Item } from "@/components/ui/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import PlaceHolderImage from "@/modules/customer/assets/images/user-placeholder.png";
+import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
+import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
+import PreferencesDetaisPage from "@/modules/user/components/profile/PreferencesDetaisPage";
+import SecurityDetailsPage from "@/modules/user/components/profile/SecurityDetailsPage";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
-import CustomerDetailsPage from "../../user/components/profile/CustomerDetailsPage";
-import PreferencesDetaisPage from "../../user/components/profile/PreferencesDetaisPage";
-import SecurityDetailsPage from "../../user/components/profile/SecurityDetailsPage";
 
 export default function UserProfilePage() {
   const { data: user } = useAuthUser();

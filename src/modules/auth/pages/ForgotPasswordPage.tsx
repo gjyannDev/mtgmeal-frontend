@@ -8,13 +8,13 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useSendPasswordResetEmail } from "@/modules/auth/hooks/auth.hooks";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
-import { useSendPasswordResetEmail } from "../../user/hooks/user.hooks";
 import { sendPasswordResetEmailSchema } from "../auth.schema";
 
 export default function ForgotPasswordPage() {
