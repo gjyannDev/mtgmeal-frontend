@@ -3,9 +3,9 @@ import { Item } from "@/components/ui/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PlaceHolderImage from "@/modules/customer/assets/images/user-placeholder.png";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
-import CustomerDetailsPage from "../components/tabs/CustomerDetailsPage";
-import PreferencesDetaisPage from "../components/tabs/PreferencesDetaisPage";
-import SecurityDetailsPage from "../components/tabs/SecurityDetailsPage";
+import CustomerDetailsPage from "../../user/components/profile/CustomerDetailsPage";
+import PreferencesDetaisPage from "../../user/components/profile/PreferencesDetaisPage";
+import SecurityDetailsPage from "../../user/components/profile/SecurityDetailsPage";
 
 export default function UserProfilePage() {
   const { data: user } = useAuthUser();

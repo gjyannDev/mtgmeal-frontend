@@ -14,8 +14,8 @@ import { useForm } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
-import { useResetUserPassword } from "../hooks/user.hooks";
-import { resetPasswordSchema } from "../user.schema";
+import { useResetUserPassword } from "../../user/hooks/user.hooks";
+import { resetPasswordSchema } from "../auth.schema";
 import InvalidLinkPage from "./InvalidLinkPage";
 
 export default function ResetPasswordPage() {

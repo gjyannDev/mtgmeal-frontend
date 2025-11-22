@@ -8,18 +8,18 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useSignIn, useSignUp } from "@/modules/auth/hooks/auth.hooks";
+import type {
+  AuthValues,
+  SignInParams,
+  SignUpParams,
+} from "@/modules/auth/types/auth.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
-import { useSignIn, useSignUp } from "../hooks/user.hooks";
-import type {
-  AuthValues,
-  SignInParams,
-  SignUpParams,
-} from "../types/user.types";
-import { signInSchema, signUpSchema } from "../user.schema";
+import { signInSchema, signUpSchema } from "../auth.schema";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
@@ -46,7 +46,7 @@ export default function AuthForm() {
       signIn(data as SignInParams, {
         onSuccess: () => {
           toast.success("Welcome back!");
-          navigate("/")
+          navigate("/");
         },
         onError: () => {
           toast.error("Sign in failed! Please check your credentials.");

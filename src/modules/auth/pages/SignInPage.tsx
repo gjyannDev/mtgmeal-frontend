@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Link, useLocation } from "react-router-dom";
+import type { UserRole } from "../../user/types/user.types";
 import AuthForm from "../components/AuthForm";
-import type { UserRole } from "../types/user.types";
 
 export default function SignInPage() {
   const { pathname } = useLocation();

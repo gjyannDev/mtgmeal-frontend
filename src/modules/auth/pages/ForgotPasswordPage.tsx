@@ -14,8 +14,8 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import type z from "zod";
-import { useSendPasswordResetEmail } from "../hooks/user.hooks";
-import { sendPasswordResetEmailSchema } from "../user.schema";
+import { useSendPasswordResetEmail } from "../../user/hooks/user.hooks";
+import { sendPasswordResetEmailSchema } from "../auth.schema";
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();

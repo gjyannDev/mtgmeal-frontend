@@ -1,7 +1,7 @@
+import Logo from "@/assets/images/mtgmeal-logo-white.svg";
 import { Button } from "@/components/ui/button";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { Link } from "react-router-dom";
-import Logo from "../assets/images/mtgmeal-logo-white.svg";
 
 export default function FooterNavigation() {
   return (

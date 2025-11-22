@@ -1,7 +1,7 @@
 import { Outlet, useNavigate } from "react-router-dom";
+import FooterNavigation from "./layouts/components/customer/FooterNavigation";
+import HeaderNavigation from "./layouts/components/customer/HeaderNavigation";
 import { setNavigate } from "./lib/navigation";
-import FooterNavigation from "./modules/customer/layouts/FooterNavigation";
-import HeaderNavigation from "./modules/customer/layouts/HeaderNavigation";
 
 function App() {
   const navigate = useNavigate();

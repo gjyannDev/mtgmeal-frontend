@@ -21,15 +21,16 @@ export const customerRoutes: RouteObject = {
     {
       path: "/signup",
       lazy: async () => ({
-        Component: (await import("../../../modules/user/pages/SignUpPage"))
+        Component: (await import("../../../modules/auth/pages/SignUpPage"))
           .default,
       }),
     },
     {
       path: "/meal-plans",
       lazy: async () => ({
-        Component: (await import("@/modules/customer/pages/meals/MealPansPage"))
-          .default,
+        Component: (
+          await import("@/modules/meal-plans/pages/customer/MealPansPage")
+        ).default,
       }),
     },
     {
@@ -39,7 +40,7 @@ export const customerRoutes: RouteObject = {
           path: "profile",
           lazy: async () => ({
             Component: (
-              await import("@/modules/customer/pages/UserProfilePage")
+              await import("@/modules/user/pages/customer/UserProfilePage")
             ).default,
           }),
         },
