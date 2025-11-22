@@ -38,14 +38,16 @@ export default function SignInPage() {
             <AuthForm />
           </CardContent>
         </Card>
-        <div className="text-center mt-24">
-          <p className="text-xs">
-            Don't have an account?
-            <span className="text-primary">
-              <Link to="/signup"> Sign up</Link>
-            </span>
-          </p>
-        </div>
+        {intent === "customer" && (
+          <div className="text-center mt-24">
+            <p className="text-xs">
+              Don't have an account?
+              <span className="text-primary">
+                <Link to="/signup"> Sign up</Link>
+              </span>
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

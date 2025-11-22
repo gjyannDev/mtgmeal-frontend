@@ -8,13 +8,19 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useSignIn, useSignUp } from "@/modules/auth/hooks/auth.hooks";
+import {
+  useAdminSignIn,
+  useCustomerSignIn,
+  useSignUp,
+} from "@/modules/auth/hooks/auth.hooks";
 import type {
   AuthValues,
   SignInParams,
   SignUpParams,
 } from "@/modules/auth/types/auth.types";
+import { UserRoleEnum, type UserRole } from "@/modules/user/types/user.types";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -24,9 +30,15 @@ import { signInSchema, signUpSchema } from "../auth.schema";
 export default function AuthForm() {
   const { pathname } = useLocation();
   const formType = pathname.startsWith("/signup");
+  const role: UserRole = pathname.startsWith("/admin")
+    ? "admin"
+    : pathname.startsWith("/rider")
+    ? "rider"
+    : "customer";
   const navigate = useNavigate();
-
+  const checkIfCustomer = !formType && role === UserRoleEnum.customer;
   const schema = formType ? signUpSchema : signInSchema;
+  const queryClient = useQueryClient();
 
   const form = useForm<AuthValues>({
     resolver: zodResolver(schema),
@@ -38,24 +50,42 @@ export default function AuthForm() {
     formState: { errors, isSubmitting },
   } = form;
 
-  const { mutate: signIn, isPending: isSigningIn } = useSignIn();
-  const { mutate: signUp, isPending: isSigningUp } = useSignUp();
+  const { mutate: customerSignIn, isPending: isSigningIn } =
+    useCustomerSignIn();
+  const { mutate: customerSignUp, isPending: isSigningUp } = useSignUp();
+  const { mutate: adminSignIn, isPending: isAdminSigningIn } = useAdminSignIn();
 
   const handleOnSubmit = (data: z.infer<typeof schema>) => {
     if (!formType) {
-      signIn(data as SignInParams, {
-        onSuccess: () => {
-          toast.success("Welcome back!");
-          navigate("/");
-        },
-        onError: () => {
-          toast.error("Sign in failed! Please check your credentials.");
-        },
-      });
+      if (role === UserRoleEnum.customer) {
+        customerSignIn(data as SignInParams, {
+          onSuccess: async () => {
+            toast.success("Welcome back!");
+
+            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            navigate("/");
+          },
+          onError: () => {
+            toast.error("Sign in failed! Please check your credentials.");
+          },
+        });
+      } else if (role === UserRoleEnum.admin) {
+        adminSignIn(data as SignInParams, {
+          onSuccess: async () => {
+            toast.success("Welcome back, Admin!");
+
+            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            navigate("/admin");
+          },
+          onError: () => {
+            toast.error("Sign in failed! Please check your credentials.");
+          },
+        });
+      }
       return;
     }
 
-    signUp(data as SignUpParams, {
+    customerSignUp(data as SignUpParams, {
       onSuccess: () => {
         toast.success("Account created!");
         navigate("/email/verify");
@@ -100,7 +130,7 @@ export default function AuthForm() {
               {...register("password")}
             />
             <FieldError>{errors.password?.message}</FieldError>
-            {!formType && (
+            {checkIfCustomer && (
               <FieldDescription className="text-black-secondary">
                 <Link to="/password/forgot">Forgot Password?</Link>
               </FieldDescription>
@@ -132,9 +162,11 @@ export default function AuthForm() {
         variant="default"
         size="sm"
         className="w-full"
-        disabled={isSigningIn || isSigningUp || isSubmitting}
+        disabled={
+          isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
+        }
       >
-        {isSigningIn || isSigningUp || isSubmitting
+        {isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
           ? formType
             ? "Signing up..."
             : "Signing in..."

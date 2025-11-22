@@ -1,10 +1,13 @@
 import { Outlet } from "react-router-dom";
 
-export default function AdminLayout() {
+function AdminLayout() {
   return (
-    <div>
-      <h1>Admin Dashboard</h1>
-      <Outlet />
+    <div className="flex flex-col font-body min-h-screen">
+      <main className="main-container flex-1">
+        <Outlet />
+      </main>
     </div>
-  )
+  );
 }
+
+export default AdminLayout;

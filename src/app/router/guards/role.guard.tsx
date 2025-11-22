@@ -1,16 +1,16 @@
 import { Spinner } from "@/components/ui/spinner";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
-import type { RoleGuardParams } from "@/modules/user/types/user.types";
+import { type RoleGuardParams } from "@/modules/user/types/user.types";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-function RoleGuard({ allowedRoles }: RoleGuardParams) {
+function RoleGuard({ requiredRole, signInPath }: RoleGuardParams) {
   const { data: user, isLoading } = useAuthUser();
   const location = useLocation();
 
   if (isLoading) {
     return (
-      <div className="">
+      <div className="flex items-center justify-center h-screen">
         <Spinner />
       </div>
     );
@@ -19,14 +19,14 @@ function RoleGuard({ allowedRoles }: RoleGuardParams) {
   if (!user) {
     return (
       <Navigate
-        to="/signin"
+        to={signInPath}
         replace
         state={{ redirectUrl: location.pathname }}
       />
     );
   }
 
-  if (!allowedRoles.includes(user.role)) {
+  if (user.role !== requiredRole) {
     return <UnauthorizedPage />;
   }
 

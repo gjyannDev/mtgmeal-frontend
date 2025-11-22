@@ -6,7 +6,7 @@ export const useAuthUser = (opts = {}) => {
   return useQuery<AuthUser>({
     queryKey: ["auth"],
     queryFn: getUser,
-    staleTime: Infinity,
+    staleTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
     ...opts,

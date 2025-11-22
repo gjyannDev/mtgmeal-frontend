@@ -72,4 +72,20 @@ export const signOut = async () => {
   const res = await api.get("/auth/logout");
 
   return res.data;
-}
+};
+
+export const adminSignIn = async ({ email, password }: SignInParams) => {
+  const params = {
+    email: email,
+    password: password,
+  };
+
+  const res = await api.post("/auth/admin/signin", params);
+  const data = res.data;
+
+  if (!data && data.success === false) {
+    throw new Error(data.message || "Sign in failed");
+  }
+
+  return data;
+};

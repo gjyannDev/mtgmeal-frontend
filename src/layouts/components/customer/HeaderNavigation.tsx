@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { UserRoleEnum } from "@/modules/user/types/user.types";
 import { Menu, ShoppingBag, User } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
@@ -90,7 +91,7 @@ export default function HeaderNavigation() {
                   <Link to="/">Weekly Menu</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
-              {user && (
+              {user?.role === UserRoleEnum.customer && (
                 <NavigationMenuItem>
                   <NavigationMenuLink
                     asChild
@@ -111,7 +112,7 @@ export default function HeaderNavigation() {
           <div className="hidden lg:flex items-center gap-2">
             <div className="flex gap-2">
               <ShoppingBag />
-              {user ? (
+              {user?.role === UserRoleEnum.customer ? (
                 <UserHoverDropDown />
               ) : (
                 <Link to="/signin">
