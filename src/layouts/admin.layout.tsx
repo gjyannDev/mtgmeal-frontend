@@ -1,13 +1,26 @@
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "@/layouts/components/admin/app-sidebar";
 import { Outlet } from "react-router-dom";
 
-function AdminLayout() {
+export default function AdminLayout() {
   return (
-    <div className="flex flex-col font-body min-h-screen">
-      <main className="main-container flex-1">
-        <Outlet />
-      </main>
-    </div>
+    <SidebarProvider>
+      <AppSidebar />
+
+      <SidebarInset className="flex min-h-screen flex-col font-body">
+        <SidebarTrigger className="m-2" />
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <h1 className="text-lg font-semibold">Admin Dashboard</h1>
+        </header>
+
+        <div className="flex-1 p-6">
+          <Outlet />
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
-
-export default AdminLayout;
