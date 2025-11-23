@@ -50,11 +50,15 @@ const mainItems = [
     key: "meal",
     icon: SquareMenu,
     children: [
-      { title: "Meal Plans", key: "meal-plans", url: "/admin/meal-plans" },
+      {
+        title: "Meal Plan Builder",
+        key: "meal-plans-categories",
+        url: "#",
+      },
       {
         title: "Weekly Menu Builder",
-        key: "weekly",
-        url: "/admin/weekly-menu",
+        key: "weekly-builder",
+        url: "#",
       },
     ],
   },
@@ -63,11 +67,11 @@ const mainItems = [
     key: "orders",
     icon: ClipboardList,
     children: [
-      { title: "All Orders", key: "orders-all", url: "/admin/orders" },
+      { title: "Daily Kitchen View", key: "daily-view", url: "#" },
       {
-        title: "Today’s Orders",
-        key: "orders-today",
-        url: "/admin/orders/today",
+        title: "My Orders",
+        key: "my-orders",
+        url: "#",
       },
     ],
   },
@@ -76,24 +80,28 @@ const mainItems = [
     key: "inventory",
     icon: Box,
     children: [
-      { title: "Items", key: "inventory-items", url: "/admin/inventory/items" },
       {
-        title: "Stock Alerts",
-        key: "inventory-alerts",
-        url: "/admin/inventory/alerts",
+        title: "Items Library",
+        key: "inventory-items",
+        url: "#",
+      },
+      {
+        title: "Meal Library",
+        key: "inventory-meals",
+        url: "#",
       },
     ],
   },
   {
     title: "Customer",
     key: "customer",
-    url: "/admin/customers",
+    url: "#",
     icon: Users,
   },
   {
     title: "Users",
     key: "users",
-    url: "/admin/users",
+    url: "#",
     icon: UserCog,
   },
   {
@@ -101,8 +109,12 @@ const mainItems = [
     key: "sales",
     icon: ShoppingCart,
     children: [
-      { title: "Sales Overview", key: "sales-overview", url: "/admin/sales" },
-      { title: "Reports", key: "sales-reports", url: "/admin/sales/reports" },
+      {
+        title: "Sales Transactions",
+        key: "sales-transactions",
+        url: "/admin/sales",
+      },
+      { title: "Reports", key: "sales-reports", url: "#" },
     ],
   },
 ];
@@ -111,13 +123,13 @@ const secondaryItems = [
   {
     title: "Notifications",
     key: "notifications",
-    url: "/admin/notifications",
+    url: "#",
     icon: Bell,
   },
   {
     title: "Settings",
     key: "settings",
-    url: "/admin/settings",
+    url: "#",
     icon: Settings,
   },
 ];
