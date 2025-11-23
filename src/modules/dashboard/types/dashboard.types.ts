@@ -5,8 +5,3 @@ export type AdminHeaderState = {
   setTitle: (title: string) => void;
   setTitleDes: (title: string) => void;
 };
-
-export type HeaderChangeParams = {
-  title: string;
-  description?: string;
-}

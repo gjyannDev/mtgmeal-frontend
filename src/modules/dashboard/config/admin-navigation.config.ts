@@ -1,0 +1,149 @@
+import {
+  Bell,
+  Box,
+  ClipboardList,
+  Home,
+  Settings,
+  ShoppingCart,
+  SquareMenu,
+  UserCog,
+  Users,
+} from "lucide-react";
+
+export const HEADER_CONFIG: Record<
+  string,
+  { title: string; description?: string }
+> = {
+  "/admin": {
+    title: "Admin Dashboard",
+    description: "Overview of today's MTG Meal Plan operations.",
+  },
+  "/admin/meal-plan-builder": {
+    title: "Meal Plan Builder",
+    description: "Create categories and manage calorie tiers and pricing.",
+  },
+  "/admin/weekly-menu-builder": {
+    title: "Weekly Menu Builder",
+    description: "Plan and manage the weekly menu for all meal plans.",
+  },
+  "/admin/sales": {
+    title: "Sales Transactions",
+    description: "View and manage sales records and payments.",
+  },
+};
+
+export const MAIN_ITEMS = [
+  {
+    title: "Dashboard",
+    key: "dashboard",
+    url: "/admin",
+    icon: Home,
+  },
+  {
+    title: "Menu & Plan",
+    key: "meal",
+    icon: SquareMenu,
+    children: [
+      {
+        title: "Meal Plan Builder",
+        description: "Create categories and manage tiers.",
+        key: "meal-plans-categories",
+        url: "/admin/meal-plan-builder",
+      },
+      {
+        title: "Weekly Menu Builder",
+        description: "Description",
+        key: "weekly-builder",
+        url: "#",
+      },
+    ],
+  },
+  {
+    title: "Orders",
+    key: "orders",
+    icon: ClipboardList,
+    children: [
+      {
+        title: "Daily Kitchen View",
+        description: "Description",
+        key: "daily-view",
+        url: "#",
+      },
+      {
+        title: "My Orders",
+        description: "Description",
+        key: "my-orders",
+        url: "#",
+      },
+    ],
+  },
+  {
+    title: "Inventory",
+    key: "inventory",
+    icon: Box,
+    children: [
+      {
+        title: "Items Library",
+        description: "Description",
+        key: "inventory-items",
+        url: "#",
+      },
+      {
+        title: "Meal Library",
+        description: "Description",
+        key: "inventory-meals",
+        url: "#",
+      },
+    ],
+  },
+  {
+    title: "Customer",
+    description: "Description",
+    key: "customer",
+    url: "#",
+    icon: Users,
+  },
+  {
+    title: "Users",
+    description: "Description",
+    key: "users",
+    url: "#",
+    icon: UserCog,
+  },
+  {
+    title: "Sales",
+    key: "sales",
+    icon: ShoppingCart,
+    children: [
+      {
+        title: "Sales Transactions",
+        description: "Description",
+        key: "sales-transactions",
+        url: "/admin/sales",
+      },
+      {
+        title: "Reports",
+        description: "Description",
+        key: "sales-reports",
+        url: "#",
+      },
+    ],
+  },
+];
+
+export const SECONDARY_ITEMS = [
+  {
+    title: "Notifications",
+    description: "Description",
+    key: "notifications",
+    url: "#",
+    icon: Bell,
+  },
+  {
+    title: "Settings",
+    description: "Description",
+    key: "settings",
+    url: "#",
+    icon: Settings,
+  },
+];

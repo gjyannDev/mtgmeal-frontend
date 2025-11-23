@@ -22,149 +22,16 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
-import { useAdminHeaderStore } from "@/modules/dashboard/stores/admin-dashboard-store";
-import type { HeaderChangeParams } from "@/modules/dashboard/types/dashboard.types";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import {
-  Bell,
-  Box,
-  ChevronRight,
-  ClipboardList,
-  Home,
-  LogOut,
-  Settings,
-  ShoppingCart,
-  SquareMenu,
-  UserCog,
-  Users,
-} from "lucide-react";
+  MAIN_ITEMS,
+  SECONDARY_ITEMS,
+} from "@/modules/dashboard/config/admin-navigation.config";
+import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const mainItems = [
-  {
-    title: "Dashboard",
-    key: "dashboard",
-    url: "/admin",
-    icon: Home,
-  },
-  {
-    title: "Menu & Plan",
-    key: "meal",
-    icon: SquareMenu,
-    children: [
-      {
-        title: "Meal Plan Builder",
-        description: "Create categories and manage tiers.",
-        key: "meal-plans-categories",
-        url: "/admin/meal-plan-builder",
-      },
-      {
-        title: "Weekly Menu Builder",
-        description: "Description",
-        key: "weekly-builder",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Orders",
-    key: "orders",
-    icon: ClipboardList,
-    children: [
-      {
-        title: "Daily Kitchen View",
-        description: "Description",
-        key: "daily-view",
-        url: "#",
-      },
-      {
-        title: "My Orders",
-        description: "Description",
-        key: "my-orders",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Inventory",
-    key: "inventory",
-    icon: Box,
-    children: [
-      {
-        title: "Items Library",
-        description: "Description",
-        key: "inventory-items",
-        url: "#",
-      },
-      {
-        title: "Meal Library",
-        description: "Description",
-        key: "inventory-meals",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Customer",
-    description: "Description",
-    key: "customer",
-    url: "#",
-    icon: Users,
-  },
-  {
-    title: "Users",
-    description: "Description",
-    key: "users",
-    url: "#",
-    icon: UserCog,
-  },
-  {
-    title: "Sales",
-    key: "sales",
-    icon: ShoppingCart,
-    children: [
-      {
-        title: "Sales Transactions",
-        description: "Description",
-        key: "sales-transactions",
-        url: "/admin/sales",
-      },
-      {
-        title: "Reports",
-        description: "Description",
-        key: "sales-reports",
-        url: "#",
-      },
-    ],
-  },
-];
-
-const secondaryItems = [
-  {
-    title: "Notifications",
-    description: "Description",
-    key: "notifications",
-    url: "#",
-    icon: Bell,
-  },
-  {
-    title: "Settings",
-    description: "Description",
-    key: "settings",
-    url: "#",
-    icon: Settings,
-  },
-];
 
 export function AppSidebar() {
   const { data: user } = useAuthUser();
-  const setTitle = useAdminHeaderStore((state) => state.setTitle);
-  const setTitleDesription = useAdminHeaderStore((state) => state.setTitleDes);
-
-  const handleHeaderChange = ({ title, description }: HeaderChangeParams) => {
-    setTitle(title);
-    setTitleDesription(description ?? "");
-  };
 
   return (
     <Sidebar>
@@ -177,7 +44,7 @@ export function AppSidebar() {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu className="flex flex-col gap-1">
-                {mainItems.map((item) => {
+                {MAIN_ITEMS.map((item) => {
                   const Icon = item.icon;
 
                   if (item.children) {
@@ -203,12 +70,6 @@ export function AppSidebar() {
                                   <SidebarMenuSubButton
                                     asChild
                                     className="text-sm"
-                                    onClick={() =>
-                                      handleHeaderChange({
-                                        title: sub.title,
-                                        description: sub.description ?? "",
-                                      })
-                                    }
                                   >
                                     <Link to={sub.url}>{sub.title}</Link>
                                   </SidebarMenuSubButton>
@@ -227,12 +88,6 @@ export function AppSidebar() {
                         asChild
                         size="lg"
                         className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13px]"
-                        onClick={() =>
-                          handleHeaderChange({
-                            title: item.title,
-                            description: item.description ?? "",
-                          })
-                        }
                       >
                         <Link to={item.url ?? "#"}>
                           <Icon className="h-5 w-5" />
@@ -247,7 +102,7 @@ export function AppSidebar() {
               <SidebarSeparator className="my-5 opacity-40" />
 
               <SidebarMenu className="flex flex-col gap-1">
-                {secondaryItems.map((item) => {
+                {SECONDARY_ITEMS.map((item) => {
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.key}>

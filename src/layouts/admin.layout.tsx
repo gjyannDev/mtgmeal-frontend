@@ -4,14 +4,14 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/layouts/components/admin/app-sidebar";
-import { useAdminHeaderStore } from "@/modules/dashboard/stores/admin-dashboard-store";
-import { Outlet } from "react-router-dom";
+import { HEADER_CONFIG } from "@/modules/dashboard/config/admin-navigation.config";
+import { Outlet, useLocation } from "react-router-dom";
 
 export default function AdminLayout() {
-  const title = useAdminHeaderStore((state) => state.title);
-  const title_description = useAdminHeaderStore(
-    (state) => state.titleDescription
-  );
+  const location = useLocation();
+
+  const { title, description } =
+    HEADER_CONFIG[location.pathname] ?? HEADER_CONFIG["/admin"];
 
   return (
     <SidebarProvider>
@@ -22,7 +22,7 @@ export default function AdminLayout() {
           <SidebarTrigger className="m-2" />
           <div className="flex flex-col">
             <h1 className="text-lg font-display">{title}</h1>
-            <p className="text-sm font-body">{title_description}</p>
+            <p className="text-sm font-body">{description}</p>
           </div>
         </header>
 
