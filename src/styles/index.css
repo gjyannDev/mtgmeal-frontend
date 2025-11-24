@@ -140,6 +140,8 @@
   /* Container width */
   --max-w-screen-xl: 90rem; /* 1440px */
 
+  --sheet-width: 38rem;
+
   --color-black-secondary: #414651;
   --color-placeholder: #717680;
   --color-placeholder-subtle: #d5d7da;
