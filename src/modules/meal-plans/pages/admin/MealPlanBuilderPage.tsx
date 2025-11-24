@@ -18,7 +18,7 @@ export default function MealPlanBuilderPage() {
       <div className="flex justify-between">
         <div></div>
         <Sheet>
-          <SheetTrigger>
+          <SheetTrigger asChild>
             <Button variant="default" size="sm">
               <PlusIcon />
               New Meal Plan

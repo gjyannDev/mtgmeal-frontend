@@ -7,6 +7,7 @@ import {
   type MealPlanCategoryType,
 } from "../../meal-plans.schema";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
+import CategoryOptionsStep from "../steps/CategoryOptionsStep";
 
 const steps = ["Category Details", "Calorie & Pricing"];
 
@@ -24,11 +25,13 @@ export default function MealPlanCategorySheet() {
       dayBundles: [],
       options: [],
     },
+    shouldUnregister: false,
   });
 
   const {
     handleSubmit,
     formState: { isSubmitting },
+    trigger,
   } = form;
 
   const handleBack = () => {
@@ -36,12 +39,20 @@ export default function MealPlanCategorySheet() {
   };
 
   const handleOnSubmit = (data: MealPlanCategoryType) => {
-    if (!isLastStep) {
-      setStep((prev) => prev + 1);
-      return;
-    }
+    console.log("FINAL SUBMIT", data);
+  };
 
-    console.log(data);
+  const handleNext = async () => {
+    const isValid = await trigger([
+      "mealPlanName",
+      "status",
+      "description",
+      "thumbnailImages",
+    ]);
+
+    if (!isValid) return
+
+    setStep((prev) => prev + 1);
   };
 
   return (
@@ -58,7 +69,12 @@ export default function MealPlanCategorySheet() {
             <span className="font-medium">{steps[step]}</span>
           </div>
 
-          {step === 0 && <CategoryDetailsStep />}
+          <div className={step === 0 ? "block" : "hidden"}>
+            <CategoryDetailsStep />
+          </div>
+          <div className={step === 1 ? "block" : "hidden"}>
+            <CategoryOptionsStep />
+          </div>
         </div>
 
         <div className="flex justify-end items-center gap-2 font-body">
@@ -78,9 +94,20 @@ export default function MealPlanCategorySheet() {
             </Button>
           )}
 
-          <Button type="submit" size="sm" disabled={isSubmitting}>
-            {isLastStep ? "Create Category" : "Next"}
-          </Button>
+          {isLastStep ? (
+            <Button type="submit" size="sm" disabled={isSubmitting}>
+              Create Category
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleNext}
+              disabled={isSubmitting}
+            >
+              Next
+            </Button>
+          )}
         </div>
       </form>
     </FormProvider>

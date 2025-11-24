@@ -10,6 +10,14 @@ export const ThumbnailImageSchema = z.object({
   sizeInKb: z.number(),
 });
 
+const FileWithPreviewSchema = z
+  .object({
+    id: z.string(),
+    file: z.instanceof(File),
+    preview: z.string().optional().nullable(),
+  })
+  .passthrough();
+
 export const PricePerBundleSchema = z.object({
   days: z.number().int().min(1, "Days must be at least 1"),
   price: z.number().nonnegative(),
@@ -26,7 +34,9 @@ export const MealPlanCategorySchema = z.object({
   mealPlanName: z.string().trim().min(1, "Meal Plan Name is Required."),
   status: z.enum(MealPlanStatusEnum),
   description: z.string().min(1, "Description is Required."),
-  thumbnailImages: z.array(ThumbnailImageSchema),
+  thumbnailImages: z
+    .array(FileWithPreviewSchema)
+    .min(1, "Upload at least one thumbnail image."),
   dayBundles: z.array(z.number()),
   options: z.array(MealPlanOptionSchema),
 });

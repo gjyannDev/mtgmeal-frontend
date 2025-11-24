@@ -1,8 +1,16 @@
-import { FieldGroup, FieldSet } from "@/components/ui/field";
+import FileUploadCompact from "@/components/compact-upload";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSet,
+} from "@/components/ui/field";
+import type { FileWithPreview } from "@/hooks/use-file-upload";
 import { SelectField } from "@/my-components/form/StatusSelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import type { MealPlanCategoryType } from "../../meal-plans.schema";
 
 export default function CategoryDetailsStep() {
@@ -37,6 +45,7 @@ export default function CategoryDetailsStep() {
           error={errors.status?.message}
         />
       </FieldGroup>
+
       <FieldGroup>
         {/* Description */}
         <TextAreaField
@@ -46,6 +55,33 @@ export default function CategoryDetailsStep() {
           description="Add details about the meal plan."
           register={register}
           error={errors.description?.message}
+        />
+
+        {/* Thumbnail Images */}
+        <Controller
+          name="thumbnailImages"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Field>
+              <FieldLabel>Thumbnail Images</FieldLabel>
+
+              <FileUploadCompact
+                maxFiles={4}
+                accept="image/*"
+                multiple
+                onFilesChange={(files: FileWithPreview[]) => {
+                  queueMicrotask(() => field.onChange(files));
+                }}
+              />
+
+              <FieldError>
+                {
+                  (errors.thumbnailImages?.message ??
+                    fieldState.error?.message) as string
+                }
+              </FieldError>
+            </Field>
+          )}
         />
       </FieldGroup>
     </FieldSet>

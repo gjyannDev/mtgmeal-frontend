@@ -26,7 +26,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <div className="flex-1 p-6">
+        <div className="isolate flex-1 p-6">
           <Outlet />
         </div>
       </SidebarInset>
