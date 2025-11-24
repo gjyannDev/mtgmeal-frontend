@@ -42,7 +42,9 @@ export default function MealPlanCategorySheet() {
     console.log("FINAL SUBMIT", data);
   };
 
-  const handleNext = async () => {
+  const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+
     const isValid = await trigger([
       "mealPlanName",
       "status",
@@ -50,7 +52,7 @@ export default function MealPlanCategorySheet() {
       "thumbnailImages",
     ]);
 
-    if (!isValid) return
+    if (!isValid) return;
 
     setStep((prev) => prev + 1);
   };
@@ -102,7 +104,7 @@ export default function MealPlanCategorySheet() {
             <Button
               type="button"
               size="sm"
-              onClick={handleNext}
+              onClick={(e) => handleNext(e)}
               disabled={isSubmitting}
             >
               Next
