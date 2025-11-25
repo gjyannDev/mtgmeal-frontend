@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import {
   MealPlanCategorySchema,
-  type MealPlanCategoryType,
+  type MealPlanCategoryFormValues,
 } from "../../meal-plans.schema";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
 import CategoryOptionsStep from "../steps/CategoryOptionsStep";
@@ -15,7 +15,7 @@ export default function MealPlanCategorySheet() {
   const [step, setStep] = useState(0);
   const isLastStep = step === steps.length - 1;
 
-  const form = useForm<MealPlanCategoryType>({
+  const form = useForm<MealPlanCategoryFormValues>({
     resolver: zodResolver(MealPlanCategorySchema),
     defaultValues: {
       mealPlanName: "",
@@ -38,7 +38,7 @@ export default function MealPlanCategorySheet() {
     setStep((prev) => Math.max(prev - 1, 0));
   };
 
-  const handleOnSubmit = (data: MealPlanCategoryType) => {
+  const handleOnSubmit = (data: MealPlanCategoryFormValues) => {
     console.log("FINAL SUBMIT", data);
   };
 

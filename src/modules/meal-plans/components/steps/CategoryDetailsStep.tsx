@@ -11,14 +11,14 @@ import { SelectField } from "@/my-components/form/StatusSelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
 import { Controller, useFormContext } from "react-hook-form";
-import type { MealPlanCategoryType } from "../../meal-plans.schema";
+import type { MealPlanCategoryFormValues } from "../../meal-plans.schema";
 
 export default function CategoryDetailsStep() {
   const {
     register,
     formState: { errors },
     control,
-  } = useFormContext<MealPlanCategoryType>();
+  } = useFormContext<MealPlanCategoryFormValues>();
 
   return (
     <FieldSet>
@@ -64,7 +64,6 @@ export default function CategoryDetailsStep() {
           render={({ field, fieldState }) => (
             <Field>
               <FieldLabel>Thumbnail Images</FieldLabel>
-
               <FileUploadCompact
                 maxFiles={4}
                 accept="image/*"
@@ -73,7 +72,6 @@ export default function CategoryDetailsStep() {
                   queueMicrotask(() => field.onChange(files));
                 }}
               />
-
               <FieldError>
                 {
                   (errors.thumbnailImages?.message ??

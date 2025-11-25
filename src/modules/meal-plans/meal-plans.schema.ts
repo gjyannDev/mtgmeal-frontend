@@ -23,6 +23,14 @@ export const PricePerBundleSchema = z.object({
   price: z.number().nonnegative(),
 });
 
+export const DayBundleSchema = z.object({
+  days: z
+    .number()
+    .int()
+    .min(1, "Minimum is 1")
+    .max(99, "Maximum 2 digits allowed"),
+});
+
 export const MealPlanOptionSchema = z.object({
   label: z.string().min(1, "Label is required"),
   calories: z.number().int().nonnegative(),
@@ -37,8 +45,10 @@ export const MealPlanCategorySchema = z.object({
   thumbnailImages: z
     .array(FileWithPreviewSchema)
     .min(1, "Upload at least one thumbnail image."),
-  dayBundles: z.array(z.number()),
+  dayBundles: z.array(DayBundleSchema),
   options: z.array(MealPlanOptionSchema),
 });
 
 export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
+
+export type MealPlanCategoryFormValues = z.infer<typeof MealPlanCategorySchema>;
