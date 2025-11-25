@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { TextField } from "@/my-components/form/TextField";
-import { Trash2Icon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import type { MealPlanCategoryFormValues } from "../../meal-plans.schema";
+import { Label } from "@/components/ui/label";
 
 export default function CategoryOptionsStep() {
   const {
@@ -50,7 +52,7 @@ export default function CategoryOptionsStep() {
       <FieldGroup className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold">Day Bundles</h2>
+            <h2 className="text-base font-display">Day Bundles</h2>
             <p className="text-xs text-muted-foreground">
               Add day bundles for this meal plan.
             </p>
@@ -58,10 +60,9 @@ export default function CategoryOptionsStep() {
           <Button
             type="button"
             size="sm"
-            variant="outline"
             onClick={() => appendDayBundle({ days: 1 })}
           >
-            + Add day
+            <PlusIcon />
           </Button>
         </div>
 
@@ -76,7 +77,7 @@ export default function CategoryOptionsStep() {
                 error={errors.dayBundles?.[index]?.days?.message}
               />
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 type="button"
                 onClick={() => removeDayBundle(index)}
@@ -87,10 +88,10 @@ export default function CategoryOptionsStep() {
           ))}
         </div>
       </FieldGroup>
-      <FieldGroup className="space-y-3">
+      <FieldGroup className="">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold">Calorie & Prices</h2>
+            <h2 className="text-base font-display">Calorie & Prices</h2>
             <p className="text-xs text-muted-foreground">
               Add calories & prices for this meal plan.
             </p>
@@ -98,33 +99,29 @@ export default function CategoryOptionsStep() {
           <Button
             type="button"
             size="sm"
-            variant="outline"
             onClick={handleAppendOption}
           >
-            + Add Option
+            <PlusIcon />
           </Button>
         </div>
 
-        <div className="space-y-4">
-          {optionFields.map((option, optionIndex) => (
-            <div
-              key={option.id}
-              className="rounded-lg border bg-card p-4 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">Option {optionIndex + 1}</h3>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => removeOption(optionIndex)}
-                >
-                  Remove
-                </Button>
-              </div>
+        {optionFields.map((option, optionIndex) => (
+          <Card key={option.id}>
+            <CardHeader className="flex items-center justify-between">
+              <h3 className="font-semibold">Option {optionIndex + 1}</h3>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => removeOption(optionIndex)}
+              >
+                <Trash2Icon />
+              </Button>
+            </CardHeader>
 
-              {/* Calories and Meals per day */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Calories and Meals per day */}
+            <CardContent className="flex flex-col gap-16">
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                 <div>
                   <TextField<MealPlanCategoryFormValues>
                     name={`options.${optionIndex}.calories` as const}
@@ -160,7 +157,7 @@ export default function CategoryOptionsStep() {
 
               {/* Prices per bundle */}
               <div className="space-y-2">
-                <p className="text-sm font-medium">Total price per bundle</p>
+                <Label className="text-sm font-medium">Total price per bundle</Label>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {dayBundles.map((bundle, dayIndex) => (
                     <div key={`${option.id}-${dayIndex}`}>
@@ -183,9 +180,9 @@ export default function CategoryOptionsStep() {
                   ))}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            </CardContent>
+          </Card>
+        ))}
       </FieldGroup>
     </FieldSet>
   );
