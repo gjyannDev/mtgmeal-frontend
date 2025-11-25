@@ -31,7 +31,19 @@ export default function CategoryOptionsStep() {
     name: "options",
   });
 
-  const dayBundles = watch("dayBundles");
+  const dayBundles = watch("dayBundles") ?? [];
+
+  const handleAppendOption = () => {
+    appendOption({
+      label: `Option ${optionFields.length + 1}`,
+      calories: 0,
+      mealsPerDay: 1,
+      pricesPerBundle: dayBundles.map((bundle) => ({
+        days: bundle.days,
+        price: 0,
+      })),
+    });
+  };
 
   return (
     <FieldSet>
@@ -80,17 +92,99 @@ export default function CategoryOptionsStep() {
           <div>
             <h2 className="text-base font-semibold">Calorie & Prices</h2>
             <p className="text-xs text-muted-foreground">
-              Add day bundles for this meal plan.
+              Add calories & prices for this meal plan.
             </p>
           </div>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => appendDayBundle({ days: 1 })}
+            onClick={handleAppendOption}
           >
             + Add Option
           </Button>
+        </div>
+
+        <div className="space-y-4">
+          {optionFields.map((option, optionIndex) => (
+            <div
+              key={option.id}
+              className="rounded-lg border bg-card p-4 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">Option {optionIndex + 1}</h3>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => removeOption(optionIndex)}
+                >
+                  Remove
+                </Button>
+              </div>
+
+              {/* Calories and Meals per day */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <TextField<MealPlanCategoryFormValues>
+                    name={`options.${optionIndex}.calories` as const}
+                    label="Calories"
+                    type="number"
+                    placeholder="Enter calories"
+                    register={register}
+                    registerOptions={{ valueAsNumber: true }}
+                    error={
+                      errors?.options?.[optionIndex]?.calories?.message as
+                        | string
+                        | undefined
+                    }
+                  />
+                </div>
+
+                <div>
+                  <TextField
+                    name={`options.${optionIndex}.mealsPerDay` as const}
+                    label="Meals Per Day"
+                    type="number"
+                    placeholder="Enter meals per day"
+                    register={register}
+                    registerOptions={{ valueAsNumber: true }}
+                    error={
+                      errors.options?.[optionIndex]?.mealsPerDay?.message as
+                        | string
+                        | undefined
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* Prices per bundle */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Total price per bundle</p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {dayBundles.map((bundle, dayIndex) => (
+                    <div key={`${option.id}-${dayIndex}`}>
+                      <TextField
+                        name={
+                          `options.${optionIndex}.pricesPerBundle.${dayIndex}.price` as const
+                        }
+                        type="number"
+                        label={`${bundle?.days ?? "N"} days`}
+                        placeholder="Enter price"
+                        register={register}
+                        registerOptions={{ valueAsNumber: true }}
+                        error={
+                          errors?.options?.[optionIndex]?.pricesPerBundle?.[
+                            dayIndex
+                          ]?.price?.message
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </FieldGroup>
     </FieldSet>
