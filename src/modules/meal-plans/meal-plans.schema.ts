@@ -48,8 +48,8 @@ export const MealPlanCategorySchema = z.object({
   thumbnailImages: z
     .array(FileWithPreviewSchema)
     .min(1, "Upload at least one thumbnail image."),
-  dayBundles: z.array(DayBundleSchema),
-  options: z.array(MealPlanOptionSchema),
+  dayBundles: z.array(DayBundleSchema).min(1, "Add atleast one day bundle."),
+  options: z.array(MealPlanOptionSchema).min(1, "Add atleast one option."),
 });
 
 export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;

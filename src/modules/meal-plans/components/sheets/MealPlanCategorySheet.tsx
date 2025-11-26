@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { useCreateMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import {
   MealPlanCategorySchema,
@@ -45,11 +46,16 @@ export default function MealPlanCategorySheet() {
   const handleOnSubmit = (data: MealPlanCategoryFormValues) => {
     createMealPlan(data, {
       onSuccess: () => {
-
+        toast.success("Meal Plan Created", {
+          description: `${data.mealPlanName} has been successfully added to your meal plan catalog.`,
+        });
       },
       onError: () => {
-
-      }
+        toast.error("Creation Failed", {
+          description:
+            "The meal plan could not be created. Please try again or check the required fields.",
+        });
+      },
     });
   };
 

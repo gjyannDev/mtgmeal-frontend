@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
 import { TextField } from "@/my-components/form/TextField";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import type { MealPlanCategoryFormValues } from "../../meal-plans.schema";
-import { Label } from "@/components/ui/label";
 
 export default function CategoryOptionsStep() {
   const {
@@ -86,6 +86,11 @@ export default function CategoryOptionsStep() {
               </Button>
             </div>
           ))}
+          {errors.dayBundles?.message && (
+            <p className="text-sm text-destructive">
+              {errors.dayBundles.message}
+            </p>
+          )}
         </div>
       </FieldGroup>
       <FieldGroup className="">
@@ -96,11 +101,7 @@ export default function CategoryOptionsStep() {
               Add calories & prices for this meal plan.
             </p>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleAppendOption}
-          >
+          <Button type="button" size="sm" onClick={handleAppendOption}>
             <PlusIcon />
           </Button>
         </div>
@@ -157,7 +158,9 @@ export default function CategoryOptionsStep() {
 
               {/* Prices per bundle */}
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Total price per bundle</Label>
+                <Label className="text-sm font-medium">
+                  Total price per bundle
+                </Label>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {dayBundles.map((bundle, dayIndex) => (
                     <div key={`${option.id}-${dayIndex}`}>
@@ -183,6 +186,9 @@ export default function CategoryOptionsStep() {
             </CardContent>
           </Card>
         ))}
+        {errors.options?.message && (
+          <p className="text-sm text-destructive">{errors.options.message}</p>
+        )}
       </FieldGroup>
     </FieldSet>
   );
