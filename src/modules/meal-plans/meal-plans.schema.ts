@@ -1,20 +1,23 @@
 import z from "zod";
-import { MealPlanStatusEnum } from "./types/meal-plan.category.types";
+import {
+  MealPlanStatusEnum,
+  type ThumbnailImage,
+} from "./types/meal-plan.category.types";
 
 const pipedUrlSchema = z.string().trim().pipe(z.string().url());
 
 export const ThumbnailImageSchema = z.object({
   url: pipedUrlSchema,
-  originalName: z.string(),
-  mimeType: z.string(),
-  sizeInKb: z.number(),
+  originalName: z.string().optional(),
+  mimeType: z.string().optional(),
+  sizeInKb: z.number().optional(),
 });
 
 const FileWithPreviewSchema = z
   .object({
     id: z.string(),
     file: z.instanceof(File),
-    preview: z.string().optional().nullable(),
+    preview: z.string().nullable(),
   })
   .passthrough();
 
@@ -52,3 +55,11 @@ export const MealPlanCategorySchema = z.object({
 export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
 
 export type MealPlanCategoryFormValues = z.infer<typeof MealPlanCategorySchema>;
+
+export type CreateMealPlanCategoryDto = Omit<
+  MealPlanCategoryFormValues,
+  "thumbnailImages" | "dayBundles"
+> & {
+  thumbnailImages: ThumbnailImage[];
+  dayBundles: number[];
+};

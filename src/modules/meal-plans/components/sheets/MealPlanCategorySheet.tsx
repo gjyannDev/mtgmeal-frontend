@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { useCreateMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import {
   MealPlanCategorySchema,
   type MealPlanCategoryFormValues,
@@ -34,12 +35,22 @@ export default function MealPlanCategorySheet() {
     trigger,
   } = form;
 
+  const { mutate: createMealPlan, isPending: isCreatingMealPlan } =
+    useCreateMealPlanCategory();
+
   const handleBack = () => {
     setStep((prev) => Math.max(prev - 1, 0));
   };
 
   const handleOnSubmit = (data: MealPlanCategoryFormValues) => {
-    console.log("FINAL SUBMIT", data);
+    createMealPlan(data, {
+      onSuccess: () => {
+
+      },
+      onError: () => {
+
+      }
+    });
   };
 
   const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -97,8 +108,12 @@ export default function MealPlanCategorySheet() {
           )}
 
           {isLastStep ? (
-            <Button type="submit" size="sm" disabled={isSubmitting}>
-              Create Category
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSubmitting || isCreatingMealPlan}
+            >
+              {isCreatingMealPlan ? "Saving..." : "Create Category"}
             </Button>
           ) : (
             <Button

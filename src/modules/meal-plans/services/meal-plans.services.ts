@@ -1,0 +1,20 @@
+import api from "@/app/config/axios.client";
+import type { CreateMealPlanCategoryDto } from "../meal-plans.schema";
+
+export const uploadThumbnails = async (formData: FormData) => {
+  const res = await api.post("/api/uploads/thumbnails", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return res.data;
+};
+
+export const createMealPlanCategory = async (
+  data: CreateMealPlanCategoryDto
+) => {
+  const res = await api.post("/meal-plan/meal-plan-categories", data);
+
+  return res.data;
+};

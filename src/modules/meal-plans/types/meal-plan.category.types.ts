@@ -14,6 +14,10 @@ export interface ThumbnailImage {
   sizeInKb?: number;
 }
 
+export interface DayBundles {
+  days: number[];
+}
+
 export interface PricePerBundle {
   days: number;
   price: number;
