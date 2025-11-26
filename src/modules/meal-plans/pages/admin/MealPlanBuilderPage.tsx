@@ -9,15 +9,16 @@ import {
 } from "@/components/ui/sheet";
 import { PlusIcon } from "lucide-react";
 import MealPlanCategorySheet from "../../components/sheets/MealPlanCategorySheet";
+import { useState } from "react";
 
 export default function MealPlanBuilderPage() {
-  // const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <section>
       <div className="flex justify-between">
         <div></div>
-        <Sheet>
+        <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="default" size="sm">
               <PlusIcon />
@@ -39,7 +40,7 @@ export default function MealPlanBuilderPage() {
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
-                <MealPlanCategorySheet />
+                <MealPlanCategorySheet onClose={() => setOpen(false)} />
               </div>
             </div>
           </SheetContent>

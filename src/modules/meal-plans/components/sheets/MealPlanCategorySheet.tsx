@@ -8,12 +8,15 @@ import {
   MealPlanCategorySchema,
   type MealPlanCategoryFormValues,
 } from "../../meal-plans.schema";
+import type { MealPlanCategorySheetParams } from "../../types/meal-plan.category.types";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
 import CategoryOptionsStep from "../steps/CategoryOptionsStep";
 
 const steps = ["Category Details", "Calorie & Pricing"];
 
-export default function MealPlanCategorySheet() {
+export default function MealPlanCategorySheet({
+  onClose,
+}: MealPlanCategorySheetParams) {
   const [step, setStep] = useState(0);
   const isLastStep = step === steps.length - 1;
 
@@ -49,6 +52,7 @@ export default function MealPlanCategorySheet() {
         toast.success("Meal Plan Created", {
           description: `${data.mealPlanName} has been successfully added to your meal plan catalog.`,
         });
+        onClose();
       },
       onError: () => {
         toast.error("Creation Failed", {
@@ -98,7 +102,7 @@ export default function MealPlanCategorySheet() {
 
         <div className="flex justify-end items-center gap-2 font-body">
           {step === 0 ? (
-            <Button type="button" variant="outline" size="sm">
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
           ) : (
