@@ -35,6 +35,16 @@ export const customerRoutes: RouteObject = {
       }),
     },
     {
+      path: "/meal-plans/:id",
+      lazy: async () => ({
+        Component: (
+          await import(
+            "@/modules/meal-plans/pages/customer/MealPlanDetailsPage"
+          )
+        ).default,
+      }),
+    },
+    {
       element: (
         <RoleGuard requiredRole={UserRoleEnum.customer} signInPath="/signin" />
       ),
