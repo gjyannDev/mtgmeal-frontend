@@ -22,9 +22,7 @@ export const adminRoutes: RouteObject = {
         {
           lazy: async () => {
             const layout = await import("@/layouts/admin.layout");
-            return {
-              Component: layout.default,
-            };
+            return { Component: layout.default };
           },
           children: [
             {
@@ -38,7 +36,7 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
-              path: "/admin/meal-plan-builder",
+              path: "meal-plan-builder",
               lazy: async () => ({
                 Component: (
                   await import(

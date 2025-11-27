@@ -63,3 +63,8 @@ export type CreateMealPlanCategoryDto = Omit<
   thumbnailImages: ThumbnailImage[];
   dayBundles: number[];
 };
+
+export interface MealPlanCategoryReturnedData
+  extends CreateMealPlanCategoryDto {
+  _id: string;
+}

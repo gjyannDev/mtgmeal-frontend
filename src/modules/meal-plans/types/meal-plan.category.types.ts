@@ -1,3 +1,5 @@
+import type { MealPlanCategoryReturnedData } from "../meal-plans.schema";
+
 export const MealPlanStatusEnum = {
   Active: "active",
   Inactive: "inactive",
@@ -43,4 +45,8 @@ export interface MealPlanCategory extends Document {
 
 export interface MealPlanCategorySheetParams {
   onClose: () => void;
+}
+
+export interface MealPlanCategoryCardProps {
+  planData: MealPlanCategoryReturnedData;
 }

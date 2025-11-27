@@ -8,14 +8,19 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { PlusIcon } from "lucide-react";
-import MealPlanCategorySheet from "../../components/sheets/MealPlanCategorySheet";
 import { useState } from "react";
+import MealPlanCategoryCard from "../../components/cards/admin/MealPlanCategoryCard";
+import MealPlanCategorySheet from "../../components/sheets/MealPlanCategorySheet";
+import { useGetAllMealPlanCategory } from "../../hooks/meal-plans.hooks";
+import type { MealPlanCategoryReturnedData } from "../../meal-plans.schema";
 
 export default function MealPlanBuilderPage() {
   const [open, setOpen] = useState(false);
 
+  const { data: mealPlanCategory } = useGetAllMealPlanCategory();
+
   return (
-    <section>
+    <section className="flex flex-col gap-24">
       <div className="flex justify-between">
         <div></div>
         <Sheet open={open} onOpenChange={setOpen}>
@@ -45,6 +50,11 @@ export default function MealPlanBuilderPage() {
             </div>
           </SheetContent>
         </Sheet>
+      </div>
+      <div className="grid gap-32 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {mealPlanCategory?.map((plan: MealPlanCategoryReturnedData) => (
+          <MealPlanCategoryCard key={plan._id} planData={plan} />
+        ))}
       </div>
     </section>
   );

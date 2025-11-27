@@ -30,6 +30,8 @@
   --color-destructive: oklch(0.704 0.191 22.216);
   --color-destructive-foreground: oklch(0.985 0 0);
 
+  --color-active: oklch(0.6244 0.134472 163.2493);
+
   --color-border: oklch(0.8785 0.0047 258.33);
   --color-input: oklch(0.9366 0.0017 247.84);
   --color-ring: oklch(0.556 0 0);

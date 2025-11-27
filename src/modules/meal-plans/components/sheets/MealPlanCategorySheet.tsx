@@ -48,7 +48,7 @@ export default function MealPlanCategorySheet({
 
   const handleOnSubmit = (data: MealPlanCategoryFormValues) => {
     createMealPlan(data, {
-      onSuccess: () => {
+      onSuccess: async () => {
         toast.success("Meal Plan Created", {
           description: `${data.mealPlanName} has been successfully added to your meal plan catalog.`,
         });

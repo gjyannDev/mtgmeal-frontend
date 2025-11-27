@@ -18,3 +18,9 @@ export const createMealPlanCategory = async (
 
   return res.data;
 };
+
+export const getAllMealPlanCategory = async () => {
+  const res = await api.get("/meal-plan/meal-plan-categories");
+
+  return res.data.data;
+};
