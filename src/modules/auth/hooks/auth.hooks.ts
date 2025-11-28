@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminSignIn,
   customerSignUp,
@@ -64,8 +64,13 @@ export const useResetUserPassword = () => {
 };
 
 export const useSignout = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: signOut,
+    onSuccess: () => {
+      queryClient.clear();
+    },
     onError: (err) => {
       console.error(err);
     },

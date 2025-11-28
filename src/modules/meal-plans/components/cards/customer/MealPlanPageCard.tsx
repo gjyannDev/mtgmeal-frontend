@@ -7,7 +7,7 @@ export default function MealPlanPageCard({
 }: MealPlanCategoryCardProps) {
   return (
     <Card
-      className="flex border-none font-body"
+      className="flex border-none font-body cursor-pointer shadow-none"
       onClick={() => navigate(`/meal-plans/${planData._id}`)}
     >
       <CardContent className="p-0 overflow-hidden rounded-xl shadow-lg">

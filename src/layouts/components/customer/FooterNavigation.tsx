@@ -105,7 +105,7 @@ export default function FooterNavigation() {
                 </p>
               </div>
               <Button asChild variant="default" size="sm">
-                <Link to="/feedback" className="text-xs">
+                <Link to="/contact" className="text-xs">
                   Give Feedback
                 </Link>
               </Button>

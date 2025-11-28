@@ -21,7 +21,9 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { navigate } from "@/lib/navigation";
 import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
+import { useSignout } from "@/modules/auth/hooks/auth.hooks";
 import {
   MAIN_ITEMS,
   SECONDARY_ITEMS,
@@ -29,10 +31,24 @@ import {
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 export function AppSidebar() {
   const { data: user } = useAuthUser();
+  const { mutate: signOut } = useSignout();
 
+  const handleSignOut = () => {
+    signOut(undefined, {
+      onSuccess: () => {
+        toast.success("Signed out successfully");
+        navigate("/admin/signin");
+      },
+      onError: () => {
+        toast.error("Sign out failed. Please try again.");
+      },
+    });
+  };
+  
   return (
     <Sidebar>
       <SidebarContent className="flex h-full flex-col overflow-hidden bg-[#07171F] text-white">
@@ -124,6 +140,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     size="lg"
                     className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400"
+                    onClick={handleSignOut}
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Sign out</span>

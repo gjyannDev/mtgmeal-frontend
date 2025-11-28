@@ -30,8 +30,8 @@ export const DayBundleSchema = z.object({
   days: z
     .number()
     .int()
-    .min(1, "Minimum is 1")
-    .max(99, "Maximum 2 digits allowed"),
+    .min(5, "Days must be at least 5.")
+    .max(99, "Maximum 2 digits allowed."),
 });
 
 export const MealPlanOptionSchema = z.object({

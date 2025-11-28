@@ -70,8 +70,12 @@ export const resetPassword = async ({
 
 export const signOut = async () => {
   const res = await api.get("/auth/logout");
+  const data = res.data;
 
-  return res.data;
+  if (!data && data.success === false) {
+    throw new Error(data.message || "Sign out failed");
+  }
+  return data;
 };
 
 export const adminSignIn = async ({ email, password }: SignInParams) => {

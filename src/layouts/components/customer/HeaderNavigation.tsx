@@ -62,7 +62,7 @@ export default function HeaderNavigation() {
                   asChild
                   className={`${navigationMenuTriggerStyle()} no-bg`}
                 >
-                  <Link to="/">About us</Link>
+                  <Link to="/about-us">About us</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
@@ -88,7 +88,7 @@ export default function HeaderNavigation() {
                   asChild
                   className={`${navigationMenuTriggerStyle()} no-bg`}
                 >
-                  <Link to="/">Weekly Menu</Link>
+                  <Link to="/weekly-menu">Weekly Menu</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
               {user?.role === UserRoleEnum.customer && (
@@ -121,7 +121,7 @@ export default function HeaderNavigation() {
               )}
             </div>
             <Button variant="default" size="md">
-              <Link to="">Order Now</Link>
+              <Link to="/meal-plans">Order Now</Link>
             </Button>
           </div>
         </div>
