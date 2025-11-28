@@ -8,7 +8,7 @@ function App() {
   setNavigate(navigate);
 
   return (
-    <div className="flex flex-col font-body min-h-screen">
+  <div className="isolate flex flex-col font-body min-h-screen">
       <HeaderNavigation />
       <main className="main-container flex-1">
         <Outlet />

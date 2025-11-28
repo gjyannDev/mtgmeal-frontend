@@ -1,5 +1,5 @@
-import type { RouteObject } from "react-router-dom";
 import { UserRoleEnum } from "@/modules/user/types/user.types";
+import type { RouteObject } from "react-router-dom";
 import RoleGuard from "../guards/role.guard";
 
 export const adminRoutes: RouteObject = {
@@ -22,9 +22,7 @@ export const adminRoutes: RouteObject = {
         {
           lazy: async () => {
             const layout = await import("@/layouts/admin.layout");
-            return {
-              Component: layout.default,
-            };
+            return { Component: layout.default };
           },
           children: [
             {
@@ -33,6 +31,16 @@ export const adminRoutes: RouteObject = {
                 Component: (
                   await import(
                     "@/modules/dashboard/pages/admin/AdminDashboardPage"
+                  )
+                ).default,
+              }),
+            },
+            {
+              path: "meal-plan-builder",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/meal-plans/pages/admin/MealPlanBuilderPage"
                   )
                 ).default,
               }),

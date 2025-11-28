@@ -12,11 +12,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import type z from "zod";
-import { useResetUserPassword } from "../../user/hooks/user.hooks";
 import { resetPasswordSchema } from "../auth.schema";
 import InvalidLinkPage from "./InvalidLinkPage";
+import { useResetUserPassword } from "../hooks/auth.hooks";
 
 export default function ResetPasswordPage() {
   const [searchparams] = useSearchParams();

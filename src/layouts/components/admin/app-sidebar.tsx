@@ -21,122 +21,34 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { navigate } from "@/lib/navigation";
 import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useSignout } from "@/modules/auth/hooks/auth.hooks";
 import {
-  Bell,
-  Box,
-  ChevronRight,
-  ClipboardList,
-  Home,
-  LogOut,
-  Settings,
-  ShoppingCart,
-  SquareMenu,
-  UserCog,
-  Users,
-} from "lucide-react";
+  MAIN_ITEMS,
+  SECONDARY_ITEMS,
+} from "@/modules/dashboard/config/admin-navigation.config";
+import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const mainItems = [
-  {
-    title: "Dashboard",
-    key: "dashboard",
-    url: "/admin",
-    icon: Home,
-  },
-  {
-    title: "Menu & Plan",
-    key: "meal",
-    icon: SquareMenu,
-    children: [
-      {
-        title: "Meal Plan Builder",
-        key: "meal-plans-categories",
-        url: "#",
-      },
-      {
-        title: "Weekly Menu Builder",
-        key: "weekly-builder",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Orders",
-    key: "orders",
-    icon: ClipboardList,
-    children: [
-      { title: "Daily Kitchen View", key: "daily-view", url: "#" },
-      {
-        title: "My Orders",
-        key: "my-orders",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Inventory",
-    key: "inventory",
-    icon: Box,
-    children: [
-      {
-        title: "Items Library",
-        key: "inventory-items",
-        url: "#",
-      },
-      {
-        title: "Meal Library",
-        key: "inventory-meals",
-        url: "#",
-      },
-    ],
-  },
-  {
-    title: "Customer",
-    key: "customer",
-    url: "#",
-    icon: Users,
-  },
-  {
-    title: "Users",
-    key: "users",
-    url: "#",
-    icon: UserCog,
-  },
-  {
-    title: "Sales",
-    key: "sales",
-    icon: ShoppingCart,
-    children: [
-      {
-        title: "Sales Transactions",
-        key: "sales-transactions",
-        url: "/admin/sales",
-      },
-      { title: "Reports", key: "sales-reports", url: "#" },
-    ],
-  },
-];
-
-const secondaryItems = [
-  {
-    title: "Notifications",
-    key: "notifications",
-    url: "#",
-    icon: Bell,
-  },
-  {
-    title: "Settings",
-    key: "settings",
-    url: "#",
-    icon: Settings,
-  },
-];
+import { toast } from "sonner";
 
 export function AppSidebar() {
   const { data: user } = useAuthUser();
+  const { mutate: signOut } = useSignout();
 
+  const handleSignOut = () => {
+    signOut(undefined, {
+      onSuccess: () => {
+        toast.success("Signed out successfully");
+        navigate("/admin/signin");
+      },
+      onError: () => {
+        toast.error("Sign out failed. Please try again.");
+      },
+    });
+  };
+  
   return (
     <Sidebar>
       <SidebarContent className="flex h-full flex-col overflow-hidden bg-[#07171F] text-white">
@@ -148,7 +60,7 @@ export function AppSidebar() {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu className="flex flex-col gap-1">
-                {mainItems.map((item) => {
+                {MAIN_ITEMS.map((item) => {
                   const Icon = item.icon;
 
                   if (item.children) {
@@ -206,7 +118,7 @@ export function AppSidebar() {
               <SidebarSeparator className="my-5 opacity-40" />
 
               <SidebarMenu className="flex flex-col gap-1">
-                {secondaryItems.map((item) => {
+                {SECONDARY_ITEMS.map((item) => {
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.key}>
@@ -228,6 +140,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     size="lg"
                     className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400"
+                    onClick={handleSignOut}
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Sign out</span>
