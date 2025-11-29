@@ -10,6 +10,7 @@ import {
   getAllMealPlanCategory,
   getMealPlanCategoryById,
 } from "../services/meal-plans.services";
+import type { TransformedDataThumbnails } from "../types/meal-plan.category.types";
 import { transformMealPlanCategoryForm } from "../utils/meal-plan.utils";
 
 export const useCreateMealPlanCategory = () => {
@@ -32,7 +33,7 @@ export const useGetAllMealPlanCategory = () => {
     queryFn: getAllMealPlanCategory,
     select: (response) => {
       const transformedData = response.map(
-        (category: { thumbnailImages: { url: string }[] }) => ({
+        (category: TransformedDataThumbnails) => ({
           ...category,
           thumbnailImages: category.thumbnailImages.map(
             (img: { url: string }) => ({
@@ -56,5 +57,18 @@ export const useGetAllMealPlanCategoryById = (
   return useQuery({
     queryKey: ["meal-plan-category", id],
     queryFn: async () => getMealPlanCategoryById(id),
+    select: (response) => {
+      const transformedData: MealPlanCategoryReturnedData = {
+        ...response,
+        thumbnailImages: response.thumbnailImages.map(
+          (img: { url: string }) => ({
+            ...img,
+            url: resolveImageUrl(img.url),
+          })
+        ),
+      };
+
+      return transformedData;
+    },
   });
 };

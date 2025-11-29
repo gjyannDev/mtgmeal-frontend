@@ -48,7 +48,7 @@ export const customerRoutes: RouteObject = {
       path: "/meal-plans",
       lazy: async () => ({
         Component: (
-          await import("@/modules/meal-plans/pages/customer/MealPansPage")
+          await import("@/modules/meal-plans/pages/customer/MealPlansPage")
         ).default,
       }),
     },

@@ -52,6 +52,21 @@ export const MealPlanCategorySchema = z.object({
   options: z.array(MealPlanOptionSchema).min(1, "Add atleast one option."),
 });
 
+export const MealPlanSelectionSchema = z.object({
+  optionLabel: z.string().min(1, "Please choose a calorie option."),
+  days: z.number().int().min(1, "Please choose number of days."),
+  deliveryWindow: z.enum(
+    ["morning", "night"] as const,
+    "Please choose delivery window."
+  ),
+  deliveryType: z.enum(
+    ["local_delivery", "store_pickup"] as const,
+    "Please choose delivery type."
+  ),
+  label: z.string().min(1, "Please choose who is this subscription for?"),
+  startDate: z.string().min(1, "Please choose a start date."),
+});
+
 export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
 
 export type MealPlanCategoryFormValues = z.infer<typeof MealPlanCategorySchema>;
@@ -68,3 +83,7 @@ export interface MealPlanCategoryReturnedData
   extends CreateMealPlanCategoryDto {
   _id: string;
 }
+
+export type MealPlanSelectionFormValues = z.infer<
+  typeof MealPlanSelectionSchema
+>;
