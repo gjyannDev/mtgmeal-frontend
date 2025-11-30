@@ -75,6 +75,14 @@ export const customerRoutes: RouteObject = {
             ).default,
           }),
         },
+        {
+          path: "payment/checkout",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/payment/pages/CheckoutPage")
+            ).default,
+          }),
+        },
       ],
     },
   ],

@@ -64,7 +64,34 @@ export const MealPlanSelectionSchema = z.object({
     "Please choose delivery type."
   ),
   label: z.string().min(1, "Please choose who is this subscription for?"),
-  startDate: z.string().min(1, "Please choose a start date."),
+  startDate: z
+    .string()
+    .min(1, "Please choose a start date.")
+    .refine(
+      (value) =>
+        /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(
+          value
+        ),
+      {
+        message:
+          "Invalid date format. Use Month DD, YYYY (e.g. November 13, 2025).",
+      }
+    )
+    .refine((value) => !isNaN(Date.parse(value)), {
+      message: "Please enter a valid date.",
+    })
+    .refine(
+      (value) => {
+        const input = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        input.setHours(0, 0, 0, 0);
+        return input >= today;
+      },
+      {
+        message: "Start date cannot be in the past.",
+      }
+    ),
 });
 
 export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
