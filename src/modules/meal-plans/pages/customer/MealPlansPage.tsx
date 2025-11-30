@@ -1,9 +1,23 @@
 import MealPlanPageCard from "../../components/cards/customer/MealPlanPageCard";
+import { MealPlanSkeletonList } from "../../components/skeletons/MealPlanSkeletonList";
 import { useGetAllMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import type { MealPlanCategoryReturnedData } from "../../meal-plans.schema";
 
 export default function MealPansPage() {
-  const { data: mealPlanCategory } = useGetAllMealPlanCategory();
+  const { data: mealPlanCategory, isLoading: isMealPlanLoading } =
+    useGetAllMealPlanCategory();
+
+  //TODO: Fixed the style of it
+  if (isMealPlanLoading) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold">Meal plans</h2>
+        <MealPlanSkeletonList />
+      </div>
+    );
+  }
+
+  //TODO: Also add if meal plans is empty
 
   return (
     <section className="flex flex-col gap-32 mb-40">

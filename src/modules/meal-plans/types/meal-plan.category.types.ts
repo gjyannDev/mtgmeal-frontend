@@ -1,4 +1,4 @@
-import type { MealPlanCategoryReturnedData } from "../meal-plans.schema";
+import type { MealPlanCategoryReturnedData, MealPlanSelectionFormValues } from "../meal-plans.schema";
 
 export const MealPlanStatusEnum = {
   Active: "active",
@@ -9,28 +9,28 @@ export type MealPlanStatus =
   | typeof MealPlanStatusEnum.Active
   | typeof MealPlanStatusEnum.Inactive;
 
-export interface ThumbnailImage {
+export type ThumbnailImage = {
   url: string;
   originalName?: string;
   mimeType?: string;
   sizeInKb?: number;
-}
+};
 
-export interface DayBundles {
+export type DayBundles = {
   days: number[];
-}
+};
 
-export interface PricePerBundle {
+export type PricePerBundle = {
   days: number;
   price: number;
-}
+};
 
-export interface MealPlanOption {
+export type MealPlanOption = {
   label: string;
   calories: number;
   mealsPerDay: number;
   pricesPerBundle: PricePerBundle[];
-}
+};
 
 export interface MealPlanCategory extends Document {
   mealPlanName: string;
@@ -43,10 +43,26 @@ export interface MealPlanCategory extends Document {
   updatedAt: Date;
 }
 
-export interface MealPlanCategorySheetParams {
+export type MealPlanCategorySheetParams = {
   onClose: () => void;
-}
+};
 
-export interface MealPlanCategoryCardProps {
+export type MealPlanCategoryCardProps = {
   planData: MealPlanCategoryReturnedData;
-}
+};
+
+export type ProductGalleryImageParams = {
+  images: ThumbnailImage[];
+};
+
+export type TransformedDataThumbnails = {
+  thumbnailImages: ThumbnailImage[];
+};
+
+export type MealPlanSelection = MealPlanSelectionFormValues & {
+  mealPlanId: string;
+  mealPlanName: string;
+  unitPrice: number;
+  mealsPerDay: number;
+  calories: number;
+};

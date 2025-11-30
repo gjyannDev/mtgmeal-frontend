@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import { UserRoleEnum } from "@/modules/user/types/user.types";
+import { SmartHeader } from "@/my-components/SmartHeader";
 import { Menu, ShoppingBag, User } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
@@ -33,100 +34,102 @@ export default function HeaderNavigation() {
   const { data: user } = useAuthUser();
 
   return (
-    <header className="top-0 z-50 main-container py-16">
-      <div className="flex items-center justify-between">
-        <Link to="/">
-          <img src={Logo} alt="MTG Meal Logo" className="w-132 " />
-        </Link>
+    <SmartHeader>
+      <header className="top-0 z-50 main-container py-16 md:sticky md:bg-background">
+        <div className="flex items-center justify-between">
+          <Link to="/">
+            <img src={Logo} alt="MTG Meal Logo" className="w-132 " />
+          </Link>
 
-        <nav className="hidden lg:block">
-          <NavigationMenu className="">
-            <NavigationMenuList className="flex gap-24">
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={`${navigationMenuTriggerStyle()} no-bg`}
-                >
-                  <NavLink
-                    to=""
-                    className={({ isActive }) =>
-                      cn(isActive && "text-foreground")
-                    }
-                  >
-                    Home
-                  </NavLink>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={`${navigationMenuTriggerStyle()} no-bg`}
-                >
-                  <Link to="/about-us">About us</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>
-                  <Link to="/meal-plans">Meal Plans</Link>
-                </NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[556px]">
-                    {meal_plans.map((meal) => (
-                      <ListItem
-                        key={meal.title}
-                        title={meal.title}
-                        to={meal.to}
-                      >
-                        {meal.desc}
-                      </ListItem>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  asChild
-                  className={`${navigationMenuTriggerStyle()} no-bg`}
-                >
-                  <Link to="/weekly-menu">Weekly Menu</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              {user?.role === UserRoleEnum.customer && (
+          <nav className="hidden lg:block">
+            <NavigationMenu className="">
+              <NavigationMenuList className="flex gap-24">
                 <NavigationMenuItem>
                   <NavigationMenuLink
                     asChild
                     className={`${navigationMenuTriggerStyle()} no-bg`}
                   >
-                    <Link to="/">My Orders</Link>
+                    <NavLink
+                      to=""
+                      className={({ isActive }) =>
+                        cn(isActive && "text-foreground")
+                      }
+                    >
+                      Home
+                    </NavLink>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
-              )}
-            </NavigationMenuList>
-          </NavigationMenu>
-        </nav>
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    asChild
+                    className={`${navigationMenuTriggerStyle()} no-bg`}
+                  >
+                    <Link to="/about-us">About us</Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>
+                    <Link to="/meal-plans">Meal Plans</Link>
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ul className="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[556px]">
+                      {meal_plans.map((meal) => (
+                        <ListItem
+                          key={meal.title}
+                          title={meal.title}
+                          to={meal.to}
+                        >
+                          {meal.desc}
+                        </ListItem>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    asChild
+                    className={`${navigationMenuTriggerStyle()} no-bg`}
+                  >
+                    <Link to="/weekly-menu">Weekly Menu</Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+                {user?.role === UserRoleEnum.customer && (
+                  <NavigationMenuItem>
+                    <NavigationMenuLink
+                      asChild
+                      className={`${navigationMenuTriggerStyle()} no-bg`}
+                    >
+                      <Link to="/">My Orders</Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                )}
+              </NavigationMenuList>
+            </NavigationMenu>
+          </nav>
 
-        <div>
-          <div className="lg:hidden">
-            <Menu />
-          </div>
-          <div className="hidden lg:flex items-center gap-2">
-            <div className="flex gap-2">
-              <ShoppingBag />
-              {user?.role === UserRoleEnum.customer ? (
-                <UserHoverDropDown />
-              ) : (
-                <Link to="/signin">
-                  <User />
-                </Link>
-              )}
+          <div>
+            <div className="lg:hidden">
+              <Menu />
             </div>
-            <Button variant="default" size="md">
-              <Link to="/meal-plans">Order Now</Link>
-            </Button>
+            <div className="hidden lg:flex items-center gap-2">
+              <div className="flex gap-2">
+                <ShoppingBag />
+                {user?.role === UserRoleEnum.customer ? (
+                  <UserHoverDropDown />
+                ) : (
+                  <Link to="/signin">
+                    <User />
+                  </Link>
+                )}
+              </div>
+              <Button variant="default" size="md">
+                <Link to="/meal-plans">Order Now</Link>
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </SmartHeader>
   );
 }
 
