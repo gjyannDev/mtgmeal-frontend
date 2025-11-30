@@ -1,4 +1,7 @@
-import type { MealPlanCategoryReturnedData, MealPlanSelectionFormValues } from "../meal-plans.schema";
+import type {
+  MealPlanCategoryReturnedData,
+  MealPlanSelectionFormValues,
+} from "../meal-plans.schema";
 
 export const MealPlanStatusEnum = {
   Active: "active",
@@ -65,4 +68,6 @@ export type MealPlanSelection = MealPlanSelectionFormValues & {
   unitPrice: number;
   mealsPerDay: number;
   calories: number;
+  imageUrl: string;
+  quantity: number;
 };
