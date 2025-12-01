@@ -15,13 +15,17 @@ import AddressDetailsForm from "@/modules/user/components/forms/AddressDetailsFo
 import {
   useGetAllAddress,
   useGetAllDeliveryArea,
+  useGetDefaultAddress,
 } from "@/modules/user/hooks/address.hooks";
-import type {
-  AddressFormValues,
-  DeliveryAreaValues,
+import {
+  DeliveryAreaSchema,
+  type AddressFormValues,
+  type DeliveryAreaValues,
 } from "@/modules/user/user.schema";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
 
 export default function CheckoutPage() {
@@ -32,13 +36,28 @@ export default function CheckoutPage() {
 
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  // const { data: getDefaultAddress } = useGetDefaultAddress();
+  const { data: getDefaultAddress } = useGetDefaultAddress();
 
+  const form = useForm({
+    resolver: zodResolver(DeliveryAreaSchema),
+    defaultValues: {
+      deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
+    },
+  });
+
+  const { control, watch } = form;
+
+  const selectedDeliveryFee = watch("deliveryFee");
+
+  const deliveryFeeTotal =
+    (selectedDeliveryFee ?? 0) * (currentMealPlanSelection?.days ?? 0);
   const subtotal =
     (currentMealPlanSelection?.unitPrice ?? 0) *
     (currentMealPlanSelection?.quantity ?? 0);
-  const shippingFee = 0;
-  const totalPayment = 0;
+  const totalPayment = subtotal + deliveryFeeTotal;
+
+  console.log(getDefaultAddress);
+  console.log(currentMealPlanSelection);
 
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 py-16 gap-24">
@@ -101,7 +120,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
                 <span className="font-medium">
-                  {shippingFee === 0 ? "Free" : shippingFee}
+                  {selectedDeliveryFee === 0 ? "Free" : deliveryFeeTotal}
                 </span>
               </div>
 
@@ -157,32 +176,42 @@ export default function CheckoutPage() {
         </Card>
         <Card className="shadow-md border-none">
           <CardHeader className="border-none">
-            <CardTitle className="text-lg font-display">Delivery Area</CardTitle>
+            <CardTitle className="text-lg font-display">
+              Delivery Area
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <RadioGroup
-              defaultValue={getAllDeliveryArea?.[0]?.areaName}
-              className="space-y-2"
-            >
-              {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
-                <Label
-                  key={area._id}
-                  htmlFor={area._id}
-                  className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 hover:bg-gray-50 transition"
+            <Controller
+              name="deliveryFee"
+              control={control}
+              render={({ field }) => (
+                <RadioGroup
+                  value={String(field.value)}
+                  onValueChange={(val) => field.onChange(Number(val))}
+                  defaultValue={getAllDeliveryArea?.[0]?.areaName}
+                  className="space-y-2"
                 >
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      value={area.areaName}
-                      id={area._id}
-                      className="border border-gray-400 data-[state=checked]:border-primary data-[state=checked]:bg-primary w-12 h-12"
-                    />
-                    <span>{area.areaName}</span>
-                  </div>
+                  {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
+                    <Label
+                      key={area._id}
+                      htmlFor={area._id}
+                      className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 hover:bg-gray-50 transition"
+                    >
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value={String(area.deliveryFee)}
+                          id={area._id}
+                          className="border border-gray-400 data-[state=checked]:border-primary data-[state=checked]:bg-primary w-12 h-12"
+                        />
+                        <span>{area.areaName}</span>
+                      </div>
 
-                  <span className="font-medium">₱{area.deliveryFee}</span>
-                </Label>
-              ))}
-            </RadioGroup>
+                      <span className="font-medium">₱{area.deliveryFee}</span>
+                    </Label>
+                  ))}
+                </RadioGroup>
+              )}
+            />
           </CardContent>
         </Card>
       </div>
