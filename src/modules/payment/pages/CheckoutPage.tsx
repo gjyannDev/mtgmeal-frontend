@@ -13,12 +13,14 @@ import AddressDetailsForm from "@/modules/user/components/forms/AddressDetailsFo
 import { useGetAllAddress } from "@/modules/user/hooks/address.hooks";
 import type { AddressFormValues } from "@/modules/user/user.schema";
 import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
 
 export default function CheckoutPage() {
   const currentMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.currentMealPlanSelection
   );
+  const [open, setOpen] = useState(false);
 
   const { data: getAllAddress } = useGetAllAddress();
   // const { data: getDefaultAddress } = useGetDefaultAddress();
@@ -127,7 +129,7 @@ export default function CheckoutPage() {
             {getAllAddress?.map((item: AddressFormValues, index: number) => (
               <DefaultAddressCard key={index} address={item} />
             ))}
-            <Sheet>
+            <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button
                   key="new-address-btn"
@@ -139,7 +141,7 @@ export default function CheckoutPage() {
                   Add new address
                 </Button>
               </SheetTrigger>
-              <AddressDetailsForm />
+              <AddressDetailsForm onClose={() => setOpen(false)} />
             </Sheet>
           </CardContent>
         </Card>

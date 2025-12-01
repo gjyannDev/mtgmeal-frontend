@@ -11,8 +11,8 @@ export const useCreateAddress = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (values: AddressFormValues) => {
-      return createAddressService(values);
+    mutationFn: async (formValues: AddressFormValues) => {
+      return createAddressService(formValues);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["address"] });

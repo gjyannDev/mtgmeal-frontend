@@ -12,22 +12,57 @@ import { CheckBoxFieldWithDescription } from "@/my-components/form/CheckBoxField
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { useCreateAddress } from "../../hooks/address.hooks";
 import { AddressSchema, type AddressFormValues } from "../../user.schema";
 
-export default function AddressDetailsForm() {
+export type AddressDetailsParams = {
+  onClose: () => void;
+};
+
+export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
   const form = useForm({
     resolver: zodResolver(AddressSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      line1: "",
+      city: "",
+      state: "",
+      postalCode: "",
+      country: "",
+      isDefault: false,
+    },
   });
 
   const {
     register,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitting },
   } = form;
 
-  const handleOnSubmit = (values: AddressFormValues) => {
-    console.log(values);
+  const { mutate: createAddress } = useCreateAddress();
+
+  const handleOnSubmit = (data: AddressFormValues) => {
+    console.log(data);
+    createAddress(data, {
+      onSuccess: async () => {
+        toast.success("Address Created", {
+          description: `Address has been successfully created.`,
+        });
+        onClose();
+        reset();
+      },
+      onError: () => {
+        toast.error("Creation Failed", {
+          description:
+            "The address could not be created. Please try again or check the required fields.",
+        });
+      },
+    });
   };
 
   return (
@@ -144,7 +179,12 @@ export default function AddressDetailsForm() {
           </FieldSet>
           <SheetFooter className="mt-6">
             <SheetClose asChild>
-              <Button key="cancel-address-btn" variant="outline" size="sm2">
+              <Button
+                key="cancel-address-btn"
+                variant="outline"
+                size="sm2"
+                onClick={() => reset()}
+              >
                 Cancel
               </Button>
             </SheetClose>
