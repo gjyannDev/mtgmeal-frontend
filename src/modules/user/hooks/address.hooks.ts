@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createAddressService,
   getAllAddressService,
+  getAllDeliveryArea,
   getDefaultAddressService,
   setDefaultAddressService,
 } from "../services/address.services";
@@ -47,5 +48,14 @@ export const useSetDefaultAddress = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["address"] });
     },
+  });
+};
+
+export const useGetAllDeliveryArea = () => {
+  return useQuery({
+    queryKey: ["delivery-area"],
+    queryFn: getAllDeliveryArea,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
   });
 };

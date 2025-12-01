@@ -6,12 +6,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
 import AddressDetailsForm from "@/modules/user/components/forms/AddressDetailsForm";
-import { useGetAllAddress } from "@/modules/user/hooks/address.hooks";
-import type { AddressFormValues } from "@/modules/user/user.schema";
+import {
+  useGetAllAddress,
+  useGetAllDeliveryArea,
+} from "@/modules/user/hooks/address.hooks";
+import type {
+  AddressFormValues,
+  DeliveryAreaValues,
+} from "@/modules/user/user.schema";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
@@ -23,6 +31,7 @@ export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
 
   const { data: getAllAddress } = useGetAllAddress();
+  const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   // const { data: getDefaultAddress } = useGetDefaultAddress();
 
   const subtotal =
@@ -117,7 +126,7 @@ export default function CheckoutPage() {
         </Card>
       </div>
       {/* Billing Address */}
-      <div>
+      <div className="space-y-5">
         <Card className="shadow-md border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
@@ -126,6 +135,7 @@ export default function CheckoutPage() {
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
             {/* Fixed this make sure the key is not index, but right now it's temporary */}
+            {/* Add a empty address page UI UX when addresses is empty*/}
             {getAllAddress?.map((item: AddressFormValues, index: number) => (
               <DefaultAddressCard key={index} address={item} />
             ))}
@@ -143,6 +153,36 @@ export default function CheckoutPage() {
               </SheetTrigger>
               <AddressDetailsForm onClose={() => setOpen(false)} />
             </Sheet>
+          </CardContent>
+        </Card>
+        <Card className="shadow-md border-none">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">Delivery Area</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <RadioGroup
+              defaultValue={getAllDeliveryArea?.[0]?.areaName}
+              className="space-y-2"
+            >
+              {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
+                <Label
+                  key={area._id}
+                  htmlFor={area._id}
+                  className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 hover:bg-gray-50 transition"
+                >
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem
+                      value={area.areaName}
+                      id={area._id}
+                      className="border border-gray-400 data-[state=checked]:border-primary data-[state=checked]:bg-primary w-12 h-12"
+                    />
+                    <span>{area.areaName}</span>
+                  </div>
+
+                  <span className="font-medium">₱{area.deliveryFee}</span>
+                </Label>
+              ))}
+            </RadioGroup>
           </CardContent>
         </Card>
       </div>

@@ -13,4 +13,14 @@ export const AddressSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
 });
 
+export const DeliveryAreaSchema = z.object({
+  areaName: z.string().nonempty().min(1, "Area name is required."),
+  deliveryFee: z.number().min(1, "Delivery fee is required."),
+});
+
+export const DeliveryAreaWithId = DeliveryAreaSchema.extend({
+  _id: z.string().nonempty().min(1, "Id is required.")
+})
+
 export type AddressFormValues = z.infer<typeof AddressSchema>;
+export type DeliveryAreaValues = z.infer<typeof DeliveryAreaWithId>;

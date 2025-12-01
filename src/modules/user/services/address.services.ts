@@ -24,3 +24,9 @@ export const setDefaultAddressService = async (addressId: string) => {
 
   return res.data;
 };
+
+export const getAllDeliveryArea = async () => {
+  const res = await api.get("/delivery-area/get-all-area");
+
+  return res.data;
+};
