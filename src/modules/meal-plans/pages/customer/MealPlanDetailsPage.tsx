@@ -76,10 +76,10 @@ export default function MealPlanDetailsPage() {
       mealsPerDay: option.mealsPerDay,
       calories: option.calories,
       imageUrl: mealPlan.thumbnailImages[0].url,
-      quantity: 1
+      quantity: 1,
     };
 
-    setMealPlanSelection(payload);
+    setMealPlanSelection([payload]);
 
     navigate("/payment/checkout");
   };

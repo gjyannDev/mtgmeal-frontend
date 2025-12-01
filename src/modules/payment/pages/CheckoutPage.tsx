@@ -27,6 +27,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
+import { useCreateCheckoutSession } from "../hooks/payment.hooks";
 
 export default function CheckoutPage() {
   const currentMealPlanSelection = useCheckoutSelectionStore(
@@ -37,6 +38,7 @@ export default function CheckoutPage() {
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: getDefaultAddress } = useGetDefaultAddress();
+  const { mutate: createCheckoutSession } = useCreateCheckoutSession();
 
   const form = useForm({
     resolver: zodResolver(DeliveryAreaSchema),
@@ -46,21 +48,38 @@ export default function CheckoutPage() {
   });
 
   const { control, watch } = form;
+  const selectedDeliveryFee = watch("deliveryFee") ?? 0;
 
-  const selectedDeliveryFee = watch("deliveryFee");
-
-  const deliveryFeeTotal =
-    (selectedDeliveryFee ?? 0) * (currentMealPlanSelection?.days ?? 0);
+  // Calculate totals
   const subtotal =
-    (currentMealPlanSelection?.unitPrice ?? 0) *
-    (currentMealPlanSelection?.quantity ?? 0);
-  const totalPayment = subtotal + deliveryFeeTotal;
+    currentMealPlanSelection?.reduce(
+      (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
+      0
+    ) ?? 0;
 
-  console.log(getDefaultAddress);
-  console.log(currentMealPlanSelection);
+  const totalDeliveryFee =
+    selectedDeliveryFee *
+    (currentMealPlanSelection?.reduce(
+      (acc, meal) => acc + (meal.days ?? 0),
+      0
+    ) ?? 0);
+
+  const totalPayment = subtotal + totalDeliveryFee;
+
+  // Handle checkout
+  const handleContinuePayment = () => {
+    if (!currentMealPlanSelection?.length || !getDefaultAddress) return;
+
+    createCheckoutSession({
+      mealPlanValue: currentMealPlanSelection,
+      defaultAddressValue: getDefaultAddress,
+      totalDeliveryFee,
+    });
+  };
 
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 py-16 gap-24">
+      {/* Order Summary */}
       <div className="w-full max-w-md">
         <Card className="border-none shadow-md rounded-2xl">
           <CardHeader className="border-none">
@@ -68,49 +87,47 @@ export default function CheckoutPage() {
           </CardHeader>
 
           <CardContent className="space-y-6 pt-0">
-            {/* Item row */}
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="relative h-88 w-88 overflow-hidden rounded-md bg-muted shrink-0">
-                  <img
-                    src={currentMealPlanSelection?.imageUrl}
-                    alt={currentMealPlanSelection?.mealPlanName}
-                    className="h-full w-full object-cover"
-                  />
+            {currentMealPlanSelection?.map((meal) => (
+              <div
+                key={meal.mealPlanName}
+                className="flex items-start justify-between gap-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="relative h-88 w-88 overflow-hidden rounded-md bg-muted shrink-0">
+                    <img
+                      src={meal.imageUrl}
+                      alt={meal.mealPlanName}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="space-y-0.5 text-sm">
+                    <p className="font-medium leading-snug">
+                      {meal.mealPlanName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {meal.calories} / {meal.days} days / {meal.deliveryWindow}
+                    </p>
+                    <p className="text-xs text-black-secondary">
+                      Delivery:{" "}
+                      <span className="font-medium text-foreground">
+                        {meal.deliveryType}
+                      </span>
+                    </p>
+                    <p className="text-xs text-black-secondary">
+                      Start date:{" "}
+                      <span className="text-foreground">{meal.startDate}</span>
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-0.5 text-sm">
-                  <p className="font-medium leading-snug">
-                    {currentMealPlanSelection?.mealPlanName}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {currentMealPlanSelection?.calories} /{" "}
-                    {currentMealPlanSelection?.days} days /{" "}
-                    {currentMealPlanSelection?.deliveryWindow}
-                  </p>
-                  <p className="text-xs text-black-secondary">
-                    Delivery:{" "}
-                    <span className="font-medium text-foreground">
-                      {currentMealPlanSelection?.deliveryType}
-                    </span>
-                  </p>
-                  <p className="text-xs text-black-secondary">
-                    Start date:{" "}
-                    <span className=" text-foreground">
-                      {currentMealPlanSelection?.startDate}
-                    </span>
-                  </p>
-                </div>
+                <p className="text-sm font-semibold">₱{meal.unitPrice}</p>
               </div>
-
-              <p className="text-sm font-semibold">
-                ₱{currentMealPlanSelection?.unitPrice}
-              </p>
-            </div>
+            ))}
 
             <Separator />
 
-            {/* Price summary */}
+            {/* Price Summary */}
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
@@ -120,7 +137,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
                 <span className="font-medium">
-                  {selectedDeliveryFee === 0 ? "Free" : deliveryFeeTotal}
+                  {totalDeliveryFee === 0 ? "Free" : totalDeliveryFee}
                 </span>
               </div>
 
@@ -135,15 +152,16 @@ export default function CheckoutPage() {
 
           <CardFooter className="py-32 pt-0 border-none">
             <Button
-              key="continue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
+              onClick={handleContinuePayment}
             >
               Continue to Payment
             </Button>
           </CardFooter>
         </Card>
       </div>
+
       {/* Billing Address */}
       <div className="space-y-5">
         <Card className="shadow-md border-none">
@@ -153,15 +171,13 @@ export default function CheckoutPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
-            {/* Fixed this make sure the key is not index, but right now it's temporary */}
-            {/* Add a empty address page UI UX when addresses is empty*/}
             {getAllAddress?.map((item: AddressFormValues, index: number) => (
               <DefaultAddressCard key={index} address={item} />
             ))}
+
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button
-                  key="new-address-btn"
                   size="sm"
                   className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black"
                   variant="ghost"
@@ -174,6 +190,8 @@ export default function CheckoutPage() {
             </Sheet>
           </CardContent>
         </Card>
+
+        {/* Delivery Area */}
         <Card className="shadow-md border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
@@ -188,7 +206,6 @@ export default function CheckoutPage() {
                 <RadioGroup
                   value={String(field.value)}
                   onValueChange={(val) => field.onChange(Number(val))}
-                  defaultValue={getAllDeliveryArea?.[0]?.areaName}
                   className="space-y-2"
                 >
                   {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
