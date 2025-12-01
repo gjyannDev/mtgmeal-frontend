@@ -38,7 +38,10 @@ export default function CheckoutPage() {
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: getDefaultAddress } = useGetDefaultAddress();
-  const { mutate: createCheckoutSession } = useCreateCheckoutSession();
+  const {
+    mutate: createCheckoutSession,
+    isPending: isCheckoutSessionProcessing,
+  } = useCreateCheckoutSession();
 
   const form = useForm({
     resolver: zodResolver(DeliveryAreaSchema),
@@ -155,8 +158,11 @@ export default function CheckoutPage() {
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
+              disabled={isCheckoutSessionProcessing}
             >
-              Continue to Payment
+              {isCheckoutSessionProcessing
+                ? "Redirecting to Payment...."
+                : "Continue to Payment"}
             </Button>
           </CardFooter>
         </Card>
