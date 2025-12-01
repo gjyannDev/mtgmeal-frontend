@@ -7,10 +7,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetTrigger } from "@/components/ui/sheet";
 import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import AddressDetailsForm from "@/modules/user/components/forms/AddressDetailsForm";
 import { useGetAllAddress } from "@/modules/user/hooks/address.hooks";
 import type { AddressFormValues } from "@/modules/user/user.schema";
-import DefaultAddressCard from "../../user/components/address/DefaultAddressCard";
+import { PlusIcon } from "lucide-react";
+import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
 
 export default function CheckoutPage() {
   const currentMealPlanSelection = useCheckoutSelectionStore(
@@ -18,6 +21,7 @@ export default function CheckoutPage() {
   );
 
   const { data: getAllAddress } = useGetAllAddress();
+  // const { data: getDefaultAddress } = useGetDefaultAddress();
 
   const subtotal =
     (currentMealPlanSelection?.unitPrice ?? 0) *
@@ -100,7 +104,11 @@ export default function CheckoutPage() {
           </CardContent>
 
           <CardFooter className="py-32 pt-0 border-none">
-            <Button className="w-full text-sm md:text-base" size="lg">
+            <Button
+              key="continue-payment-btn"
+              className="w-full text-sm md:text-base"
+              size="lg"
+            >
               Continue to Payment
             </Button>
           </CardFooter>
@@ -108,7 +116,7 @@ export default function CheckoutPage() {
       </div>
       {/* Billing Address */}
       <div>
-        <Card>
+        <Card className="shadow-md border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
               Billing Information
@@ -117,8 +125,22 @@ export default function CheckoutPage() {
           <CardContent className="space-y-3 pt-0">
             {/* Fixed this make sure the key is not index, but right now it's temporary */}
             {getAllAddress?.map((item: AddressFormValues, index: number) => (
-              <DefaultAddressCard key={index} address={item}/>
+              <DefaultAddressCard key={index} address={item} />
             ))}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  key="new-address-btn"
+                  size="sm"
+                  className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black"
+                  variant="ghost"
+                >
+                  <PlusIcon />
+                  Add new address
+                </Button>
+              </SheetTrigger>
+              <AddressDetailsForm />
+            </Sheet>
           </CardContent>
         </Card>
       </div>

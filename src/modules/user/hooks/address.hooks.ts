@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createAddressService,
   getAllAddressService,
+  getDefaultAddressService,
   setDefaultAddressService,
 } from "../services/address.services";
 import type { AddressFormValues } from "../user.schema";
@@ -23,6 +24,15 @@ export const useGetAllAddress = () => {
   return useQuery({
     queryKey: ["address"],
     queryFn: getAllAddressService,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useGetDefaultAddress = () => {
+  return useQuery({
+    queryKey: ["default-address"],
+    queryFn: getDefaultAddressService,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
   });
