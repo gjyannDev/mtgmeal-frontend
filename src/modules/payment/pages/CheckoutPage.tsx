@@ -1,12 +1,23 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import { useGetAllAddress } from "@/modules/user/hooks/address.hooks";
+import type { AddressFormValues } from "@/modules/user/user.schema";
+import DefaultAddressCard from "../../user/components/address/DefaultAddressCard";
 
 export default function CheckoutPage() {
   const currentMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.currentMealPlanSelection
   );
+
+  const { data: getAllAddress } = useGetAllAddress();
 
   const subtotal =
     (currentMealPlanSelection?.unitPrice ?? 0) *
@@ -15,8 +26,8 @@ export default function CheckoutPage() {
   const totalPayment = 0;
 
   return (
-    <section className="py-16">
-      <div className="mx-auto w-full max-w-md">
+    <section className="grid grid-cols-1 md:grid-cols-2 py-16 gap-24">
+      <div className="w-full max-w-md">
         <Card className="border-none shadow-md rounded-2xl">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">Your Order</CardTitle>
@@ -93,6 +104,22 @@ export default function CheckoutPage() {
               Continue to Payment
             </Button>
           </CardFooter>
+        </Card>
+      </div>
+      {/* Billing Address */}
+      <div>
+        <Card>
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">
+              Billing Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-0">
+            {/* Fixed this make sure the key is not index, but right now it's temporary */}
+            {getAllAddress?.map((item: AddressFormValues, index: number) => (
+              <DefaultAddressCard key={index} address={item}/>
+            ))}
+          </CardContent>
         </Card>
       </div>
     </section>

@@ -36,7 +36,11 @@ export const DayBundleSchema = z.object({
 
 export const MealPlanOptionSchema = z.object({
   label: z.string().min(1, "Label is required"),
-  calories: z.number().int().nonnegative(),
+  calories: z
+    .number()
+    .int()
+    .nonnegative()
+    .min(1, "At least choose one calories option"),
   mealsPerDay: z.number().int().min(1, "Meals per day must be at least 1"),
   pricesPerBundle: z.array(PricePerBundleSchema),
 });
