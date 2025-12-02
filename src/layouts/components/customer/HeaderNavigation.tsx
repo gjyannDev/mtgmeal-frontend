@@ -18,6 +18,7 @@ import { Link, NavLink } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
 
 export default function HeaderNavigation() {
+  //TODO: need to be dynamic based on the number of the meal plan created
   const meal_plans = [
     {
       title: "High-Protein",

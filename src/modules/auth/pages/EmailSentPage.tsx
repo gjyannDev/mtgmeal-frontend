@@ -29,7 +29,7 @@ export default function PendingVerifyEmailPage() {
             `We sent an email to ${email}, with the reset password instruction`}
         </p>
 
-        <Button variant="default" size="sm" className="">
+        <Button data-testid="resend-email-btn" variant="default" size="sm">
           <Link to="/password/forgot">Resend Email</Link>
         </Button>
       </div>

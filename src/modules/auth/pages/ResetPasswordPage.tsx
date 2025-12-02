@@ -1,13 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldGroup, FieldSet } from "@/components/ui/field";
+import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -15,8 +9,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import type z from "zod";
 import { resetPasswordSchema } from "../auth.schema";
-import InvalidLinkPage from "./InvalidLinkPage";
 import { useResetUserPassword } from "../hooks/auth.hooks";
+import InvalidLinkPage from "./InvalidLinkPage";
 
 export default function ResetPasswordPage() {
   const [searchparams] = useSearchParams();
@@ -73,39 +67,27 @@ export default function ResetPasswordPage() {
                 <form onSubmit={handleSubmit(handleOnSubmit)}>
                   <FieldSet>
                     <FieldGroup>
-                      {/* Password */}
-                      <Field>
-                        <FieldLabel htmlFor="newPassword">
-                          New Password
-                        </FieldLabel>
-                        <Input
-                          id="newPassword"
-                          type="password"
-                          autoComplete="new-password"
-                          placeholder="Enter new password"
-                          className="placeholder:text-sm placeholder:text-placeholder"
-                          {...register("newPassword")}
-                        />
-                        <FieldError>{errors.newPassword?.message}</FieldError>
-                      </Field>
+                      {/* New Password */}
+                      <TextField
+                        name="newPassword"
+                        type="password"
+                        label="New Password"
+                        autoComplete="new password"
+                        placeholder="Enter new password"
+                        register={register}
+                        error={errors.newPassword?.message}
+                      />
 
                       {/* Confirm Password */}
-                      <Field>
-                        <FieldLabel htmlFor="confirmPassword">
-                          Confirm Password
-                        </FieldLabel>
-                        <Input
-                          id="confirmPassword"
-                          type="password"
-                          autoComplete="confirm-password"
-                          placeholder="Re-enter new password"
-                          className="placeholder:text-sm placeholder:text-placeholder"
-                          {...register("confirmPassword")}
-                        />
-                        <FieldError>
-                          {errors.confirmPassword?.message}
-                        </FieldError>
-                      </Field>
+                      <TextField
+                        name="confirmPassword"
+                        type="password"
+                        label="Email"
+                        autoComplete="confirm password"
+                        placeholder="Re-enter password"
+                        register={register}
+                        error={errors.confirmPassword?.message}
+                      />
                     </FieldGroup>
                   </FieldSet>
 

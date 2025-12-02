@@ -110,7 +110,7 @@ export default function CheckoutPage() {
       />
       {/* Order Summary */}
       <div className="order-1 md:order-2 md:col-span-1">
-        <Card className="border-none shadow-md rounded-2xl">
+        <Card className="border-none shadow-sm rounded-2xl">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">Your Order</CardTitle>
           </CardHeader>
@@ -181,7 +181,7 @@ export default function CheckoutPage() {
 
           <CardFooter className="py-32 pt-0 border-none">
             <Button
-              key="cotinue-payment-btn"
+              data-testid="continue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
 
       {/* Billing Address */}
       <div className="order-2 md:order-1 md:col-span-2 space-y-5">
-        <Card className="shadow-md border-none">
+        <Card className="shadow-sm border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
               Billing Information
@@ -211,7 +211,7 @@ export default function CheckoutPage() {
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button
-                  key="add-new-address-btn"
+                  data-testid="add-new-address-btn"
                   size="sm"
                   className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black cursor-pointer"
                   variant="ghost"
@@ -226,7 +226,7 @@ export default function CheckoutPage() {
         </Card>
 
         {/* Delivery Area */}
-        <Card className="shadow-md border-none">
+        <Card className="shadow-sm border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
               Delivery Area

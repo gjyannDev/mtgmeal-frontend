@@ -25,7 +25,7 @@ export default function MealPlanBuilderPage() {
         <div></div>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="default" size="sm">
+            <Button data-testid="new-meal-plan-btn" variant="default" size="sm">
               <PlusIcon />
               New Meal Plan
             </Button>

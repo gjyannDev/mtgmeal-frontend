@@ -1,14 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useSendPasswordResetEmail } from "@/modules/auth/hooks/auth.hooks";
+import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -65,21 +59,19 @@ export default function ForgotPasswordPage() {
             <form onSubmit={handleSubmit(handleOnSubmit)}>
               <FieldSet>
                 <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="email">Email</FieldLabel>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="Enter email"
-                      className="placeholder:text-sm placeholder:text-placeholder"
-                      {...register("email")}
-                    />
-                    <FieldError>{errors.email?.message}</FieldError>
-                  </Field>
+                  <TextField
+                    name="email"
+                    type="email"
+                    label="Email"
+                    autoComplete="email"
+                    placeholder="Enter email"
+                    register={register}
+                    error={errors.email?.message}
+                  />
                 </FieldGroup>
               </FieldSet>
               <Button
+                data-testid="send-email-btn"
                 type="submit"
                 variant="default"
                 size="sm"

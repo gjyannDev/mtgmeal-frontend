@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { navigate } from "@/lib/navigation";
 import { SubscriptionDate } from "@/my-components/date/SubscriptionDate";
 import { TextField } from "@/my-components/form/TextField";
@@ -105,9 +104,7 @@ export default function MealPlanDetailsPage() {
           <section className="flex flex-col gap-2">
             <h1 className="font-display text-3xl">{mealPlan?.mealPlanName}</h1>
             <div className="flex flex-col">
-              <Label htmlFor="description" className="text-md font-semibold">
-                Description:
-              </Label>
+              <h1 className="text-md font-semibold">Description:</h1>
               <p className="font-body text-sm text-black-secondary lg:max-w-sm lg:text-md">
                 {mealPlan?.description}
               </p>
@@ -167,9 +164,9 @@ export default function MealPlanDetailsPage() {
 
             {/* Days */}
             <section className="space-y-1 mt-24">
-              <Label className="text-sm font-display font-bold text-black-secondary">
+              <h1 className="text-sm font-display font-bold text-black-secondary">
                 Days
-              </Label>
+              </h1>
               <div className="flex flex-wrap gap-2">
                 {mealPlan?.dayBundles.map((days) => {
                   const isActive = days === selectedDays;
@@ -197,11 +194,12 @@ export default function MealPlanDetailsPage() {
 
             {/* Delivery Window */}
             <section className="space-y-1 mt-24">
-              <Label className="text-sm font-display font-bold text-black-secondary">
+              <h1 className="text-sm font-display font-bold text-black-secondary">
                 Delivery Window ( Mon - Fri )
-              </Label>
+              </h1>
               <div className="flex gap-2">
                 <Button
+                  data-testid="morning-delivery-btn"
                   type="button"
                   size="sm2"
                   variant={
@@ -218,6 +216,7 @@ export default function MealPlanDetailsPage() {
                   Morning Delivery
                 </Button>
                 <Button
+                  data-testid="night-delivery-btn"
                   type="button"
                   size="sm2"
                   variant={
@@ -245,11 +244,12 @@ export default function MealPlanDetailsPage() {
 
             {/* Delivery Type */}
             <section className="space-y-1 mt-24">
-              <Label className="text-sm font-display font-bold text-black-secondary">
+              <h1 className="text-sm font-display font-bold text-black-secondary">
                 Delivery Type
-              </Label>
+              </h1>
               <div className="flex flex-wrap gap-2">
                 <Button
+                  data-testid="local-delivery-btn"
                   type="button"
                   size="sm2"
                   variant={
@@ -266,6 +266,7 @@ export default function MealPlanDetailsPage() {
                   Local Delivery
                 </Button>
                 <Button
+                  data-testid="local-pickup-btn"
                   type="button"
                   size="sm2"
                   variant={
@@ -291,9 +292,9 @@ export default function MealPlanDetailsPage() {
 
             {/* Label */}
             <section className="space-y-1 mt-24">
-              <Label className="text-sm font-display font-bold text-black-secondary">
+              <h1 className="text-sm font-display font-bold text-black-secondary">
                 Who is this meal for?
-              </Label>
+              </h1>
               <TextField
                 name="label"
                 placeholder="Enter label"
@@ -315,11 +316,17 @@ export default function MealPlanDetailsPage() {
 
             {/* Action Buttons */}
             <div className="flex gap-2 mt-40 mb-56">
-              <Button type="button" size="sm" className="flex-3">
+              <Button
+                data-testid="order-btn"
+                type="button"
+                size="sm"
+                className="flex-3"
+              >
                 Add to Order
               </Button>
 
               <Button
+                data-testid="subscribe-btn"
                 type="submit"
                 size="sm"
                 variant="outline"
@@ -329,7 +336,7 @@ export default function MealPlanDetailsPage() {
               </Button>
             </div>
           </form>
-          {/* Add accordion to put details accoroding to the meal plan */}
+          {/* TODO: Add accordion to put details accoroding to the meal plan */}
         </div>
       </section>
     </div>

@@ -32,7 +32,7 @@ export function CheckBoxFieldWithDescription<TFieldValues extends FieldValues>({
       <Controller
         name={name}
         control={control}
-        defaultValue={false as unknown as TFieldValues[typeof name]} 
+        defaultValue={false as unknown as TFieldValues[typeof name]}
         render={({ field }) => (
           <Label
             className="
@@ -46,6 +46,7 @@ export function CheckBoxFieldWithDescription<TFieldValues extends FieldValues>({
             "
           >
             <Checkbox
+              key={name}
               id={name}
               onCheckedChange={(val: boolean) => field.onChange(val)}
               checked={field.value}

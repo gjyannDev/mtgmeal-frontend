@@ -19,6 +19,7 @@ import type {
   SignUpParams,
 } from "@/modules/auth/types/auth.types";
 import { UserRoleEnum, type UserRole } from "@/modules/user/types/user.types";
+import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -105,18 +106,15 @@ export default function AuthForm() {
       <FieldSet>
         <FieldGroup>
           {/* Email */}
-          <Field>
-            <FieldLabel htmlFor="email">Email</FieldLabel>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="Enter email"
-              className="placeholder:text-sm placeholder:text-placeholder"
-              {...register("email")}
-            />
-            <FieldError>{errors.email?.message}</FieldError>
-          </Field>
+          <TextField
+            name="email"
+            type="email"
+            label="Email"
+            autoComplete="email"
+            placeholder="Enter email"
+            register={register}
+            error={errors.email?.message}
+          />
 
           {/* Password */}
           <Field>
@@ -139,25 +137,21 @@ export default function AuthForm() {
 
           {/* Confirm Password */}
           {formType && (
-            <Field>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm Password
-              </FieldLabel>
-              <Input
-                id="confirmPassword"
-                type="password"
-                autoComplete="confirm-password"
-                placeholder="Re-enter password"
-                className="placeholder:text-sm placeholder:text-placeholder"
-                {...register("confirmPassword")}
-              />
-              <FieldError>{errors.confirmPassword?.message}</FieldError>
-            </Field>
+            <TextField
+              name="confirmPassword"
+              type="password"
+              label="Confirm Password"
+              autoComplete="confirm password"
+              placeholder="Re-enter password"
+              register={register}
+              error={errors.confirmPassword?.message}
+            />
           )}
         </FieldGroup>
       </FieldSet>
 
       <Button
+        data-testid="auth-btn"
         type="submit"
         variant="default"
         size="sm"

@@ -36,6 +36,7 @@ export function TextField<TFieldValues extends FieldValues>({
         </FieldLabel>
       )}
       <Input
+        key={name}
         id={name} // important: links label and input
         type={type}
         placeholder={placeholder}

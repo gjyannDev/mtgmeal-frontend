@@ -7,7 +7,7 @@ export default function AddressCard({
   address,
 }: DefaultAddressCardProps) {
   return (
-    <Card className="text-black">
+    <Card className="text-black shadow-none">
       <CardContent>
         <div className="flex gap-4 items-center justify-between">
           <p className="font-display">{address.fullName}</p>

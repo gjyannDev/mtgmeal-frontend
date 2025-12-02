@@ -33,6 +33,7 @@ export function TextAreaField<TFormValues extends FieldValues>({
       {label && <FieldLabel>{label}</FieldLabel>}
 
       <Textarea
+        key={name}
         rows={rows}
         placeholder={placeholder}
         disabled={disabled}

@@ -50,7 +50,7 @@ export function SelectField<TFieldValues extends FieldValues>({
         name={name}
         control={control}
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
+          <Select key={name} value={field.value} onValueChange={field.onChange}>
             <SelectTrigger id={name}>
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
