@@ -26,15 +26,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import DefaultAddressCard from "../../user/components/cards/DefaultAddressCard";
+import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
+import { toast } from "sonner";
 
 export default function CheckoutPage() {
+  const [open, setOpen] = useState(false);
+
   const currentMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.currentMealPlanSelection
   );
-  const [open, setOpen] = useState(false);
-
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: getDefaultAddress } = useGetDefaultAddress();
@@ -42,6 +43,9 @@ export default function CheckoutPage() {
     mutate: createCheckoutSession,
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
+
+  const isMealPlanEmpty = !currentMealPlanSelection?.length;
+  const isDefaultAddressMissing = !getDefaultAddress;
 
   const form = useForm({
     resolver: zodResolver(DeliveryAreaSchema),
@@ -51,27 +55,36 @@ export default function CheckoutPage() {
   });
 
   const { control, watch } = form;
-  const selectedDeliveryFee = watch("deliveryFee") ?? 0;
 
-  // Calculate totals
+  const selectedDeliveryFee = watch("deliveryFee") ?? 0;
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
       0
     ) ?? 0;
-
   const totalDeliveryFee =
     selectedDeliveryFee *
     (currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.days ?? 0),
       0
     ) ?? 0);
-
   const totalPayment = subtotal + totalDeliveryFee;
 
-  // Handle checkout
   const handleContinuePayment = () => {
-    if (!currentMealPlanSelection?.length || !getDefaultAddress) return;
+    if(isMealPlanEmpty) {
+      toast.error("Meal plan cannot be empty")
+      return
+    }
+
+    if(isDefaultAddressMissing) {
+      toast.error("Address cannot be empty")
+      return
+    }
+
+    if(!selectedDeliveryFee) {
+      toast.error("Please select delivery area")
+      return
+    }
 
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
@@ -178,7 +191,7 @@ export default function CheckoutPage() {
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
             {getAllAddress?.map((item: AddressFormValues, index: number) => (
-              <DefaultAddressCard key={index} address={item} />
+              <AddressCard key={index} address={item} />
             ))}
 
             <Sheet open={open} onOpenChange={setOpen}>

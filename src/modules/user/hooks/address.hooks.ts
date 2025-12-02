@@ -15,8 +15,17 @@ export const useCreateAddress = () => {
     mutationFn: async (formValues: AddressFormValues) => {
       return createAddressService(formValues);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["address"] });
+    onSuccess: (createdAddress) => {
+      if (createdAddress?.isDefault) {
+        queryClient.setQueryData(["default-address"], createdAddress);
+      }
+
+      queryClient.invalidateQueries({
+        queryKey: ["address"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["default-address"],
+      });
     },
   });
 };
@@ -45,8 +54,11 @@ export const useSetDefaultAddress = () => {
   return useMutation({
     mutationFn: async (addressId: string) =>
       setDefaultAddressService(addressId),
-    onSuccess: () => {
+    onSuccess: (updatedDefaultAddress) => {
+      queryClient.setQueryData(["default-address"], updatedDefaultAddress);
+
       queryClient.invalidateQueries({ queryKey: ["address"] });
+      queryClient.invalidateQueries({ queryKey: ["default-address"] });
     },
   });
 };
