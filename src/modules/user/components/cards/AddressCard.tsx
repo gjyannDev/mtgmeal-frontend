@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EditIcon } from "lucide-react";
 import type { DefaultAddressCardProps } from "../../types/user.types";
 
-export default function DefaultAddressCard({
+export default function AddressCard({
   address,
 }: DefaultAddressCardProps) {
   return (
@@ -17,7 +17,7 @@ export default function DefaultAddressCard({
         </div>
         <div className="flex flex-col gap-2">
           <p className="text-black-secondary text-sm">
-            {`${address.line1} ${address?.line2} ${address.city}, ${address.state} ${address.postalCode} ${address.country}`}
+            {`${address.line1} ${address?.line2 ? address?.line2 : ""} ${address.city}, ${address.state} ${address.postalCode} ${address.country}`}
           </p>
           <div className="flex justify-between items-center">
             {address.isDefault ? (
