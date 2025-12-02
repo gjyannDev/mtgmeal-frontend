@@ -22,6 +22,7 @@ import {
   type AddressFormValues,
   type DeliveryAreaValues,
 } from "@/modules/user/user.schema";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
@@ -32,6 +33,7 @@ import { useCreateCheckoutSession } from "../hooks/payment.hooks";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   const currentMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.currentMealPlanSelection
@@ -71,11 +73,6 @@ export default function CheckoutPage() {
   const totalPayment = subtotal + totalDeliveryFee;
 
   const handleContinuePayment = () => {
-    if (isMealPlanEmpty) {
-      toast.error("Meal plan cannot be empty");
-      return;
-    }
-
     if (isDefaultAddressMissing) {
       toast.error("Address cannot be empty");
       return;
@@ -86,6 +83,12 @@ export default function CheckoutPage() {
       return;
     }
 
+    setDialogOpen(true);
+  };
+
+  const handleConfirmPayment = () => {
+    if (isMealPlanEmpty) return;
+
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
@@ -95,6 +98,16 @@ export default function CheckoutPage() {
 
   return (
     <section className="grid grid-cols-1 md:grid-cols-3 gap-24 py-16">
+      <CustomDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Proceed to Payment?"
+        description="After confirming you will be redirected to the payment process"
+        confirmText="Proceed"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleConfirmPayment}
+      />
       {/* Order Summary */}
       <div className="order-1 md:order-2 md:col-span-1">
         <Card className="border-none shadow-md rounded-2xl">
@@ -168,6 +181,7 @@ export default function CheckoutPage() {
 
           <CardFooter className="py-32 pt-0 border-none">
             <Button
+              key="cotinue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
@@ -197,8 +211,9 @@ export default function CheckoutPage() {
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button
+                  key="add-new-address-btn"
                   size="sm"
-                  className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black"
+                  className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black cursor-pointer"
                   variant="ghost"
                 >
                   <PlusIcon />
@@ -231,7 +246,7 @@ export default function CheckoutPage() {
                     <Label
                       key={area._id}
                       htmlFor={area._id}
-                      className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 hover:bg-gray-50 transition"
+                      className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 transition"
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem
