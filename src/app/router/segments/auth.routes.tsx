@@ -4,21 +4,21 @@ export const authRoutes: RouteObject[] = [
   {
     path: "/signin",
     lazy: async () => ({
-      Component: (await import("../../../modules/user/pages/SignInPage"))
+      Component: (await import("../../../modules/auth/pages/SignInPage"))
         .default,
     }),
   },
   {
     path: "/email/verify/:code",
     lazy: async () => ({
-      Component: (await import("../../../modules/user/pages/VerifyEmailPage"))
+      Component: (await import("../../../modules/auth/pages/VerifyEmailPage"))
         .default,
     }),
   },
   {
     path: "/email/verify",
     lazy: async () => ({
-      Component: (await import("../../../modules/user/pages/EmailSentPage"))
+      Component: (await import("../../../modules/auth/pages/EmailSentPage"))
         .default,
     }),
   },
@@ -26,21 +26,21 @@ export const authRoutes: RouteObject[] = [
     path: "/password/forgot",
     lazy: async () => ({
       Component: (
-        await import("../../../modules/user/pages/ForgotPasswordPage")
+        await import("../../../modules/auth/pages/ForgotPasswordPage")
       ).default,
     }),
   },
   {
     path: "/email/reset",
     lazy: async () => ({
-      Component: (await import("../../../modules/user/pages/EmailSentPage"))
+      Component: (await import("../../../modules/auth/pages/EmailSentPage"))
         .default,
     }),
   },
   {
     path: "/password/reset",
     lazy: async () => ({
-      Component: (await import("../../../modules/user/pages/ResetPasswordPage"))
+      Component: (await import("../../../modules/auth/pages/ResetPasswordPage"))
         .default,
     }),
   },

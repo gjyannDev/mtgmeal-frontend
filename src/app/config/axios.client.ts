@@ -1,45 +1,85 @@
-import axios from "axios";
-import queryClient from "./query.client";
 import { UNAUTHORIZED } from "@/constants/https";
 import { navigate } from "@/lib/navigation";
+import axios from "axios";
+import queryClient from "./query.client";
 
 const options = {
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 };
 
-// create a separate client for refreshing the access token
-// to avoid infinite loops with the error interceptor
+let authFailureInProgress = false;
+
 const TokenRefreshClient = axios.create(options);
-TokenRefreshClient.interceptors.response.use((response) => response.data);
+TokenRefreshClient.interceptors.response.use((response) => {
+  authFailureInProgress = false;
+  return response.data;
+});
 
 const API = axios.create(options);
 
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const { config, response } = error;
-    const { status, data } = response || {};
+    const { config, response } = error || {};
+    if (!response) return Promise.reject(error);
 
-    // try to refresh the access token behind the scenes
-    if (status === UNAUTHORIZED && data?.errorCode === "AUTH_INVALID_ACCESS_TOKEN") {
-      try {
-        // refresh the access token, then retry the original request
-        await TokenRefreshClient.get("/auth/refresh");
-        return TokenRefreshClient(config);
-      } catch (error: unknown) {
-        // handle refresh errors by clearing the query cache & redirecting to login
-        queryClient.clear();
-        navigate("/signin", {
-          state: {
-            redirectUrl: window.location.pathname,
-          },
-        });
+    const { status, data } = response;
+    const originalRequest = config;
+
+    if (!originalRequest) return Promise.reject(error);
+
+    if (originalRequest.url?.includes("/auth/refresh")) {
+      handleAuthFailure();
+      return Promise.reject(error);
+    }
+
+    if (
+      status === UNAUTHORIZED &&
+      data?.errorCode === "AUTH_INVALID_ACCESS_TOKEN"
+    ) {
+      if (originalRequest._retry) {
+        handleAuthFailure();
+        return Promise.reject(error);
       }
+
+      originalRequest._retry = true;
+
+      try {
+        await TokenRefreshClient.get("/auth/refresh");
+        return API(originalRequest);
+      } catch (err) {
+        handleAuthFailure();
+        return Promise.reject(err);
+      }
+    }
+
+    if (
+      status === UNAUTHORIZED &&
+      data?.errorCode === "MISSING_REFRESH_TOKEN"
+    ) {
+      handleAuthFailure();
     }
 
     return Promise.reject({ status, ...data });
   }
 );
+
+function handleAuthFailure() {
+  if (authFailureInProgress) return;
+  authFailureInProgress = true;
+
+  queryClient.clear();
+
+  if (window.location.pathname !== "/signin") {
+    navigate("/signin", {
+      state: {
+        redirectUrl: window.location.pathname,
+      },
+    });
+  } else {
+    navigate("/signin");
+  }
+}
 
 export default API;

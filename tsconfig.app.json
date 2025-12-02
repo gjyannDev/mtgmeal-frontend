@@ -31,5 +31,5 @@
       ]
     }
   },
-  "include": ["src"]
+  "include": ["src", "src/layouts/components/admin/app-sidebar.tsx"]
 }

@@ -1,40 +1,15 @@
-import type z from "zod";
-import { signInSchema, type signUpSchema } from "../user.schema";
+import type { AddressFormValues } from "../user.schema";
 
-export type UserRole = "customer" | "admin" | "rider" | "kitchen";
+export type UserRole = "customer" | "admin" | "rider";
 
-type SignInValues = z.infer<typeof signInSchema>;
-type SignUpValues = z.infer<typeof signUpSchema>;
-
-export type AuthValues = SignInValues &
-  Partial<Pick<SignUpValues, "confirmPassword">>;
-
-export interface SignInPageProps {
-  role?: UserRole;
+export interface RoleGuardParams {
+  requiredRole: UserRole;
+  signInPath: string;
 }
 
-export interface SignInParams {
-  email: string;
-  password: string;
+export interface CustomerDetailsTypes {
+  data: AuthUser | undefined;
 }
-
-export interface SignUpParams extends SignInParams {
-  confirmPassword: string;
-}
-
-export type ForgotPasswordParams = Pick<SignInParams, "email">;
-
-export interface SignInResponse {
-  success: boolean;
-  message: string;
-}
-
-export interface ResetPasswordResponse {
-  verificationCode: string;
-  password: string;
-}
-
-export type ResetPasswordParams = ResetPasswordResponse;
 
 export type AuthUser = {
   _id: string;
@@ -46,6 +21,14 @@ export type AuthUser = {
   __v: number;
 };
 
-export interface RoleGuardParams {
-  allowedRoles: UserRole[];
+export const UserRoleEnum = {
+  customer: "customer",
+  admin: "admin",
+  rider: "rider",
+} as const;
+
+export interface DefaultAddressCardProps {
+  address: AddressFormValues;
 }
+
+export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];

@@ -1,0 +1,59 @@
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { navigate } from "@/lib/navigation";
+import { useSignout } from "@/modules/auth/hooks/auth.hooks";
+import { LogOutIcon, User } from "lucide-react";
+import { Link } from "react-router-dom";
+
+export default function UserHoverDropDown() {
+  const { mutate: signOut } = useSignout();
+
+  const handleSignOut = () => {
+    signOut();
+    navigate("/");
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="cursor-pointer flex items-center">
+          <User />
+        </button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent side="bottom" align="start">
+        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+
+        <DropdownMenuGroup>
+          <DropdownMenuItem>
+            <Link to="">Profile</Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Link to="">Preferences</Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Link to="">Security</Link>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={handleSignOut}>
+            <div className="flex items-center gap-2">
+              <LogOutIcon className="size-16" />
+              <span className="text-sm">Sign out</span>
+            </div>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

@@ -1,49 +1,26 @@
 import z from "zod";
 
-const email = z
-  .string()
-  .trim()
-  .min(1, "Email is required")
-  .max(55, "Email is too long")
-  .refine((val) => val.includes("@"), {
-    message: "Email must contain '@'",
-  })
-  .transform((v) => v.toLowerCase());
-
-const password = z
-  .string()
-  .min(8, "Password must be atleast 8 characters")
-  .max(55, "Password is too long")
-  .regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-    "Must include upper, lower, number, and symbol"
-  );
-
-export const signInSchema = z
-  .object({
-    email: email,
-    password: password,
-  })
-  .strict();
-
-export const signUpSchema = signInSchema
-  .extend({
-    confirmPassword: password,
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Password do not match",
-    path: ["confirmPassword"],
-  });
-
-export const sendPasswordResetEmailSchema = z.object({
-  email: email,
+export const AddressSchema = z.object({
+  fullName: z.string().min(1, "Name is required"),
+  line1: z.string().nonempty({ message: "Line1 is required" }),
+  line2: z.string().optional(),
+  city: z.string().nonempty({ message: "City is required" }),
+  state: z.string().optional(),
+  postalCode: z.string().nonempty({ message: "Postal code is required" }),
+  country: z.string().nonempty({ message: "Country is required" }),
+  phone: z.string().optional(),
+  isDefault: z.boolean().optional().default(false),
+  email: z.string().email({ message: "Invalid email address" }),
 });
 
-export const resetPasswordSchema = signUpSchema
-  .omit({
-    email: true,
-    password: true,
-  })
-  .extend({
-    newPassword: password,
-  });
+export const DeliveryAreaSchema = z.object({
+  areaName: z.string().nonempty().min(1, "Area name is required."),
+  deliveryFee: z.number().positive().min(1, "Delivery fee is required."),
+});
+
+export const DeliveryAreaWithId = DeliveryAreaSchema.extend({
+  _id: z.string().nonempty().min(1, "Id is required.")
+})
+
+export type AddressFormValues = z.infer<typeof AddressSchema>;
+export type DeliveryAreaValues = z.infer<typeof DeliveryAreaWithId>;
