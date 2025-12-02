@@ -1,3 +1,5 @@
+import type { AddressFormValues } from "../user.schema";
+
 export type UserRole = "customer" | "admin" | "rider";
 
 export interface RoleGuardParams {
@@ -24,5 +26,9 @@ export const UserRoleEnum = {
   admin: "admin",
   rider: "rider",
 } as const;
+
+export interface DefaultAddressCardProps {
+  address: AddressFormValues;
+}
 
 export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];

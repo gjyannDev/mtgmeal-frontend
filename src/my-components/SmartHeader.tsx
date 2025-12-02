@@ -24,9 +24,9 @@ export function SmartHeader({ children }: { children: React.ReactNode }) {
   return (
     <header
       className={`
-        sticky top-0 z-50 bg-white transition-all duration-300
+        sticky top-0 z-50 bg-background transition-all duration-300
         ${show ? "translate-y-0" : "-translate-y-full"}
-        ${shadow == false ? "shadow-xs" : "shadow-none"}
+        ${!shadow ? "shadow-xs" : "shadow-none"}
       `}
     >
       {children}

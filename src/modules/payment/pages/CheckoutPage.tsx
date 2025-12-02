@@ -1,5 +1,271 @@
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetTrigger } from "@/components/ui/sheet";
+import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import AddressDetailsForm from "@/modules/user/components/forms/AddressDetailsForm";
+import {
+  useGetAllAddress,
+  useGetAllDeliveryArea,
+  useGetDefaultAddress,
+} from "@/modules/user/hooks/address.hooks";
+import {
+  DeliveryAreaSchema,
+  type AddressFormValues,
+  type DeliveryAreaValues,
+} from "@/modules/user/user.schema";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import AddressCard from "../../user/components/cards/AddressCard";
+import { useCreateCheckoutSession } from "../hooks/payment.hooks";
+
 export default function CheckoutPage() {
+  const [open, setOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const currentMealPlanSelection = useCheckoutSelectionStore(
+    (s) => s.currentMealPlanSelection
+  );
+  const { data: getAllAddress } = useGetAllAddress();
+  const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
+  const { data: getDefaultAddress } = useGetDefaultAddress();
+  const {
+    mutate: createCheckoutSession,
+    isPending: isCheckoutSessionProcessing,
+  } = useCreateCheckoutSession();
+
+  const isMealPlanEmpty = !currentMealPlanSelection?.length;
+  const isDefaultAddressMissing = !getDefaultAddress;
+
+  const form = useForm({
+    resolver: zodResolver(DeliveryAreaSchema),
+    defaultValues: {
+      deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
+    },
+  });
+
+  const { control, watch } = form;
+
+  const selectedDeliveryFee = watch("deliveryFee") ?? 0;
+  const subtotal =
+    currentMealPlanSelection?.reduce(
+      (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
+      0
+    ) ?? 0;
+  const totalDeliveryFee =
+    selectedDeliveryFee *
+    (currentMealPlanSelection?.reduce(
+      (acc, meal) => acc + (meal.days ?? 0),
+      0
+    ) ?? 0);
+  const totalPayment = subtotal + totalDeliveryFee;
+
+  const handleContinuePayment = () => {
+    if (isDefaultAddressMissing) {
+      toast.error("Address cannot be empty");
+      return;
+    }
+
+    if (!selectedDeliveryFee) {
+      toast.error("Please select delivery area");
+      return;
+    }
+
+    setDialogOpen(true);
+  };
+
+  const handleConfirmPayment = () => {
+    if (isMealPlanEmpty) return;
+
+    createCheckoutSession({
+      mealPlanValue: currentMealPlanSelection,
+      defaultAddressValue: getDefaultAddress,
+      totalDeliveryFee,
+    });
+  };
+
   return (
-    <div>CheckoutPage</div>
-  )
+    <section className="grid grid-cols-1 md:grid-cols-3 gap-24 py-16">
+      <CustomDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="Proceed to Payment?"
+        description="After confirming you will be redirected to the payment process"
+        confirmText="Proceed"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleConfirmPayment}
+      />
+      {/* Order Summary */}
+      <div className="order-1 md:order-2 md:col-span-1">
+        <Card className="border-none shadow-md rounded-2xl">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">Your Order</CardTitle>
+          </CardHeader>
+
+          <CardContent className="space-y-6 pt-0">
+            {currentMealPlanSelection?.map((meal) => (
+              <div
+                key={meal.mealPlanName}
+                className="flex items-start justify-between gap-4 md:flex-col lg:flex-row"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="relative h-88 w-88 overflow-hidden rounded-md bg-muted shrink-0">
+                    <img
+                      src={meal.imageUrl}
+                      alt={meal.mealPlanName}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="space-y-0.5 text-sm">
+                    <p className="font-medium leading-snug">
+                      {meal.mealPlanName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {meal.calories} / {meal.days} days / {meal.deliveryWindow}
+                    </p>
+                    <p className="text-xs text-black-secondary">
+                      Delivery:{" "}
+                      <span className="font-medium text-foreground">
+                        {meal.deliveryType}
+                      </span>
+                    </p>
+                    <p className="text-xs text-black-secondary">
+                      Start date:{" "}
+                      <span className="text-foreground">{meal.startDate}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-sm font-semibold">₱{meal.unitPrice}</p>
+              </div>
+            ))}
+
+            <Separator />
+
+            {/* Price Summary */}
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="font-medium">{subtotal}</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Shipping</span>
+                <span className="font-medium">
+                  {totalDeliveryFee === 0 ? "Free" : totalDeliveryFee}
+                </span>
+              </div>
+
+              <Separator className="my-2" />
+
+              <div className="flex justify-between text-base font-semibold">
+                <span>Total</span>
+                <span>{totalPayment}</span>
+              </div>
+            </div>
+          </CardContent>
+
+          <CardFooter className="py-32 pt-0 border-none">
+            <Button
+              key="cotinue-payment-btn"
+              className="w-full text-sm md:text-base"
+              size="lg"
+              onClick={handleContinuePayment}
+              disabled={isCheckoutSessionProcessing}
+            >
+              {isCheckoutSessionProcessing
+                ? "Redirecting to Payment...."
+                : "Continue to Payment"}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      {/* Billing Address */}
+      <div className="order-2 md:order-1 md:col-span-2 space-y-5">
+        <Card className="shadow-md border-none">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">
+              Billing Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-0">
+            {getAllAddress?.map((item: AddressFormValues, index: number) => (
+              <AddressCard key={index} address={item} />
+            ))}
+
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  key="add-new-address-btn"
+                  size="sm"
+                  className="w-full text-primary border-none shadow-none focus-visible:ring-0 hover:bg-transparent active:bg-transparent hover:text-black cursor-pointer"
+                  variant="ghost"
+                >
+                  <PlusIcon />
+                  Add new address
+                </Button>
+              </SheetTrigger>
+              <AddressDetailsForm onClose={() => setOpen(false)} />
+            </Sheet>
+          </CardContent>
+        </Card>
+
+        {/* Delivery Area */}
+        <Card className="shadow-md border-none">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">
+              Delivery Area
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <Controller
+              name="deliveryFee"
+              control={control}
+              render={({ field }) => (
+                <RadioGroup
+                  value={String(field.value)}
+                  onValueChange={(val) => field.onChange(Number(val))}
+                  className="space-y-2"
+                >
+                  {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
+                    <Label
+                      key={area._id}
+                      htmlFor={area._id}
+                      className="flex items-center justify-between w-full cursor-pointer rounded-md px-4 py-1 transition"
+                    >
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value={String(area.deliveryFee)}
+                          id={area._id}
+                          className="border border-gray-400 data-[state=checked]:border-primary data-[state=checked]:bg-primary w-12 h-12"
+                        />
+                        <span>{area.areaName}</span>
+                      </div>
+
+                      <span className="font-medium">₱{area.deliveryFee}</span>
+                    </Label>
+                  ))}
+                </RadioGroup>
+              )}
+            />
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
 }
