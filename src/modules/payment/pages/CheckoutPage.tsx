@@ -26,9 +26,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
-import { toast } from "sonner";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -71,19 +71,19 @@ export default function CheckoutPage() {
   const totalPayment = subtotal + totalDeliveryFee;
 
   const handleContinuePayment = () => {
-    if(isMealPlanEmpty) {
-      toast.error("Meal plan cannot be empty")
-      return
+    if (isMealPlanEmpty) {
+      toast.error("Meal plan cannot be empty");
+      return;
     }
 
-    if(isDefaultAddressMissing) {
-      toast.error("Address cannot be empty")
-      return
+    if (isDefaultAddressMissing) {
+      toast.error("Address cannot be empty");
+      return;
     }
 
-    if(!selectedDeliveryFee) {
-      toast.error("Please select delivery area")
-      return
+    if (!selectedDeliveryFee) {
+      toast.error("Please select delivery area");
+      return;
     }
 
     createCheckoutSession({
@@ -94,9 +94,9 @@ export default function CheckoutPage() {
   };
 
   return (
-    <section className="grid grid-cols-1 md:grid-cols-2 py-16 gap-24">
+    <section className="grid grid-cols-1 md:grid-cols-3 gap-24 py-16">
       {/* Order Summary */}
-      <div className="w-full max-w-md">
+      <div className="order-1 md:order-2 md:col-span-1">
         <Card className="border-none shadow-md rounded-2xl">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">Your Order</CardTitle>
@@ -106,7 +106,7 @@ export default function CheckoutPage() {
             {currentMealPlanSelection?.map((meal) => (
               <div
                 key={meal.mealPlanName}
-                className="flex items-start justify-between gap-4"
+                className="flex items-start justify-between gap-4 md:flex-col lg:flex-row"
               >
                 <div className="flex items-start gap-3">
                   <div className="relative h-88 w-88 overflow-hidden rounded-md bg-muted shrink-0">
@@ -182,7 +182,7 @@ export default function CheckoutPage() {
       </div>
 
       {/* Billing Address */}
-      <div className="space-y-5">
+      <div className="order-2 md:order-1 md:col-span-2 space-y-5">
         <Card className="shadow-md border-none">
           <CardHeader className="border-none">
             <CardTitle className="text-lg font-display">
