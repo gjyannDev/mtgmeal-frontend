@@ -4,6 +4,7 @@ export type SalesTransactionTableData = {
   paymentMethod: string;
   dateCreated: Date | string;
   customerName: string;
+  customerEmail: string;
   status: string;
 }
 
@@ -13,6 +14,7 @@ export type SalesTransactionsRawData = {
   createdAt: Date;
   currency: string;
   customerEmail: string;
+  customerName: string;
   paymentMethodUsed: string;
   status: string;
   mealPlanName: string;
