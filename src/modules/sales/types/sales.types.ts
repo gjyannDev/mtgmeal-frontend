@@ -6,6 +6,7 @@ export type SalesTransactionTableData = {
   customerName: string;
   customerEmail: string;
   status: string;
+  amount: number;
 }
 
 export type SalesTransactionsRawData = {

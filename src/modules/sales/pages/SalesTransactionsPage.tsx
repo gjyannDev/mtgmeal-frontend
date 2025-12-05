@@ -40,14 +40,12 @@ export default function SalesTransactionsPage() {
     },
   });
 
-  console.log(saleTransactions)
-
   return (
     <section className="flex flex-col gap-24">
       <div className="flex justify-between">
         <div className="flex items-center py-4">
           <Input
-            placeholder="Filter emails..."
+            placeholder="Filter name..."
             value={
               (table.getColumn("customerName")?.getFilterValue() as string) ??
               ""
@@ -65,7 +63,7 @@ export default function SalesTransactionsPage() {
           Export CSV
         </Button>
       </div>
-      <div>
+      <div className="space-y-3">
         <DataTable table={table} />
         <DataTablePagination table={table} />
       </div>

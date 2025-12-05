@@ -14,5 +14,6 @@ export const transformedSalesTransactionTableData = (
     customerName: item.customerName ?? "—",
     customerEmail: item.customerEmail,
     status: item.status,
+    amount: item.amount,
   }));
 };

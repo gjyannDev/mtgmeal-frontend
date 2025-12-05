@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +9,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
 import type { SalesTransactionTableData } from "../types/sales.types";
+import TransactionDetailsModal from "./modals/TransactionDetailsModal";
 
 export type SalesTransDropDownProps = {
   payment: SalesTransactionTableData;
@@ -17,6 +20,8 @@ export type SalesTransDropDownProps = {
 export default function SalesTransActionDropdown({
   payment,
 }: SalesTransDropDownProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -33,7 +38,21 @@ export default function SalesTransActionDropdown({
           Copy payment ID
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>View transaction details</DropdownMenuItem>
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogTrigger asChild>
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault(); // prevent dropdown from closing
+              }}
+            >
+              View Transaction Details
+            </DropdownMenuItem>
+          </DialogTrigger>
+          <TransactionDetailsModal
+            modalData={payment}
+            onClose={() => setIsModalOpen(false)}
+          />
+        </Dialog>
       </DropdownMenuContent>
     </DropdownMenu>
   );
