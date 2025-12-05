@@ -1,5 +1,7 @@
 export default function WeeklyMenuPage() {
   return (
-    <div>WeeklyMenuPage</div>
+    <div>
+      <p>This is a weekly menu page</p>
+    </div>
   )
 }
