@@ -1,0 +1,21 @@
+import { Card, CardContent } from "@/components/ui/card";
+import CardTwo from "@/assets/images/cardTwo.png";
+
+export default function ChooseUsCardsTwo() {
+  return (
+    <div className="flex max-w-2xl gap-32 items-center flex-row-reverse">
+      <Card className="py-56 px-104 items-center">
+        <CardContent className="p-0 m-0">
+          <img src={CardTwo} alt="cardTwo" />
+        </CardContent> 
+      </Card>
+      <div>
+      <h2 className="font-display text-2xl">Reliable Delivery, Every Time</h2>
+      <p className="font-body text-lg max-w-3xl text-black-secondary">
+        We make sure your meals arrive fresh and on time, so you never have to 
+        worry about missing a meal or a workout.
+      </p>
+      </div>
+   </div>
+  );
+}
