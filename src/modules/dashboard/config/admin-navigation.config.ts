@@ -26,7 +26,7 @@ export const HEADER_CONFIG: Record<
     title: "Weekly Menu Builder",
     description: "Plan and manage the weekly menu for all meal plans.",
   },
-  "/admin/sales": {
+  "/admin/sale-transactions": {
     title: "Sales Transactions",
     description: "View and manage sales records and payments.",
   },
@@ -118,8 +118,8 @@ export const MAIN_ITEMS = [
       {
         title: "Sales Transactions",
         description: "Description",
-        key: "sales-transactions",
-        url: "/admin/sales",
+        key: "sale-transactions",
+        url: "/admin/sale-transactions",
       },
       {
         title: "Reports",

@@ -45,6 +45,14 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "sale-transactions",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/sales/pages/SalesTransactionsPage")
+                ).default,
+              }),
+            },
           ],
         },
       ],
