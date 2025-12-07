@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import HeroSectionImage from "@/assets/images/home-hero.png";
-import { ArrowRight, MoveRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import ChooseUsCards from "@/my-components/cards/ChooseUsCards";
 import ChooseUsCardsTwo from "@/my-components/cards/ChooseUsCardsTwo";
 import ChooseUsCardsThree from "@/my-components/cards/ChooseUsCardsThree";
