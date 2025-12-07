@@ -16,6 +16,8 @@ import ArrowOneImage from "@/assets/images/arrow-one.png";
 import ArrowTwoImage from "@/assets/images/arrow-two.png";
 import ArrowThreeImage from "@/assets/images/arrow-three.png";
 import CustomerReviewCard from "@/my-components/cards/CustomerReviewCard";
+import PhotoOneImg from "@/assets/images/img-one.jpg";
+import PhotoTwoImg from "@/assets/images/img-two.jpg";
 
 export default function HomePage() {
   return (
@@ -51,7 +53,7 @@ export default function HomePage() {
         </div>
       </section>
       <section className="py-108">
-        <div>
+        <div className="flex flex-col gap-8">
           <h1 className="font-display text-4xl">Why Choose Us</h1>
           <p className="font-body text-lg max-w-lg text-black-secondary font-semibold">
             We get it — staying on top of your health goals can be tough. That’s
@@ -73,9 +75,9 @@ export default function HomePage() {
       <section className="py-88 bg-hero-secondary">
         <div className="flex justify-between items-center">
           <div>
-            <div>
+            <div className="flex flex-col gap-8">
               <h1 className="font-display text-4xl">Meal Plan Highlights</h1>
-              <p className="font-body text-lg max-w-xl text-black-secondary mt-12">
+              <p className="font-body text-lg max-w-xl text-black-secondary">
                 Our meal plans are all about making it easy for you to eat
                 healthy and reach your fitness goals. Whether you want to lose
                 weight, gain muscle, or just feel better, we’ve got you covered.
@@ -103,12 +105,14 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="py-88 bg-background">
-        <h1 className="font-display text-4xl">How It Works</h1>
-        <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
-          Eating better made simple! We’ll handle the meal planning and delivery
-          — you just enjoy delicious, personalized meals.
-        </p>
+      <section className="py-108 bg-background">
+        <div className="flex flex-col gap-8">
+          <h1 className="font-display text-4xl">How It Works</h1>
+          <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
+            Eating better made simple! We’ll handle the meal planning and
+            delivery — you just enjoy delicious, personalized meals.
+          </p>
+        </div>
         <div className="columns-4 relative">
           <div className="absolute -bottom-48 -left-16">
             <img
@@ -145,14 +149,50 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="pt-88 pb-256 bg-hero-secondary">
-        <h1 className="font-display text-4xl">What Customer Says About Us</h1>
-        <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
-          See how our customers are enjoying their meals and reaching their
-          health goals!
-        </p>
+      <section className="py-108 bg-hero-secondary">
+        <div className="flex flex-col gap-8">
+          <h1 className="font-display text-4xl">What Customer Says About Us</h1>
+          <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
+            See how our customers are enjoying their meals and reaching their
+            health goals!
+          </p>
+        </div>
         <div>
           <CustomerReviewCard />
+        </div>
+      </section>
+      <section className="py-108">
+        <div className="flex flex-col text-center items-center gap-8">
+          <div className="flex flex-col text-center items-center mt-88">
+            <h1 className="font-display text-3xl">
+              Start your meal plan today!
+            </h1>
+            <p className="font-body text-lg max-w-3xs text-black-secondary font-semibold">
+              They made the switch to better, healthier meals — and never looked
+              back. Be part of the MTG community.
+            </p>
+          </div>
+        </div>
+        <div className="flex justify-center mt-56">
+          <Link to="/meal-plans">
+            <Button data-testid="browse-meal-btn" size="md">
+              Order Now
+            </Button>
+          </Link>
+        </div>
+        <div className="flex justify-start">
+          <img
+            src={PhotoOneImg}
+            alt="Image One"
+            className="w-[254px] h-[360px] rounded-2xl rotate-352 -mt-[276px] ml-112"
+          />
+        </div>
+        <div className="flex justify-end">
+          <img
+            src={PhotoTwoImg}
+            alt="Image Two"
+            className="w-[254px] h-[360px] rounded-2xl rotate-8 -mt-[360px] mr-112"
+          />
         </div>
       </section>
     </main>
