@@ -275,10 +275,10 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {!isOpen ? (
-        <PanelLeftClose className="size-24" /> // sidebar open
-      ) : (
+      {isOpen ? (
         <PanelLeftOpen className="size-24" /> // sidebar closed
+      ) : (
+        <PanelLeftClose className="size-24" /> // sidebar open
       )}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
@@ -728,5 +728,5 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
-  useSidebar
+  useSidebar,
 };
