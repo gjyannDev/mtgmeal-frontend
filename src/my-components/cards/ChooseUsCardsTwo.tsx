@@ -4,7 +4,7 @@ import CardTwo from "@/assets/images/cardTwo.png";
 export default function ChooseUsCardsTwo() {
   return (
     <div className="flex max-w-2xl gap-32 items-center flex-row-reverse">
-      <Card className="py-56 px-104 items-center">
+      <Card className="py-56 px-104 items-center bg-card-one border-none shadow-md">
         <CardContent className="p-0 m-0">
           <img src={CardTwo} alt="cardTwo" />
         </CardContent> 

@@ -147,7 +147,11 @@
   --color-black-secondary: #414651;
   --color-placeholder: #717680;
   --color-placeholder-subtle: #d5d7da;
-  --color-placeholder-card: #FFFAF3;
+
+  /* Style for Cards */
+  --color-card-one: #FFFAF3;
+  --color-card-two: #f9fafc;
+  --color-hero-secondary: #FAFAFA;
 
   --sidebar-bg: var( --color-foreground)
 }

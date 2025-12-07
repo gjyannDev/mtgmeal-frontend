@@ -6,6 +6,15 @@ import ChooseUsCardsTwo from "@/my-components/cards/ChooseUsCardsTwo";
 import ChooseUsCardsThree from "@/my-components/cards/ChooseUsCardsThree";
 import ChooseUsCardsFour from "@/my-components/cards/ChooseUsCardsFour";
 import ChooseUsCardsFive from "@/my-components/cards/ChooseUsCardsFive";
+import MealPlanHighlightsImage from "@/assets/images/meal-plan-highlights.jpg";
+import { Link } from "react-router-dom";
+import HowItWorksCard from "@/my-components/cards/HowItWorksCard";
+import HowItWorksCardTwo from "@/my-components/cards/HowItWorksCardTwo";
+import HowItWorksCardThree from "@/my-components/cards/HowItWorksCardThree";
+import HowItWorksCardFour from "@/my-components/cards/HowItWorksCardFour";
+import ArrowOneImage from "@/assets/images/arrow-one.png";
+import ArrowTwoImage from "@/assets/images/arrow-two.png";
+import ArrowThreeImage from "@/assets/images/arrow-three.png";
 
 export default function HomePage() {
   return (
@@ -23,10 +32,12 @@ export default function HomePage() {
               </p>
             </div>
             <div className="">
-              <Button size="md">
-                Get Started
-                <ArrowRight />
-              </Button>
+              <Link to="/meal-plans">
+                <Button data-testid="browse-meal-btn" size="md">
+                  Get Started
+                  <ArrowRight />
+                </Button>
+              </Link>
             </div>
           </div>
           <div>
@@ -55,6 +66,81 @@ export default function HomePage() {
           <div>
             <ChooseUsCardsFour />
             <ChooseUsCardsFive />
+          </div>
+        </div>
+      </section>
+      <section className="py-88 bg-hero-secondary">
+        <div className="flex justify-between items-center">
+          <div>
+            <div>
+              <h1 className="font-display text-4xl">Meal Plan Highlights</h1>
+              <p className="font-body text-lg max-w-xl text-black-secondary mt-12">
+                Our meal plans are all about making it easy for you to eat
+                healthy and reach your fitness goals. Whether you want to lose
+                weight, gain muscle, or just feel better, we’ve got you covered.
+                We use fresh, high-quality ingredients and our meals are
+                designed by experts to fit your needs. With flexible delivery
+                options and meals delivered right on time, staying on track has
+                never been this simple or stress-free!
+              </p>
+            </div>
+            <div className="mt-32">
+              <Link to="/meal-plans">
+                <Button data-testid="browse-meal-btn" size="md">
+                  Browse Meal Plans
+                  <ArrowRight />
+                </Button>
+              </Link>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <img
+              src={MealPlanHighlightsImage}
+              alt="Home Hero"
+              className="w-[516px] h-[340px] rounded-2xl "
+            />
+          </div>
+        </div>
+      </section>
+      <section className="pt-88 pb-256 bg-background">
+        <h1 className="font-display text-4xl">How It Works</h1>
+        <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
+          Eating better made simple! We’ll handle the meal planning and delivery
+          — you just enjoy delicious, personalized meals.
+        </p>
+        <div className="columns-4 relative">
+          <div className="absolute -bottom-48 -left-16">
+            <img
+              src={ArrowOneImage}
+              alt="Arrow One"
+              className="rotate-x-368 rotate-y-20 -rotate-z-10"
+            />
+          </div>
+          <div className="absolute bottom-148 right-[540px]">
+            <img
+              src={ArrowTwoImage}
+              alt="Arrow Two"
+              className="w-104 rotate-x-336 -rotate-z-8"
+            />
+          </div>
+          <div className="absolute top-56 right-136">
+            <img
+              src={ArrowThreeImage}
+              alt="Arrow Three"
+              className="w-[388px] h-112 rotate-x-356 rotate-y-25 rotate-z-5"
+            />
+          </div>
+          <div className="pt-80">
+            <HowItWorksCard />
+          </div>
+          <div className="pt-156">
+            <HowItWorksCardTwo />
+          </div>
+          <div className="pt-108">
+            <HowItWorksCardThree />
+          </div>
+          <div className="pt-40">
+            <HowItWorksCardFour />
           </div>
         </div>
       </section>
