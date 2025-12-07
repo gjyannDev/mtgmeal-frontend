@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import HeroSectionImage from "@/assets/images/home-hero.png";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MoveRight } from "lucide-react";
 import ChooseUsCards from "@/my-components/cards/ChooseUsCards";
 import ChooseUsCardsTwo from "@/my-components/cards/ChooseUsCardsTwo";
 import ChooseUsCardsThree from "@/my-components/cards/ChooseUsCardsThree";
@@ -15,6 +15,7 @@ import HowItWorksCardFour from "@/my-components/cards/HowItWorksCardFour";
 import ArrowOneImage from "@/assets/images/arrow-one.png";
 import ArrowTwoImage from "@/assets/images/arrow-two.png";
 import ArrowThreeImage from "@/assets/images/arrow-three.png";
+import CustomerReviewCard from "@/my-components/cards/CustomerReviewCard";
 
 export default function HomePage() {
   return (
@@ -102,7 +103,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="pt-88 pb-256 bg-background">
+      <section className="py-88 bg-background">
         <h1 className="font-display text-4xl">How It Works</h1>
         <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
           Eating better made simple! We’ll handle the meal planning and delivery
@@ -142,6 +143,16 @@ export default function HomePage() {
           <div className="pt-40">
             <HowItWorksCardFour />
           </div>
+        </div>
+      </section>
+      <section className="pt-88 pb-256 bg-hero-secondary">
+        <h1 className="font-display text-4xl">What Customer Says About Us</h1>
+        <p className="font-body text-lg max-w-xl text-black-secondary font-semibold">
+          See how our customers are enjoying their meals and reaching their
+          health goals!
+        </p>
+        <div>
+          <CustomerReviewCard />
         </div>
       </section>
     </main>
