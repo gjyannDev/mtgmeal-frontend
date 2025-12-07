@@ -25,3 +25,18 @@ export const formatDateMMDDYYYY = (value: Date | string | undefined | null): str
     year: "numeric",
   });
 };
+
+export const toISODate = (dateStr?: string): string => {
+  if (!dateStr) {
+    // fallback to today
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) {
+    throw new Error(`Invalid date format: ${dateStr}`);
+  }
+
+  // return YYYY-MM-DD
+  return d.toISOString().split("T")[0];
+};

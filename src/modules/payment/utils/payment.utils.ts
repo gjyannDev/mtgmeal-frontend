@@ -1,3 +1,4 @@
+import { toISODate } from "@/utils/date.utils";
 import type { CreateCheckoutSessionParams } from "../types/payment.types";
 
 export const transformCheckoutSessionData = (
@@ -49,7 +50,7 @@ export const transformCheckoutSessionData = (
       deliveryWindow: params.mealPlanValue[0]?.deliveryWindow,
       deliveryType: params.mealPlanValue[0]?.deliveryType,
       label: params.mealPlanValue[0]?.label,
-      startDate: params.mealPlanValue[0]?.startDate,
+      startDate: toISODate(params.mealPlanValue[0]?.startDate),
       address: addressData,
     },
   };
