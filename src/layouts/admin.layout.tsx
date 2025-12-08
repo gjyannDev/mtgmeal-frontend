@@ -18,9 +18,9 @@ export default function AdminLayout() {
       <AppSidebar />
 
       <SidebarInset className="flex min-h-screen flex-col font-body">
-        <header className="flex h-14 items-center gap-2 border-b px-4 my-8">
+        <header className="flex h-14 items-center gap-2 border-b px-4 mt-8">
           <SidebarTrigger className="m-2" />
-          <div className="flex flex-col">
+          <div className="flex flex-col mb-8">
             <h1 className="text-lg font-display">{title}</h1>
             <p className="text-sm font-body">{description}</p>
           </div>

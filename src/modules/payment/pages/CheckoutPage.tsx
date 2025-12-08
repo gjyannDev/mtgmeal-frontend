@@ -17,6 +17,7 @@ import {
   useGetAllDeliveryArea,
   useGetDefaultAddress,
 } from "@/modules/user/hooks/address.hooks";
+import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import {
   DeliveryAreaSchema,
   type AddressFormValues,
@@ -45,7 +46,7 @@ export default function CheckoutPage() {
     mutate: createCheckoutSession,
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
-
+  const { data: user } = useAuthUser();
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
 
@@ -93,6 +94,7 @@ export default function CheckoutPage() {
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
       totalDeliveryFee,
+      userId: user?._id,
     });
   };
 

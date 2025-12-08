@@ -60,7 +60,7 @@ export const MealPlanSelectionSchema = z.object({
   optionLabel: z.string().min(1, "Please choose a calorie option."),
   days: z.number().int().min(1, "Please choose number of days."),
   deliveryWindow: z.enum(
-    ["morning", "night"] as const,
+    ["AM", "PM"] as const,
     "Please choose delivery window."
   ),
   deliveryType: z.enum(

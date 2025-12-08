@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useParams } from "react-router-dom";
-import EmailRead from "../../customer/assets/images/email-read.svg";
+import EmailRead from "@/assets/images/email-read.svg"
 import { useVerifyEmail } from "../hooks/auth.hooks";
 
 export default function VerifyEmailPage() {

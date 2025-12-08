@@ -5,6 +5,7 @@ export type CreateCheckoutSessionParams = {
   mealPlanValue: MealPlanSelection[];
   defaultAddressValue: AddressFormValues;
   totalDeliveryFee: number;
+  userId: string | undefined;
 };
 
 export type CheckoutSessionResponse = {
