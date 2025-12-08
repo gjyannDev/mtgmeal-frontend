@@ -24,10 +24,10 @@ type SubscriptionDateProps<TFieldValues extends FieldValues> = {
   error?: string;
 };
 
-export function SubscriptionDate<TFieldValues extends FieldValues>({
+export function DateSelectField<TFieldValues extends FieldValues>({
   control,
   name,
-  label = "Subscription Date",
+  label,
   error,
 }: SubscriptionDateProps<TFieldValues>) {
   const [open, setOpen] = useState(false);

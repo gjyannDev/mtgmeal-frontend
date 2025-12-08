@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 export function formatDate(date: Date | undefined) {
   if (!date) {
     return "";
@@ -40,3 +42,11 @@ export const toISODate = (dateStr?: string): string => {
   // return YYYY-MM-DD
   return d.toISOString().split("T")[0];
 };
+
+export function formatToShortDateLuxon(input: string): string {
+  const dt = DateTime.fromFormat(input, "LLLL dd, yyyy", { zone: "Asia/Manila" });
+
+  if (!dt.isValid) return "";
+
+  return dt.toFormat("ccc, LLL dd");
+}
