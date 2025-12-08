@@ -28,7 +28,7 @@ export default function MealPlanDetailsPage() {
     resolver: zodResolver(MealPlanSelectionSchema),
     defaultValues: {
       days: defaultDays,
-      deliveryWindow: "morning",
+      deliveryWindow: "AM",
       deliveryType: "local_delivery",
       label: "me",
       startDate: "",
@@ -205,12 +205,10 @@ export default function MealPlanDetailsPage() {
                   type="button"
                   size="sm2"
                   variant={
-                    watch("deliveryWindow") === "morning"
-                      ? "default"
-                      : "outline"
+                    watch("deliveryWindow") === "AM" ? "default" : "outline"
                   }
                   onClick={() =>
-                    setValue("deliveryWindow", "morning", {
+                    setValue("deliveryWindow", "AM", {
                       shouldValidate: true,
                     })
                   }
@@ -221,10 +219,10 @@ export default function MealPlanDetailsPage() {
                   type="button"
                   size="sm2"
                   variant={
-                    watch("deliveryWindow") === "night" ? "default" : "outline"
+                    watch("deliveryWindow") === "PM" ? "default" : "outline"
                   }
                   onClick={() =>
-                    setValue("deliveryWindow", "night", {
+                    setValue("deliveryWindow", "PM", {
                       shouldValidate: true,
                     })
                   }
