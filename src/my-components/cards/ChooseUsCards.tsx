@@ -5,13 +5,17 @@ export default function ChooseUsCards() {
   return (
     <div className="py-48 flex max-w-2xl gap-32 items-center xl:max-w-3xl">
       <div>
-      <Card className="py-56 px-104 items-center bg-card-one border-none shadow-md">
-        <CardContent className="p-0 m-0">
-          <img src={CardOne} alt="cardOne" />
-        </CardContent>
-      </Card>
+        <Card className="py-56 px-104 items-center bg-card-one border-none shadow-md">
+          <CardContent className="p-0 m-0">
+            <img
+              src={CardOne}
+              alt="cardOne"
+              className="w-full lg:w-[940px] xl:w-[520px] object-contain"
+            />
+          </CardContent>
+        </Card>
       </div>
-      <div>
+      <div className="flex flex-col gap-4">
         <h2 className="font-display text-2xl">
           Meal Plans That Fit Your Goals
         </h2>

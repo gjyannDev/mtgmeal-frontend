@@ -4,7 +4,7 @@ import Goals from "@/assets/images/goals.png";
 export default function HowItWorksCard() {
   return (
     <div className="pt-48 flex max-w-2xl items-center ">
-      <div className="">
+      <div>
       <Card className="py-64 px-32 w-3xs  bg-card-two border-none rounded-none xl:w-2xs">
         <CardContent className="p-0 m-0 flex flex-col items-center text-center ">
           <img src={Goals} alt="Goals" className="px-68"/>

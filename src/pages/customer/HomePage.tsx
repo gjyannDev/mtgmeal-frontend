@@ -66,7 +66,7 @@ export default function HomePage() {
             <ChooseUsCardsTwo />
             <ChooseUsCardsThree />
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col ">
             <ChooseUsCardsFour />
             <ChooseUsCardsFive />
           </div>
@@ -75,9 +75,9 @@ export default function HomePage() {
       <section className="py-88 bg-hero-secondary">
         <div className="flex justify-between items-center">
           <div>
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-8 ">
               <h1 className="font-display text-4xl">Meal Plan Highlights</h1>
-              <p className="font-body text-lg max-w-xl text-black-secondary xl:max-w-2xl">
+              <p className="font-body text-lg max-w-xl text-black-secondary xl:max-w-2xl lg:max-w-md">
                 Our meal plans are all about making it easy for you to eat
                 healthy and reach your fitness goals. Whether you want to lose
                 weight, gain muscle, or just feel better, we’ve got you covered.
@@ -100,7 +100,7 @@ export default function HomePage() {
             <img
               src={MealPlanHighlightsImage}
               alt="Home Hero"
-              className="w-[516px] h-[340px] rounded-2xl xl:w-[588px] xl:h-[364px]"
+              className="w-[516px] h-[340px] rounded-2xl xl:w-[588px] xl:h-[364px] lg:w-[456px] lg:h-[316px]"
             />
           </div>
         </div>
