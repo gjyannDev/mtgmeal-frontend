@@ -3,12 +3,14 @@ import CardOne from "@/assets/images/cardOne.png";
 
 export default function ChooseUsCards() {
   return (
-    <div className="py-48 flex max-w-2xl gap-32 items-center">
+    <div className="py-48 flex max-w-2xl gap-32 items-center xl:max-w-3xl">
+      <div>
       <Card className="py-56 px-104 items-center bg-card-one border-none shadow-md">
         <CardContent className="p-0 m-0">
           <img src={CardOne} alt="cardOne" />
         </CardContent>
       </Card>
+      </div>
       <div>
         <h2 className="font-display text-2xl">
           Meal Plans That Fit Your Goals

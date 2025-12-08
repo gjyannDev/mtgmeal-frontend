@@ -10,7 +10,7 @@ export default function ChooseUsCardsFive() {
           <h2 className="font-display text-2xl max-w-xs mt-24">
             Your Wellness Partner
           </h2>
-          <p className="font-body text-lg max-w-sm text-black-secondary mt-16">
+          <p className="font-body text-lg max-w-sm text-black-secondary mt-16 xl:max-w-md">
             We're here to help you live healthier, without the hassle. We’re more than 
             just meals — we’re here to support your fitness journey every step of the way.
           </p>

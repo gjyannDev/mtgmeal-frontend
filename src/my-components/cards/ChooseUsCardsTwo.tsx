@@ -3,12 +3,14 @@ import CardTwo from "@/assets/images/cardTwo.png";
 
 export default function ChooseUsCardsTwo() {
   return (
-    <div className="flex max-w-2xl gap-32 items-center flex-row-reverse">
+    <div className="flex max-w-2xl gap-32 items-center flex-row-reverse xl:max-w-3xl">
+      <div>
       <Card className="py-56 px-104 items-center bg-card-one border-none shadow-md">
         <CardContent className="p-0 m-0">
           <img src={CardTwo} alt="cardTwo" />
         </CardContent> 
       </Card>
+      </div>
       <div>
       <h2 className="font-display text-2xl">Reliable Delivery, Every Time</h2>
       <p className="font-body text-lg max-w-3xl text-black-secondary">

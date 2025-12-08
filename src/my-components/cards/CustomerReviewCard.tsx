@@ -36,11 +36,11 @@ export default function CustomerReviewCard() {
   ];
 
   return (
-    <div className="pt-124">
+    <div className="pt-124 xl:pt-104">
       <Card className="py-40 px-48 bg-background-rev border-none rounded-none">
         <CardContent>
           <Carousel className="w-full">
-            <CarouselContent className="-ml-1 gap-[268px]">
+            <CarouselContent className="-ml-1 gap-[268px] xl:gap-232">
               {reviews.map((value) => (
                 <CarouselItem
                   key={value.id}

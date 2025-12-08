@@ -4,7 +4,7 @@ import DeliveryDate from "@/assets/images/delivery-date.png";
 export default function HowItWorksCardThree() {
   return (
     <div className="pt-48 flex max-w-2xl items-center">
-      <Card className="py-64 px-32 w-3xs bg-card-two border-none rounded-none">
+      <Card className="py-64 px-32 w-3xs bg-card-two border-none rounded-none xl:w-2xs">
         <CardContent className="p-0 m-0 flex flex-col items-center text-center">
           <img src={DeliveryDate} alt="Delivery Date" className="px-68"/>
           <h2 className="font-display text-xl max-w-xs mt-32">
