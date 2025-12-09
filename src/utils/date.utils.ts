@@ -18,7 +18,9 @@ export function isValidDate(date: Date | undefined) {
   return !isNaN(date.getTime());
 }
 
-export const formatDateMMDDYYYY = (value: Date | string | undefined | null): string => {
+export const formatDateMMDDYYYY = (
+  value: Date | string | undefined | null
+): string => {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
   return date.toLocaleDateString("en-US", {
@@ -44,11 +46,20 @@ export const toISODate = (dateStr?: string): string => {
 };
 
 export function formatToShortDateLuxon(input: string, addDays = 0): string {
-  const dt = DateTime.fromFormat(input, "LLLL dd, yyyy", { zone: "Asia/Manila" });
+  const dt = DateTime.fromFormat(input, "LLLL dd, yyyy", {
+    zone: "Asia/Manila",
+  });
 
   if (!dt.isValid) return "";
 
   const adjusted = dt.plus({ days: addDays });
 
   return adjusted.toFormat("ccc, LLL dd");
+}
+
+export function getCurrentFormattedDate(
+  format = "LLLL dd, yyyy",
+  zone = "Asia/Manila"
+): string {
+  return DateTime.now().setZone(zone).toFormat(format);
 }

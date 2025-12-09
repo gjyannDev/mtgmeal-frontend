@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
-import { formatToShortDateLuxon } from "@/utils/date.utils";
+import { formatToShortDateLuxon, getCurrentFormattedDate } from "@/utils/date.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BikeIcon, CalendarIcon } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -8,11 +8,10 @@ import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
 
 export default function DailyKitcheViewPage() {
-  //TODO: Add default kitchen day
   const form = useForm({
     resolver: zodResolver(DKVTableFilterSchema),
     defaultValues: {
-      kitchenDate: "",
+      kitchenDate: getCurrentFormattedDate(),
       deliveryArea: "",
       deliveryWindow: "",
     },
