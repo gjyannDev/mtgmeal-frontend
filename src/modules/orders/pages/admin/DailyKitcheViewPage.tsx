@@ -1,6 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
-import { formatToShortDateLuxon, getCurrentFormattedDate } from "@/utils/date.utils";
+import {
+  formatToShortDateLuxon,
+  getCurrentFormattedDate,
+} from "@/utils/date.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BikeIcon, CalendarIcon } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -50,12 +53,20 @@ export default function DailyKitcheViewPage() {
         </div>
 
         <Tabs defaultValue="todayView">
-          <TabsList className="flex gap-20 bg-transparent justify-between border-none shadow-none p-0 ">
-            <TabsTrigger key="todayView" value="todayView" className="p-0">
+          <TabsList className="flex gap-24 bg-transparent justify-between border-none shadow-none p-0 ">
+            <TabsTrigger
+              key="todayView"
+              value="todayView"
+              className="p-0 border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-primary transition-colors rounded-none"
+            >
               <CalendarIcon />
               Today View
             </TabsTrigger>
-            <TabsTrigger key="deliveryBoard" value="deliveryBoard">
+            <TabsTrigger
+              key="deliveryBoard"
+              value="deliveryBoard"
+              className="p-0 border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-primary transition-colors rounded-none"
+            >
               <BikeIcon />
               Delivery Board
             </TabsTrigger>
