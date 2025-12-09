@@ -27,7 +27,11 @@ import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  type ControllerRenderProps,
+} from "react-hook-form";
 import { toast } from "sonner";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
@@ -54,7 +58,8 @@ export default function CheckoutPage() {
     resolver: zodResolver(DeliveryAreaSchema),
     defaultValues: {
       deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
-      areaName: getAllDeliveryArea?.[0]?.areaName ?? ""
+      areaName: getAllDeliveryArea?.[0]?.areaName ?? "",
+      _id: getAllDeliveryArea?.[0]?._id ?? "",
     },
   });
 
@@ -94,16 +99,32 @@ export default function CheckoutPage() {
 
     const selectedDeliveryAreaDetails = {
       deliveryFee: selectedDeliveryFee,
-      areaName: selectedAreaName
-    }
+      areaName: selectedAreaName,
+    };
 
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
       totalDeliveryFee,
       userId: user?._id,
-      selectedDeliveryAreaInfo: selectedDeliveryAreaDetails
+      selectedDeliveryAreaInfo: selectedDeliveryAreaDetails,
     });
+  };
+
+  const handleDeliveryChange = (
+    field: ControllerRenderProps<DeliveryAreaValues, "deliveryFee">,
+    value: string,
+    areas: DeliveryAreaValues[],
+    setValue: (name: keyof DeliveryAreaValues, value: string | number) => void
+  ) => {
+    const selectedArea = areas.find(
+      (area) => area.deliveryFee === Number(value)
+    );
+    if (!selectedArea) return;
+
+    field.onChange(Number(value));
+
+    setValue("areaName", selectedArea.areaName);
   };
 
   return (
@@ -249,7 +270,14 @@ export default function CheckoutPage() {
               render={({ field }) => (
                 <RadioGroup
                   value={String(field.value)}
-                  onValueChange={(val) => field.onChange(Number(val))}
+                  onValueChange={(val) =>
+                    handleDeliveryChange(
+                      field,
+                      val,
+                      getAllDeliveryArea ?? [],
+                      form.setValue
+                    )
+                  }
                   className="space-y-2"
                 >
                   {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
