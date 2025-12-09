@@ -8,7 +8,7 @@ import type {
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 
 export const useGetDKVOrdersTableData = ({
-  kitchenDay,
+  kitchenDate,
   deliveryArea,
   deliveryWindow,
   pageIndex,
@@ -21,7 +21,7 @@ export const useGetDKVOrdersTableData = ({
   >({
     queryKey: [
       "orders",
-      kitchenDay,
+      kitchenDate,
       deliveryArea,
       deliveryWindow,
       pageIndex,
@@ -29,7 +29,7 @@ export const useGetDKVOrdersTableData = ({
     ],
     queryFn: async () => {
       const response = await getDKVOrdersTableData({
-        kitchenDay,
+        kitchenDate,
         deliveryArea,
         deliveryWindow,
         pageIndex,

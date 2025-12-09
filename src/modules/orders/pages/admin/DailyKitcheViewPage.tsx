@@ -12,7 +12,7 @@ export default function DailyKitcheViewPage() {
   const form = useForm({
     resolver: zodResolver(DKVTableFilterSchema),
     defaultValues: {
-      kitchenDay: "",
+      kitchenDate: "",
       deliveryArea: "",
       deliveryWindow: "",
     },
@@ -24,9 +24,9 @@ export default function DailyKitcheViewPage() {
     formState: { errors },
   } = form;
 
-  const kitchenDay = watch("kitchenDay");
+  const kitchenDate = watch("kitchenDate");
 
-  const formatedKitchenDay = formatToShortDateLuxon(kitchenDay);
+  const formatedKitchenDay = formatToShortDateLuxon(kitchenDate);
 
   return (
     <FormProvider {...form}>
@@ -37,8 +37,8 @@ export default function DailyKitcheViewPage() {
             <p className="font-body font-bold text-sm">Kitchen Day:</p>
             <DateSelectField
               control={control}
-              name="kitchenDay"
-              error={errors.kitchenDay?.message}
+              name="kitchenDate"
+              error={errors.kitchenDate?.message}
             />
           </div>
           <div>

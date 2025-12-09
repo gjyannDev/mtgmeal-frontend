@@ -17,7 +17,7 @@ export default function TodayViewTab() {
     watch,
   } = useFormContext<DKVTableFilterValueTypes>();
 
-  const kitchenDay = watch("kitchenDay");
+  const kitchenDate = watch("kitchenDate");
   const deliveryArea = watch("deliveryArea");
   const deliveryWindow = watch("deliveryWindow");
 
@@ -26,7 +26,7 @@ export default function TodayViewTab() {
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: ordersData } = useGetDKVOrdersTableData({
-    kitchenDay,
+    kitchenDate,
     deliveryArea,
     deliveryWindow,
     pageIndex,
@@ -66,6 +66,7 @@ export default function TodayViewTab() {
               options={deliveryAreaOptions}
               error={errors.deliveryArea?.message}
               width="w-[188px]"
+              isClearable
             />
             <SelectField
               name="deliveryWindow"
@@ -78,6 +79,7 @@ export default function TodayViewTab() {
               ]}
               error={errors.deliveryWindow?.message}
               width="w-[188px]"
+              isClearable 
             />
           </div>
           <div></div>

@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const DKVTableFilterSchema = z.object({
-  kitchenDay: z
+  kitchenDate: z
     .string()
     .min(1, "Please choose a start date.")
     .refine(

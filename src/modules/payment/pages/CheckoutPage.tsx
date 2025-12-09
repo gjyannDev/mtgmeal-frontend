@@ -54,12 +54,14 @@ export default function CheckoutPage() {
     resolver: zodResolver(DeliveryAreaSchema),
     defaultValues: {
       deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
+      areaName: getAllDeliveryArea?.[0]?.areaName ?? ""
     },
   });
 
   const { control, watch } = form;
 
   const selectedDeliveryFee = watch("deliveryFee") ?? 0;
+  const selectedAreaName = watch("areaName") ?? "";
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
@@ -90,11 +92,17 @@ export default function CheckoutPage() {
   const handleConfirmPayment = () => {
     if (isMealPlanEmpty) return;
 
+    const selectedDeliveryAreaDetails = {
+      deliveryFee: selectedDeliveryFee,
+      areaName: selectedAreaName
+    }
+
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
       totalDeliveryFee,
       userId: user?._id,
+      selectedDeliveryAreaInfo: selectedDeliveryAreaDetails
     });
   };
 

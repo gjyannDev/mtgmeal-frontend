@@ -35,6 +35,7 @@ type SelectFieldProps<TFieldValues extends FieldValues> = {
   triggerClassName?: string;
   width?: string;
   fullWidth?: boolean;
+  isClearable?: boolean;
 };
 
 export function SelectField<TFieldValues extends FieldValues>({
@@ -49,11 +50,15 @@ export function SelectField<TFieldValues extends FieldValues>({
   triggerClassName,
   width,
   fullWidth = false,
+  isClearable = false,
 }: SelectFieldProps<TFieldValues>) {
   const id = String(name);
-
   const baseWidthClass = fullWidth ? "w-full" : width ?? "w-44";
   const triggerCls = `${baseWidthClass} ${triggerClassName ?? ""}`.trim();
+
+  const displayedOptions = isClearable
+    ? [{ value: "__empty__", label: "All" }, ...options]
+    : options;
 
   return (
     <Field className={`flex flex-col gap-2 ${className ?? ""}`}>
@@ -62,21 +67,23 @@ export function SelectField<TFieldValues extends FieldValues>({
         name={name}
         control={control}
         render={({ field }) => (
-          // outer wrapper so label + select layout stays intact
           <div className="flex flex-col">
-            <Select value={field.value} onValueChange={field.onChange}>
-              {/* Force the width via class and fallback inline style */}
+            <Select
+              value={field.value ?? ""}
+              onValueChange={(val) => {
+                field.onChange(val === "__empty__" ? undefined : val);
+              }}
+            >
               <SelectTrigger
                 id={id}
                 className={`${triggerCls}`}
-                style={{ minWidth: 0 }} // allow truncation inside flex containers
+                style={{ minWidth: 0 }}
               >
-                {/* Make the displayed value truncate if too long */}
                 <SelectValue placeholder={placeholder} className="truncate" />
               </SelectTrigger>
 
               <SelectContent>
-                {options.map((opt) => (
+                {displayedOptions.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
