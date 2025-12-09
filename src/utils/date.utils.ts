@@ -43,10 +43,12 @@ export const toISODate = (dateStr?: string): string => {
   return d.toISOString().split("T")[0];
 };
 
-export function formatToShortDateLuxon(input: string): string {
+export function formatToShortDateLuxon(input: string, addDays = 0): string {
   const dt = DateTime.fromFormat(input, "LLLL dd, yyyy", { zone: "Asia/Manila" });
 
   if (!dt.isValid) return "";
 
-  return dt.toFormat("ccc, LLL dd");
+  const adjusted = dt.plus({ days: addDays });
+
+  return adjusted.toFormat("ccc, LLL dd");
 }
