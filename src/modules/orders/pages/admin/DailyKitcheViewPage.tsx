@@ -25,6 +25,7 @@ export default function DailyKitcheViewPage() {
   } = form;
 
   const kitchenDay = watch("kitchenDay");
+
   const formatedKitchenDay = formatToShortDateLuxon(kitchenDay);
 
   return (

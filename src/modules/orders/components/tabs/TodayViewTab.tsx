@@ -1,17 +1,55 @@
 import { useGetAllDeliveryArea } from "@/modules/user/hooks/address.hooks";
 import { SelectField } from "@/my-components/form/StatusSelectField";
+import { DataTable } from "@/my-components/ui/data-table";
+import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { useGetDKVOrdersTableData } from "../../hooks/orders.hooks";
 import type { DKVTableFilterValueTypes } from "../../orders.schema";
+import { kitchenViewColumns } from "../table/kitchen-view.columns";
 
 export default function TodayViewTab() {
   const {
     formState: { errors },
     control,
+    watch,
   } = useFormContext<DKVTableFilterValueTypes>();
 
+  const kitchenDay = watch("kitchenDay");
+  const deliveryArea = watch("deliveryArea");
+  const deliveryWindow = watch("deliveryWindow");
+
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
+  const { data: ordersData } = useGetDKVOrdersTableData({
+    kitchenDay,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
+
+  const table = useReactTable({
+    data: ordersData?.rows ?? [],
+    columns: kitchenViewColumns,
+    pageCount: ordersData ? Math.ceil(ordersData.totalCount / pageSize) : 0,
+    state: { pagination: { pageIndex, pageSize } },
+    manualPagination: true,
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updater) => {
+      const newState =
+        typeof updater === "function"
+          ? updater({ pageIndex, pageSize })
+          : updater;
+      setPageIndex(newState.pageIndex);
+      setPageSize(newState.pageSize);
+    },
+  });
 
   return (
     <div>
@@ -47,7 +85,8 @@ export default function TodayViewTab() {
         <div className="flex flex-col gap-12">
           <h3 className="font-display">Customer Orders</h3>
           <div className="space-y-3">
-              
+            <DataTable table={table} />
+            <DataTablePagination table={table} />
           </div>
         </div>
       </div>
