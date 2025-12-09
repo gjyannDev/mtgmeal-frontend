@@ -79,7 +79,7 @@ export default function TodayViewTab() {
               ]}
               error={errors.deliveryWindow?.message}
               width="w-[188px]"
-              isClearable 
+              isClearable
             />
           </div>
           <div></div>
@@ -87,7 +87,16 @@ export default function TodayViewTab() {
         <div className="flex flex-col gap-12">
           <h3 className="font-display">Customer Orders</h3>
           <div className="space-y-3">
-            <DataTable table={table} />
+            <DataTable
+              table={table}
+              noDataMessage={
+                !kitchenDate
+                  ? "Please select a date."
+                  : ordersData?.rows.length === 0
+                  ? "No orders found."
+                  : undefined
+              }
+            />
             <DataTablePagination table={table} />
           </div>
         </div>

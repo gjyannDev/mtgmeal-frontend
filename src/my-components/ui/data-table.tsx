@@ -11,8 +11,10 @@ import { flexRender } from "@tanstack/react-table";
 
 interface DataTableProps<TData> {
   table: RTTable<TData>;
+  noDataMessage?: string;
 }
-export function DataTable<TData>({ table }: DataTableProps<TData>) {
+
+export function DataTable<TData>({ table, noDataMessage }: DataTableProps<TData>) {
   return (
     <div className="overflow-hidden rounded-md border">
       <Table>
@@ -52,7 +54,7 @@ export function DataTable<TData>({ table }: DataTableProps<TData>) {
                 colSpan={table.getAllColumns().length}
                 className="h-24 text-center"
               >
-                No results.
+                {noDataMessage || "No results."}
               </TableCell>
             </TableRow>
           )}
