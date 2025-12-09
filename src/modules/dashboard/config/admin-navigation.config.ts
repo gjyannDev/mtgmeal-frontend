@@ -30,6 +30,10 @@ export const HEADER_CONFIG: Record<
     title: "Sales Transactions",
     description: "View and manage sales records and payments.",
   },
+  "/admin/daily-kitchen-view": {
+    title: "Daily Kitchen View",
+    description: "See the overall insights for the current day.",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -67,7 +71,7 @@ export const MAIN_ITEMS = [
         title: "Daily Kitchen View",
         description: "Description",
         key: "daily-view",
-        url: "#",
+        url: "/admin/daily-kitchen-view",
       },
       {
         title: "My Orders",

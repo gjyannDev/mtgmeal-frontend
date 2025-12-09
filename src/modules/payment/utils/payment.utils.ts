@@ -58,6 +58,7 @@ export const transformCheckoutSessionData = (
       label: params.mealPlanValue[0]?.label,
       startDate,
       address: addressData,
+      deliveryArea: params.selectedDeliveryAreaInfo.areaName,
     },
   };
 };

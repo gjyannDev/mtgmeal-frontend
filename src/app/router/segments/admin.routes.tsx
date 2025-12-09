@@ -53,6 +53,14 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "daily-kitchen-view",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/orders/pages/admin/DailyKitcheViewPage")
+                ).default,
+              }),
+            },
           ],
         },
       ],

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { navigate } from "@/lib/navigation";
-import { SubscriptionDate } from "@/my-components/date/SubscriptionDate";
+import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
@@ -303,7 +303,7 @@ export default function MealPlanDetailsPage() {
             {/* Start Date */}
             <section className="space-y-1 mt-24">
               {/* TODO: need to add more validation for it so the format is always correct */}
-              <SubscriptionDate
+              <DateSelectField
                 control={form.control}
                 name="startDate"
                 label="Start Date"
