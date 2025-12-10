@@ -2,7 +2,7 @@ export type SalesTransactionTableData = {
   id: string;
   mealPlanName: string;
   paymentMethod: string;
-  dateCreated: Date | string;
+  transactionDate: Date | string;
   customerName: string;
   customerEmail: string;
   status: string;
@@ -12,7 +12,7 @@ export type SalesTransactionTableData = {
 export type SalesTransactionsRawData = {
   _id: string,
   amount: number;
-  createdAt: Date;
+  transactionDate: Date;
   currency: string;
   customerEmail: string;
   customerName: string;
@@ -20,4 +20,11 @@ export type SalesTransactionsRawData = {
   status: string;
   mealPlanName: string;
   updatedAt: Date;
+};
+
+export type SaleTransactiontableFilterValue = {
+  transactionDate: string;
+  paymentMethodUsed: string;
+  pageIndex: number;
+  pageSize: number;
 };

@@ -10,7 +10,7 @@ export const transformedSalesTransactionTableData = (
     id: item._id,
     mealPlanName: item.mealPlanName ?? "—",
     paymentMethod: item.paymentMethodUsed,
-    dateCreated: new Date(item.createdAt),
+    transactionDate: new Date(item.transactionDate),
     customerName: item.customerName ?? "—",
     customerEmail: item.customerEmail,
     status: item.status,
