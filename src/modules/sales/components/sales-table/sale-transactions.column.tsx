@@ -12,26 +12,25 @@ export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
   },
   {
     accessorKey: "customerName",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          className="hover:bg-transparent hover:text-black-secondary"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-        Customer
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
+    header: ({ column }) => (
+      <Button
+        data-testid="customer-sorting"
+        variant="ghost"
+        className="flex items-center gap-2 px-0! hover:bg-transparent hover:text-black-secondary"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        <span>Customer</span>
+        <ArrowUpDown className="h-4 w-4" />
+      </Button>
+    ),
   },
   {
     accessorKey: "paymentMethod",
     header: "Payment Method",
   },
   {
-    accessorKey: "dateCreated",
-    header: "Date Created",
+    accessorKey: "transactionDate",
+    header: "Transaction Date",
     cell: (info) => formatDateMMDDYYYY(info.getValue() as Date | string),
     sortingFn: (rowA, rowB, columnId) => {
       const a = new Date(rowA.getValue(columnId) as string).getTime();

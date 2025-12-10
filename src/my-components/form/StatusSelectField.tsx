@@ -61,8 +61,13 @@ export function SelectField<TFieldValues extends FieldValues>({
     : options;
 
   return (
-    <Field className={`flex flex-col gap-2 ${className ?? ""}`}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    <Field className={`flex flex-col gap-1 ${className ?? ""}`}>
+      <FieldLabel
+        htmlFor={id}
+        className="text-sm font-display font-bold text-black-secondary"
+      >
+        {label}
+      </FieldLabel>
       <Controller
         name={name}
         control={control}

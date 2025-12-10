@@ -78,8 +78,23 @@ export const customerRoutes: RouteObject = {
         {
           path: "payment/checkout",
           lazy: async () => ({
+            Component: (await import("@/modules/payment/pages/CheckoutPage"))
+              .default,
+          }),
+        },
+        {
+          path: "checkout/success",
+          lazy: async () => ({
             Component: (
-              await import("@/modules/payment/pages/CheckoutPage")
+              await import("@/modules/payment/pages/SuccessPaymentPage")
+            ).default,
+          }),
+        },
+        {
+          path: "checkout/cancel",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/payment/pages/CancelPaymentPage")
             ).default,
           }),
         },
