@@ -79,7 +79,7 @@ export default function SalesTransactionsPage() {
 
   return (
     <section className="flex flex-col gap-24">
-      <div className="flex justify-between">
+      <div className="flex justify-between items-center">
         <div className="flex items-center py-4 gap-40">
           <div className="flex flex-col justify-self-start">
             <label className="text-sm text-gray-500 invisible">Search</label>
