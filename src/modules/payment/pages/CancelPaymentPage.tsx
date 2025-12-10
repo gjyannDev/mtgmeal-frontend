@@ -1,6 +1,6 @@
+import CancelImage from "@/assets/images/cancel-img.svg";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import CancelImage from "@/assets/images/cancel-img.svg";
 
 export default function CancelPaymentPage() {
   return (
@@ -8,14 +8,14 @@ export default function CancelPaymentPage() {
       <div className="space-y-4">
         <img
           src={CancelImage}
-          alt="email png"
+          alt="Payment cancellation illustration"
           className="h-124 mx-auto lg:h-172"
         />
-        <h1 className="font-display text-3xl lg:text-4xl">Payment Success</h1>
+        <h1 className="font-display text-3xl lg:text-4xl">Payment Cancelled</h1>
       </div>
       <div className="max-w-xs space-y-12 lg:max-w-md">
         <p className="font-body text-sm text-black-secondary lg:text-lg">
-          You have successfully subscribe.
+          Your payment has been cancelled.
         </p>
 
         <Button variant="default" size="sm" className="">

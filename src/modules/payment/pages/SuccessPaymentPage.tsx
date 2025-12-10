@@ -9,17 +9,17 @@ export default function SuccessPaymentPage() {
       <div className="space-y-4">
         <img
           src={SuccessImage}
-          alt="email png"
+          alt="Payment Successfull illustration"
           className="h-124 mx-auto lg:h-172"
         />
         <h1 className="font-display text-3xl lg:text-4xl">Payment Success</h1>
       </div>
       <div className="max-w-xs space-y-12 lg:max-w-md">
         <p className="font-body text-sm text-black-secondary lg:text-lg">
-          You have successfully subscribe.
+          You have successfully subscribed.
         </p>
 
-        <Button variant="default" size="sm" className="">
+        <Button variant="default" size="sm">
           <Link to="/">Return Home</Link>
         </Button>
       </div>

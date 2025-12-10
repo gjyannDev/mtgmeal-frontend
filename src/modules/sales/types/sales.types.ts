@@ -22,7 +22,7 @@ export type SalesTransactionsRawData = {
   updatedAt: Date;
 };
 
-export type SaleTransactiontableFilterValue = {
+export type SaleTransactionTableFilterValue = {
   transactionDate: string;
   paymentMethodUsed: string;
   pageIndex: number;

@@ -108,7 +108,7 @@ export default function SalesTransactionsPage() {
               name="paymentMethodUsed"
               label="Payment Method"
               control={control}
-              placeholder="Select area"
+              placeholder="Select payment method"
               options={[
                 { value: "gcash", label: "Gcash" },
                 { value: "maya", label: "Paymaya" },

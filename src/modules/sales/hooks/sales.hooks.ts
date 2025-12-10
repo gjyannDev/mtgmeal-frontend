@@ -3,7 +3,7 @@ import { getSalesTransactions } from "../services/sales.services";
 import type {
   SalesTransactionsRawData,
   SalesTransactionTableData,
-  SaleTransactiontableFilterValue,
+  SaleTransactionTableFilterValue,
 } from "../types/sales.types";
 import { transformedSalesTransactionTableData } from "../utils/sales.utils";
 
@@ -12,7 +12,7 @@ export const useGetSalesTransactions = ({
   paymentMethodUsed,
   pageIndex,
   pageSize,
-}: SaleTransactiontableFilterValue) => {
+}: SaleTransactionTableFilterValue) => {
   return useQuery<
     { rows: SalesTransactionsRawData[]; totalCount: number },
     Error,
