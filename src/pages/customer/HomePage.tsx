@@ -114,25 +114,25 @@ export default function HomePage() {
           </p>
         </div>
         <div className="columns-4 relative">
-          <div className="absolute -bottom-48 -left-16">
+          <div className="absolute -bottom-48 -left-16 lg:-left-12 lg:-bottom-44">
             <img
               src={ArrowOneImage}
               alt="Arrow One"
-              className="rotate-x-368 rotate-y-20 -rotate-z-10"
+              className="rotate-x-368 rotate-y-20 -rotate-z-10 lg:w-xs lg:h-172"
             />
           </div>
-          <div className="absolute bottom-148 right-[540px] xl:right-[620px]">
+          <div className="absolute bottom-148 right-[540px] xl:right-[620px] lg:right-[432px] lg:bottom-196">
             <img
               src={ArrowTwoImage}
               alt="Arrow Two"
-              className="w-104 rotate-x-336 -rotate-z-8 xl:w-108"
+              className="w-104 rotate-x-336 -rotate-z-8 xl:w-108 lg:w-76"
             />
           </div>
-          <div className="absolute top-32 right-156">
+          <div className="absolute top-32 right-156 lg:right-112 lg:top-36">
             <img
               src={ArrowThreeImage}
               alt="Arrow Three"
-              className="w-[412px] h-132 rotate-x-356 rotate-y-25 rotate-z-5"
+              className="w-[412px] h-132 rotate-x-356 rotate-y-25 rotate-z-5 lg:w-[324px] lg:rotate-z-6"
             />
           </div>
           <div>
