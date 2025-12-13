@@ -7,10 +7,12 @@ import SalesTransActionDropdown from "../SalesTransActionDropdown";
 
 export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
   {
+    id: "mealPlanName",
     accessorKey: "mealPlanName",
     header: "Plan Name",
   },
   {
+    id: "customerName",
     accessorKey: "customerName",
     header: ({ column }) => (
       <Button
@@ -25,10 +27,12 @@ export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
     ),
   },
   {
+    id: "paymentMethod",
     accessorKey: "paymentMethod",
     header: "Payment Method",
   },
   {
+    id: "transactionDate",
     accessorKey: "transactionDate",
     header: "Transaction Date",
     cell: (info) => formatDateMMDDYYYY(info.getValue() as Date | string),
@@ -39,8 +43,14 @@ export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
     },
   },
   {
+    id: "status",
     accessorKey: "status",
     header: "Status",
+  },
+  {
+    id: "amount",
+    accessorKey: "amount",
+    header: "Amount",
   },
   {
     id: "actions",
