@@ -5,6 +5,9 @@ export type DailyKitchenViewTableData = {
   orderStatus: string;
   deliveryType: string;
   deliveryWindow: string;
+  kitchenDate: string;
+  deliveryDate: string;
+  deliveryArea: string;
 };
 
 export type DKVOrdersTableFilterValue = {
@@ -32,11 +35,3 @@ export type OrdersRawData = {
   updatedAt: string;
 };
 
-export type DKVOrdersTableData = {
-  id: string;
-  customerName: string;
-  mealPlanName: string;
-  orderStatus: string;
-  deliveryType: string;
-  deliveryWindow: string;
-};

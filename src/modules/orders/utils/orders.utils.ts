@@ -1,4 +1,7 @@
-import type { DKVOrdersTableData, OrdersRawData } from "../types/orders.types";
+import type {
+  DailyKitchenViewTableData,
+  OrdersRawData,
+} from "../types/orders.types";
 
 export const formatDeliveryType = (type: string) => {
   switch (type) {
@@ -14,7 +17,7 @@ export const formatDeliveryType = (type: string) => {
 
 export const transformedDKVOrdersTableData = (
   data: OrdersRawData[]
-): DKVOrdersTableData[] => {
+): DailyKitchenViewTableData[] => {
   return data.map((item) => ({
     id: item._id,
     customerName: item.saleTransactionId.customerName || "--",
