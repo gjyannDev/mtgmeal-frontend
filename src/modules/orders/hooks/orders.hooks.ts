@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getDKVOrdersTableData } from "../services/orders.services";
 import type {
-  DKVOrdersTableData,
+  DailyKitchenViewTableData,
   DKVOrdersTableFilterValue,
   OrdersRawData,
 } from "../types/orders.types";
@@ -17,7 +17,7 @@ export const useGetDKVOrdersTableData = ({
   return useQuery<
     { rows: OrdersRawData[]; totalCount: number },
     Error,
-    { rows: DKVOrdersTableData[]; totalCount: number }
+    { rows: DailyKitchenViewTableData[]; totalCount: number }
   >({
     queryKey: [
       "orders",
@@ -39,7 +39,7 @@ export const useGetDKVOrdersTableData = ({
       return response;
     },
     select: (data) => ({
-      rows: transformedDKVOrdersTableData(data.rows), // transform the rows
+      rows: transformedDKVOrdersTableData(data.rows),
       totalCount: data.totalCount,
     }),
     staleTime: 1000 * 60 * 3,
