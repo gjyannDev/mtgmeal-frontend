@@ -1,0 +1,119 @@
+import { Button } from "@/components/ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { ItemSchema, type ItemFormValues } from "../../inventory.schema";
+import { type ItemSheetParams } from "../../types/inventory.types";
+import ItemDetailsStep from "../steps/ItemDetailsStep";
+import StockManagementStep from "../steps/StockManagementStep";
+
+const steps = ["Item Details", "Stock Management"];
+
+export default function ItemSheet({ onClose }: ItemSheetParams) {
+  const [step, setStep] = useState(0);
+  const isLastStep = step === steps.length - 1;
+
+  const form = useForm<ItemFormValues>({
+    resolver: zodResolver(ItemSchema),
+    defaultValues: {
+      sku: "",
+      itemName: "",
+      unit: undefined,
+      itemCategory: "",
+      currentStock: 0,
+      reorderLevel: undefined,
+      unitCost: undefined,
+    },
+  });
+
+  const {
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    trigger,
+  } = form;
+
+  const handleOnSubmit = (data: ItemFormValues) => {};
+
+  const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+
+    const isValid = await trigger([
+      "sku",
+      "itemName",
+      "itemCategory",
+      "unit",
+      "unitCost",
+    ]);
+
+    if (!isValid) return;
+
+    setStep((prev) => prev + 1);
+  };
+
+  const handleBack = () => {
+    setStep((prev) => Math.max(prev - 1, 0));
+  };
+
+  return (
+    <FormProvider {...form}>
+      <form
+        onSubmit={handleSubmit(handleOnSubmit)}
+        className="flex flex-col gap-24 font-body"
+      >
+        <div className="space-y-8">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              Step {step + 1} of {steps.length}
+            </span>
+            <span className="font-medium">{steps[step]}</span>
+          </div>
+
+          <div className={step === 0 ? "block" : "hidden"}>
+            <ItemDetailsStep />
+          </div>
+          <div className={step === 1 ? "block" : "hidden"}>
+            <StockManagementStep />
+          </div>
+        </div>
+
+        <div className="flex justify-end items-center gap-2 font-body">
+          {step === 0 ? (
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleBack}
+              disabled={step === 0}
+            >
+              Back
+            </Button>
+          )}
+
+          {isLastStep ? (
+            <></>
+          ) : (
+            // <Button
+            //   type="submit"
+            //   size="sm"
+            //   disabled={isSubmitting || isCreatingMealPlan}
+            // >
+            //   {isCreatingMealPlan ? "Saving..." : "Create Category"}
+            // </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={(e) => handleNext(e)}
+              disabled={isSubmitting}
+            >
+              Next
+            </Button>
+          )}
+        </div>
+      </form>
+    </FormProvider>
+  );
+}
