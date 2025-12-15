@@ -5,7 +5,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { ItemSchema, type ItemFormValues } from "../../inventory.schema";
 import { type ItemSheetParams } from "../../types/inventory.types";
 import ItemDetailsStep from "../steps/ItemDetailsStep";
-import StockManagementStep from "../steps/StockManagementStep";
+import ItemStockIngredientStep from "../steps/ItemStockIngredientStep";
 
 const steps = ["Item Details", "Stock Management"];
 
@@ -20,7 +20,8 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
       itemName: "",
       unit: undefined,
       itemCategory: "",
-      currentStock: 0,
+      itemNotes: "",
+      currentStock: undefined,
       reorderLevel: undefined,
       unitCost: undefined,
     },
@@ -72,7 +73,7 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
             <ItemDetailsStep />
           </div>
           <div className={step === 1 ? "block" : "hidden"}>
-            <StockManagementStep />
+            <ItemStockIngredientStep />
           </div>
         </div>
 

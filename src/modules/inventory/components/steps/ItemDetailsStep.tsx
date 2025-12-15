@@ -60,7 +60,7 @@ export default function ItemDetailsStep() {
         <div className="flex flex-col gap">
           <h1 className="font-display">Cost Details</h1>
           <p className="font-body text-sm text-black-secondary">
-            Enter cost of ingredient or raw material
+            Enter cost of ingredient or raw material.
           </p>
         </div>
         <TextField
