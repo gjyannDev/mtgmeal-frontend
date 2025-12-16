@@ -1,4 +1,9 @@
-import type { CreateItemDto, ItemFormValues } from "../inventory.schema";
+import type {
+  CreateItemDto,
+  ItemFormValues,
+  ItemRawData,
+  ItemTableData,
+} from "../inventory.schema";
 
 export const transformItemForm = async (
   data: ItemFormValues
@@ -13,4 +18,22 @@ export const transformItemForm = async (
     reorderLevel: data.reorderLevel,
     unitCost: data.unitCost,
   });
+};
+
+export const transformItemTableData = (
+  data: ItemRawData[]
+): ItemTableData[] => {
+  return data.map((item) => ({
+    id: item.id,
+    sku: item.sku,
+    itemName: item.itemName,
+    unit: item.unit,
+    itemCategory: item.itemCategory,
+    itemNotes: item.itemNotes,
+    currentStock: item.currentStock,
+    reorderLevel: item.reorderLevel,
+    unitCost: item.unitCost,
+    cratedAt: item.cratedAt,
+    updatedAt: item.updatedAt,
+  }));
 };

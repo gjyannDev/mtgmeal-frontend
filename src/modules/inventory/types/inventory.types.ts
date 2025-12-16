@@ -18,3 +18,8 @@ export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 export type ItemSheetParams = {
   onClose: () => void;
 };
+
+export type ItemTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+}

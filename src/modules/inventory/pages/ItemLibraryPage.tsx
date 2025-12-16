@@ -1,6 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-import { useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -9,11 +7,20 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 import ItemSheet from "../components/sheet/ItemSheet";
+import { useGetItemTableData } from "../queries/inventory.queries";
 
 export default function ItemLibraryPage() {
   const [open, setOpen] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
 
+  const { data: itemData } = useGetItemTableData({ pageIndex, pageSize });
+
+  console.log(itemData)
+  
   return (
     <div>
       <div className="flex justify-between items-center">

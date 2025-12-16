@@ -6,6 +6,9 @@ export const inventoryKeys = {
 
     lists: () => [...inventoryKeys.items.all(), "list"] as const,
 
+    tableList: (filters?: { pageIndex?: number; pageSize?: number }) =>
+      [...inventoryKeys.items.all(), filters] as const,
+
     list: (filters?: unknown) =>
       [...inventoryKeys.items.lists(), filters] as const,
 

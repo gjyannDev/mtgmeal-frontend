@@ -35,7 +35,10 @@ export const ItemSchema = z.object({
     message: "Current stock must be a number",
   }),
   reorderLevel: z.number().optional(),
-  unitCost: z.number().optional(),
+  unitCost: z
+    .number()
+    .nonnegative("Purchase cost cannot be negative.")
+    .optional(),
 });
 
 export const UpdateItemDtoSchema = ItemSchema.partial();
@@ -44,6 +47,17 @@ export const ItemReturnedSchema = ItemSchema.extend({
   cratedAt: z.string(),
   updatedAt: z.string(),
 });
+
+export const PaginatedItemSchema = z.object({
+  rows: z.array(ItemReturnedSchema),
+  totalCount: z.number(),
+});
+
+export type PaginatedTableResponse = z.infer<typeof PaginatedItemSchema>
+
+export type ItemRawData = z.infer<typeof ItemReturnedSchema>
+
+export type ItemTableData = z.infer<typeof ItemReturnedSchema>;
 
 export type ItemFormValues = z.infer<typeof ItemSchema>;
 export type CreateItemDto = z.output<typeof ItemSchema>;
