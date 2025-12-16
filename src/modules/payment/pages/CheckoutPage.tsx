@@ -17,6 +17,7 @@ import {
   useGetAllDeliveryArea,
   useGetDefaultAddress,
 } from "@/modules/user/hooks/address.hooks";
+import { useAuthUser } from "@/modules/user/hooks/user.hooks";
 import {
   DeliveryAreaSchema,
   type AddressFormValues,
@@ -26,7 +27,11 @@ import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  type ControllerRenderProps,
+} from "react-hook-form";
 import { toast } from "sonner";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
@@ -45,7 +50,7 @@ export default function CheckoutPage() {
     mutate: createCheckoutSession,
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
-
+  const { data: user } = useAuthUser();
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
 
@@ -53,12 +58,15 @@ export default function CheckoutPage() {
     resolver: zodResolver(DeliveryAreaSchema),
     defaultValues: {
       deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
+      areaName: getAllDeliveryArea?.[0]?.areaName ?? "",
+      _id: getAllDeliveryArea?.[0]?._id ?? "",
     },
   });
 
   const { control, watch } = form;
 
   const selectedDeliveryFee = watch("deliveryFee") ?? 0;
+  const selectedAreaName = watch("areaName") ?? "";
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
@@ -89,11 +97,34 @@ export default function CheckoutPage() {
   const handleConfirmPayment = () => {
     if (isMealPlanEmpty) return;
 
+    const selectedDeliveryAreaDetails = {
+      deliveryFee: selectedDeliveryFee,
+      areaName: selectedAreaName,
+    };
+
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
       totalDeliveryFee,
+      userId: user?._id,
+      selectedDeliveryAreaInfo: selectedDeliveryAreaDetails,
     });
+  };
+
+  const handleDeliveryChange = (
+    field: ControllerRenderProps<DeliveryAreaValues, "deliveryFee">,
+    value: string,
+    areas: DeliveryAreaValues[],
+    setValue: (name: keyof DeliveryAreaValues, value: string | number) => void
+  ) => {
+    const selectedArea = areas.find(
+      (area) => area.deliveryFee === Number(value)
+    );
+    if (!selectedArea) return;
+
+    field.onChange(Number(value));
+
+    setValue("areaName", selectedArea.areaName);
   };
 
   return (
@@ -239,7 +270,14 @@ export default function CheckoutPage() {
               render={({ field }) => (
                 <RadioGroup
                   value={String(field.value)}
-                  onValueChange={(val) => field.onChange(Number(val))}
+                  onValueChange={(val) =>
+                    handleDeliveryChange(
+                      field,
+                      val,
+                      getAllDeliveryArea ?? [],
+                      form.setValue
+                    )
+                  }
                   className="space-y-2"
                 >
                   {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (

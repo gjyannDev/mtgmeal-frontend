@@ -31,6 +31,11 @@ type SelectFieldProps<TFieldValues extends FieldValues> = {
   description?: string;
   options: Option[];
   error?: string;
+  className?: string;
+  triggerClassName?: string;
+  width?: string;
+  fullWidth?: boolean;
+  isClearable?: boolean;
 };
 
 export function SelectField<TFieldValues extends FieldValues>({
@@ -41,30 +46,58 @@ export function SelectField<TFieldValues extends FieldValues>({
   description,
   options,
   error,
+  className,
+  triggerClassName,
+  width,
+  fullWidth = false,
+  isClearable = false,
 }: SelectFieldProps<TFieldValues>) {
-  return (
-    <Field className="flex gap-1.5">
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+  const id = String(name);
+  const baseWidthClass = fullWidth ? "w-full" : width ?? "w-44";
+  const triggerCls = `${baseWidthClass} ${triggerClassName ?? ""}`.trim();
 
+  const displayedOptions = isClearable
+    ? [{ value: "__empty__", label: "All" }, ...options]
+    : options;
+
+  return (
+    <Field className={`flex flex-col gap-1 ${className ?? ""}`}>
+      <FieldLabel
+        htmlFor={id}
+        className="text-sm font-display font-bold text-black-secondary"
+      >
+        {label}
+      </FieldLabel>
       <Controller
         name={name}
         control={control}
         render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger id={name}>
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {options.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex flex-col">
+            <Select
+              value={field.value ?? ""}
+              onValueChange={(val) => {
+                field.onChange(val === "__empty__" ? undefined : val);
+              }}
+            >
+              <SelectTrigger
+                id={id}
+                className={`${triggerCls}`}
+                style={{ minWidth: 0 }}
+              >
+                <SelectValue placeholder={placeholder} className="truncate" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {displayedOptions.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         )}
       />
-
       {description && <FieldDescription>{description}</FieldDescription>}
       <FieldError>{error}</FieldError>
     </Field>

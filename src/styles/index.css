@@ -148,7 +148,7 @@
   --color-placeholder: #717680;
   --color-placeholder-subtle: #d5d7da;
 
-  --sidebar-bg: var( --color-foreground)
+  --sidebar-bg: var(--color-foreground);
 }
 
 @theme inline {
@@ -225,7 +225,7 @@
 
 @layer borders {
   .border-sm {
-    @apply shadow-sm border-accent-foreground
+    @apply shadow-sm border-accent-foreground;
   }
 }
 

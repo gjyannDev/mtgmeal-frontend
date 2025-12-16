@@ -5,6 +5,11 @@ export type CreateCheckoutSessionParams = {
   mealPlanValue: MealPlanSelection[];
   defaultAddressValue: AddressFormValues;
   totalDeliveryFee: number;
+  userId: string | undefined;
+  selectedDeliveryAreaInfo: {
+    deliveryFee: number;
+    areaName: string;
+  }
 };
 
 export type CheckoutSessionResponse = {

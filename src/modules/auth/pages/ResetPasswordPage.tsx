@@ -8,6 +8,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { navigate } from "@/lib/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -15,8 +16,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import type z from "zod";
 import { resetPasswordSchema } from "../auth.schema";
-import InvalidLinkPage from "./InvalidLinkPage";
 import { useResetUserPassword } from "../hooks/auth.hooks";
+import InvalidLinkPage from "./InvalidLinkPage";
 
 export default function ResetPasswordPage() {
   const [searchparams] = useSearchParams();
@@ -46,6 +47,7 @@ export default function ResetPasswordPage() {
       {
         onSuccess: () => {
           toast.success("Password Reset Successfull.");
+          navigate("/signin");
         },
         onError: () => {
           toast.error("Password Reset Unsuccessfull.");

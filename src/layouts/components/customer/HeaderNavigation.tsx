@@ -32,7 +32,6 @@ export default function HeaderNavigation() {
   ];
 
   const { data: user } = useAuthUser();
-
   return (
     <SmartHeader>
       <header className="top-0 z-50 main-container py-16 md:sticky md:bg-background">

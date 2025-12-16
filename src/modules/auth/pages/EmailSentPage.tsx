@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
-import SendEmail from "../../customer/assets/images/email-send-png.png";
+import SendEmail from "@/assets/images/email-send-png.png";
 
 export default function PendingVerifyEmailPage() {
   const { pathname, state } = useLocation();
