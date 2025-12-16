@@ -38,4 +38,14 @@ export const ItemSchema = z.object({
   unitCost: z.number().optional(),
 });
 
+export const UpdateItemDtoSchema = ItemSchema.partial();
+export const ItemReturnedSchema = ItemSchema.extend({
+  id: z.string(),
+  cratedAt: z.string(),
+  updatedAt: z.string(),
+});
+
 export type ItemFormValues = z.infer<typeof ItemSchema>;
+export type CreateItemDto = z.output<typeof ItemSchema>;
+export type UpdateItemDto = z.output<typeof UpdateItemDtoSchema>;
+export type ItemReturnedData = z.infer<typeof ItemReturnedSchema>;

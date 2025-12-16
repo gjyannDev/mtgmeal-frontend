@@ -2,7 +2,9 @@ import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { ItemSchema, type ItemFormValues } from "../../inventory.schema";
+import { useCreateItem } from "../../queries/inventory.queries";
 import { type ItemSheetParams } from "../../types/inventory.types";
 import ItemDetailsStep from "../steps/ItemDetailsStep";
 import ItemStockIngredientStep from "../steps/ItemStockIngredientStep";
@@ -29,11 +31,28 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
 
   const {
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
     trigger,
   } = form;
 
-  const handleOnSubmit = (data: ItemFormValues) => {};
+  const { mutate: createItem, isPending: isCreatingItem } = useCreateItem();
+
+  const handleOnSubmit = (data: ItemFormValues) => {
+    createItem(data, {
+      onSuccess: async () => {
+        toast.success("Item Created", {
+          description: `${data.itemName} has been successfully added to your inventory items.`,
+        });
+        onClose();
+      },
+      onError: () => {
+        toast.error("Item Creation Failed", {
+          description:
+            "The item could not be created. Please try again or check the required fields.",
+        });
+      },
+    });
+  };
 
   const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -95,16 +114,17 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
           )}
 
           {isLastStep ? (
-            <></>
-          ) : (
-            // <Button
-            //   type="submit"
-            //   size="sm"
-            //   disabled={isSubmitting || isCreatingMealPlan}
-            // >
-            //   {isCreatingMealPlan ? "Saving..." : "Create Category"}
-            // </Button>
             <Button
+              data-testid="create-item-btn"
+              type="submit"
+              size="sm"
+              disabled={isSubmitting || isCreatingItem}
+            >
+              {isCreatingItem ? "Saving..." : "Create Item"}
+            </Button>
+          ) : (
+            <Button
+              data-testid="create-item-next-btn"
               type="button"
               size="sm"
               onClick={(e) => handleNext(e)}
