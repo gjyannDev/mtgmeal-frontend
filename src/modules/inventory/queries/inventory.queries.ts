@@ -24,7 +24,7 @@ export const useCreateItem = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: inventoryKeys.items.list(),
+        queryKey: inventoryKeys.items.all(),
       });
     },
   });
@@ -36,7 +36,7 @@ export const useGetItemTableData = (filters: ItemTableFilterValue) => {
     Error,
     { rows: ItemTableData[]; totalCount: number }
   >({
-    queryKey: [inventoryKeys.items.tableList(filters)],
+    queryKey: inventoryKeys.items.tableList(filters),
     queryFn: async () =>
       await inventoryService.getItemTableData({
         pageIndex: filters.pageIndex,
