@@ -1,5 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ItemTableData } from "../../inventory.schema";
+import ItemsActionDropdown from "../dropdown/ItemsActionDropdown";
 
 export const itemColumns: ColumnDef<ItemTableData>[] = [
   {
@@ -25,5 +26,9 @@ export const itemColumns: ColumnDef<ItemTableData>[] = [
   {
     accessorKey: "itemCategory",
     header: "Category",
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => <ItemsActionDropdown item={row.original} />,
   },
 ];

@@ -85,18 +85,20 @@ export default function ItemLibraryPage() {
         </Sheet>
       </div>
       <div className="flex flex-col gap-24">
-        <div className="flex flex-col justify-self-start w-224">
-          <label className="text-sm text-gray-500 invisible">Search</label>
-          <Input
-            placeholder="Filter item name...."
-            value={
-              (table.getColumn("itemName")?.getFilterValue() as string) ?? ""
-            }
-            onChange={(event) =>
-              table.getColumn("itemName")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-          />
+        <div>
+          <div className="flex flex-col justify-self-start w-224">
+            <label className="text-sm text-gray-500 invisible">Search</label>
+            <Input
+              placeholder="Filter item name...."
+              value={
+                (table.getColumn("itemName")?.getFilterValue() as string) ?? ""
+              }
+              onChange={(event) =>
+                table.getColumn("itemName")?.setFilterValue(event.target.value)
+              }
+              className="max-w-sm"
+            />
+          </div>
         </div>
         <div className="space-y-3">
           <DataTable
