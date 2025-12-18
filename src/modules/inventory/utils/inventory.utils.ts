@@ -1,8 +1,12 @@
-import type {
-  CreateItemDto,
-  ItemFormValues,
-  ItemRawData,
-  ItemTableData,
+import { toISODate } from "@/utils/date.utils";
+import {
+  MealReturnedSchema,
+  type CreateItemDto,
+  type IngredientValueType,
+  type ItemFormValues,
+  type ItemRawData,
+  type ItemTableData,
+  type MealRawData,
 } from "../inventory.schema";
 
 export const transformItemForm = async (
@@ -36,4 +40,33 @@ export const transformItemTableData = (
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   }));
+};
+
+export const transformMealReturnedData = (data: MealRawData[]) => {
+  return data.map((meal) => {
+    const mealCategoryId =
+      typeof meal.mealCategoryId === "string"
+        ? meal.mealCategoryId
+        : meal.mealCategoryId?._id?.toString() ?? "";
+
+    const mealCategoryName =
+      typeof meal.mealCategoryId === "object"
+        ? meal.mealCategoryId?.name
+        : undefined;
+
+    return MealReturnedSchema.parse({
+      _id: meal._id?.toString(),
+      mealCategoryId,
+      mealCategoryName,
+      mealName: meal.mealName,
+      ingredientEntry: meal.ingredientEntry.map((ing: IngredientValueType) => ({
+        ingredientId: ing.ingredientId?.toString() ?? "",
+        ingredientName: ing.ingredientName,
+        quantity: ing.quantity,
+        unit: ing.unit,
+      })),
+      createdAt: toISODate(meal.createdAt),
+      updatedAt: meal.updatedAt,
+    });
+  });
 };

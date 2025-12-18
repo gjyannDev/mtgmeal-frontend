@@ -35,3 +35,8 @@ export type UpdateItemMutationParams = {
   id: ItemTableData["_id"];
   values: ItemFormValues;
 };
+
+export type MealTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};

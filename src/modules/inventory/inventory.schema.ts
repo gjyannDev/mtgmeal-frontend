@@ -1,7 +1,7 @@
 import z from "zod";
 import { UnitEnum } from "./types/inventory.types";
 
-export const ItemUnitScehma = z
+export const ItemUnitSchema = z
   .enum([
     UnitEnum.Kilogram,
     UnitEnum.Gram,
@@ -18,6 +18,10 @@ export const ItemUnitScehma = z
     message: "Unit must be a valid option",
   });
 
+export const ObjectIdStringSchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID");
+
 // Item Library Zod Schema
 export const ItemSchema = z.object({
   sku: z
@@ -28,7 +32,7 @@ export const ItemSchema = z.object({
     .string()
     .min(1, { message: "Item name is required" })
     .transform((val) => val.trim()),
-  unit: ItemUnitScehma,
+  unit: ItemUnitSchema,
   itemCategory: z.string().optional(),
   itemNotes: z.string().optional(),
   currentStock: z.number().refine((val) => !isNaN(val), {
@@ -47,19 +51,66 @@ export const ItemReturnedSchema = ItemSchema.extend({
   createdAt: z.string(),
   updatedAt: z.string(),
 });
-export const itemWithIdSchema = ItemSchema.extend({
-  id: z.string(),
-});
 
 export const PaginatedItemSchema = z.object({
   rows: z.array(ItemReturnedSchema),
   totalCount: z.number(),
 });
 
-export type PaginatedTableResponse = z.infer<typeof PaginatedItemSchema>
-export type ItemRawData = z.infer<typeof ItemReturnedSchema>
+export type PaginatedItemTableResponse = z.infer<typeof PaginatedItemSchema>;
+export type ItemRawData = z.infer<typeof ItemReturnedSchema>;
 export type ItemTableData = z.infer<typeof ItemReturnedSchema>;
 export type ItemFormValues = z.infer<typeof ItemSchema>;
 export type CreateItemDto = z.output<typeof ItemSchema>;
 export type UpdateItemDto = z.output<typeof UpdateItemDtoSchema>;
 export type ItemReturnedData = z.infer<typeof ItemReturnedSchema>;
+
+// Meal Library Zod Schema
+export const MealIngredientSchema = z.object({
+  ingredientId: ObjectIdStringSchema,
+  ingredientName: z.string().optional(),
+  quantity: z.number().positive({
+    message: "Quantity must be greater than 0",
+  }),
+  unit: ItemUnitSchema,
+});
+
+export const MealSchema = z.object({
+  mealCategoryId: ObjectIdStringSchema,
+  mealName: z
+    .string()
+    .min(1, { message: "Meal name is required" })
+    .transform((val) => val.trim()),
+  ingredientEntry: z
+    .array(MealIngredientSchema)
+    .min(1, { message: "At least one ingredient is required" }),
+  // isDeleted: z.boolean().default(false),
+  // deletedAt: z.date().nullable().default(null),
+});
+
+export const PopulatedMealCategorySchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+});
+export const UpdateMealDtoSchema = MealSchema.partial();
+export const MealReturnedSchema = MealSchema.extend({
+  _id: z.string(),
+  mealCategoryId: z.union([ObjectIdStringSchema, PopulatedMealCategorySchema]),
+  mealCategoryName: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PaginatedMealSchema = z.object({
+  rows: z.array(MealReturnedSchema),
+  totalCount: z.number(),
+});
+
+export type PaginatedMealTableResponse = z.infer<typeof PaginatedMealSchema>;
+export type MealRawData = z.infer<typeof MealReturnedSchema>;
+export type MealTableData = z.infer<typeof MealReturnedSchema>;
+export type MealFormValues = z.infer<typeof MealSchema>;
+export type CreateMealDto = z.output<typeof MealSchema>;
+export type UpdateMealDto = z.output<typeof UpdateMealDtoSchema>;
+export type MealReturnedData = z.infer<typeof MealReturnedSchema>;
+export type IngredientValueType = z.infer<typeof MealIngredientSchema>;

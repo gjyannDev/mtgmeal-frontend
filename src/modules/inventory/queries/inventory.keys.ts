@@ -16,4 +16,20 @@ export const inventoryKeys = {
 
     detail: (id: string) => [...inventoryKeys.items.details(), id] as const,
   },
+
+  meals: {
+    all: () => [...inventoryKeys.all, "meals"] as const,
+
+    lists: () => [...inventoryKeys.meals.all(), "list"] as const,
+
+    tableList: (filters?: { pageIndex?: number; pageSize?: number }) =>
+      [...inventoryKeys.meals.list(), filters] as const,
+
+    list: (filters?: unknown) =>
+      [...inventoryKeys.meals.lists(), filters] as const,
+
+    details: () => [...inventoryKeys.meals.all(), "detail"] as const,
+
+    detail: (id: string) => [...inventoryKeys.meals.details(), id] as const,
+  },
 };

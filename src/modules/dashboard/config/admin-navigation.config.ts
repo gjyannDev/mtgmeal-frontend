@@ -37,7 +37,11 @@ export const HEADER_CONFIG: Record<
   "/admin/inventory/item-library": {
     title: "Item Library",
     description: "Create and Manage inventory items.",
-  }
+  },
+  "/admin/inventory/meal-library": {
+    title: "Meal Library",
+    description: "Create and Manage inventory meals",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -100,7 +104,7 @@ export const MAIN_ITEMS = [
         title: "Meal Library",
         description: "Description",
         key: "inventory-meals",
-        url: "#",
+        url: "/admin/inventory/meal-library",
       },
     ],
   },

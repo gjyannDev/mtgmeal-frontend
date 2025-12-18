@@ -1,12 +1,15 @@
 import {
   transformItemForm,
   transformItemTableData,
+  transformMealReturnedData,
 } from "@/modules/inventory/utils/inventory.utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type ItemFormValues,
   type ItemTableData,
-  type PaginatedTableResponse,
+  type MealTableData,
+  type PaginatedItemTableResponse,
+  type PaginatedMealTableResponse,
 } from "../inventory.schema";
 import { inventoryService } from "../services/inventory.services";
 import type {
@@ -23,7 +26,7 @@ export const useCreateItem = () => {
     mutationFn: async (values: ItemFormValues) => {
       const payload = await transformItemForm(values);
 
-      return inventoryService.createMealService(payload);
+      return inventoryService.createItemService(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -35,7 +38,7 @@ export const useCreateItem = () => {
 
 export const useGetItemTableData = (filters: ItemTableFilterValue) => {
   return useQuery<
-    PaginatedTableResponse,
+    PaginatedItemTableResponse,
     Error,
     { rows: ItemTableData[]; totalCount: number }
   >({
@@ -83,5 +86,26 @@ export const useDeleteItem = () => {
         queryKey: inventoryKeys.items.all(),
       });
     },
+  });
+};
+
+export const useGetMealTableData = (filters: ItemTableFilterValue) => {
+  return useQuery<
+    PaginatedMealTableResponse,
+    Error,
+    { rows: MealTableData[]; totalCount: number }
+  >({
+    queryKey: inventoryKeys.meals.tableList(filters),
+    queryFn: async () =>
+      await inventoryService.getMealTableDataService({
+        pageIndex: filters.pageIndex,
+        pageSize: filters.pageSize,
+      }),
+    select: (data) => ({
+      rows: transformMealReturnedData(data.rows),
+      totalCount: data.totalCount,
+    }),
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
   });
 };

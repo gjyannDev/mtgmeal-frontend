@@ -71,6 +71,14 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "inventory/meal-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/MealLibraryPage")
+                ).default,
+              }),
+            },
           ],
         },
       ],
