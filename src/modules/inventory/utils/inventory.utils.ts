@@ -24,7 +24,7 @@ export const transformItemTableData = (
   data: ItemRawData[]
 ): ItemTableData[] => {
   return data.map((item) => ({
-    id: item.id,
+    _id: item._id?.toString() ?? "",
     sku: item.sku,
     itemName: item.itemName,
     unit: item.unit,
@@ -33,7 +33,7 @@ export const transformItemTableData = (
     currentStock: item.currentStock,
     reorderLevel: item.reorderLevel,
     unitCost: item.unitCost,
-    cratedAt: item.cratedAt,
+    createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   }));
 };

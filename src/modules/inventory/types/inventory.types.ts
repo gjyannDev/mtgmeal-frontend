@@ -1,3 +1,8 @@
+import type {
+  ItemFormValues,
+  ItemTableData,
+} from "@/modules/inventory/inventory.schema";
+
 export const UnitEnum = {
   Kilogram: "kg",
   Gram: "g",
@@ -16,10 +21,17 @@ export type UnitKey = keyof typeof UnitEnum;
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 
 export type ItemSheetParams = {
+  mode: string;
+  initialData?: ItemTableData;
   onClose: () => void;
 };
 
 export type ItemTableFilterValue = {
   pageIndex: number;
   pageSize: number;
-}
+};
+
+export type UpdateItemMutationParams = {
+  id: ItemTableData["_id"];
+  values: ItemFormValues;
+};

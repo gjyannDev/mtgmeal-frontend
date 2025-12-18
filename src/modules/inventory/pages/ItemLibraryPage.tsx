@@ -78,7 +78,7 @@ export default function ItemLibraryPage() {
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
-                <ItemSheet onClose={() => setOpen(false)} />
+                <ItemSheet mode="create" onClose={() => setOpen(false)} />
               </div>
             </div>
           </SheetContent>

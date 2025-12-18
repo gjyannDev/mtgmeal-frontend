@@ -1,31 +1,48 @@
 import { Button } from "@/components/ui/button";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import {
+  ItemSchema,
+  type ItemFormValues,
+} from "@/modules/inventory/inventory.schema";
+import {
+  useCreateItem,
+  useUpdateItem,
+} from "@/modules/inventory/queries/inventory.queries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { ItemSchema, type ItemFormValues } from "../../inventory.schema";
-import { useCreateItem } from "../../queries/inventory.queries";
 import { type ItemSheetParams } from "../../types/inventory.types";
 import ItemDetailsStep from "../steps/ItemDetailsStep";
 import ItemStockIngredientStep from "../steps/ItemStockIngredientStep";
 
 const steps = ["Item Details", "Stock Management"];
 
-export default function ItemSheet({ onClose }: ItemSheetParams) {
+export default function ItemSheet({
+  mode,
+  initialData,
+  onClose,
+}: ItemSheetParams) {
   const [step, setStep] = useState(0);
   const isLastStep = step === steps.length - 1;
+  const isEditMode = mode === "edit";
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Item",
+    onClose,
+  });
 
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(ItemSchema),
     defaultValues: {
-      sku: "",
-      itemName: "",
-      unit: undefined,
-      itemCategory: "",
-      itemNotes: "",
-      currentStock: undefined,
-      reorderLevel: undefined,
-      unitCost: undefined,
+      sku: initialData?.sku ?? "",
+      itemName: initialData?.itemName ?? "",
+      unit: initialData?.unit ?? undefined,
+      itemCategory: initialData?.itemCategory ?? "",
+      itemNotes: initialData?.itemNotes ?? "",
+      currentStock: initialData?.currentStock ?? undefined,
+      reorderLevel: initialData?.reorderLevel ?? undefined,
+      unitCost: initialData?.unitCost ?? undefined,
     },
   });
 
@@ -36,22 +53,28 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
   } = form;
 
   const { mutate: createItem, isPending: isCreatingItem } = useCreateItem();
+  const { mutate: updateItem, isPending: isUpdatingItem } = useUpdateItem();
 
   const handleOnSubmit = (data: ItemFormValues) => {
-    createItem(data, {
-      onSuccess: async () => {
-        toast.success("Item Created", {
-          description: `${data.itemName} has been successfully added to your inventory items.`,
-        });
-        onClose();
-      },
-      onError: () => {
-        toast.error("Item Creation Failed", {
-          description:
-            "The item could not be created. Please try again or check the required fields.",
-        });
-      },
-    });
+    if (isEditMode) {
+      console.log(data);
+      if (!initialData?._id) {
+        toast.error("Missing item ID");
+        return;
+      }
+
+      updateItem(
+        {
+          id: initialData._id,
+          values: data,
+        },
+        buildCallbacks("update", data.itemName)
+      );
+
+      return;
+    }
+
+    createItem(data, buildCallbacks("create", data.itemName));
   };
 
   const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -115,16 +138,22 @@ export default function ItemSheet({ onClose }: ItemSheetParams) {
 
           {isLastStep ? (
             <Button
-              data-testid="create-item-btn"
+              data-testid="submit-item-btn"
               type="submit"
               size="sm"
-              disabled={isSubmitting || isCreatingItem}
+              disabled={isSubmitting || isCreatingItem || isUpdatingItem}
             >
-              {isCreatingItem ? "Saving..." : "Create Item"}
+              {isEditMode
+                ? isUpdatingItem
+                  ? "Saving..."
+                  : "Save Changes"
+                : isCreatingItem
+                ? "Saving..."
+                : "Create Item"}
             </Button>
           ) : (
             <Button
-              data-testid="create-item-next-btn"
+              data-testid="submit-item-next-btn"
               type="button"
               size="sm"
               onClick={(e) => handleNext(e)}

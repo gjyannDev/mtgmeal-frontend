@@ -1,3 +1,7 @@
+import {
+  transformItemForm,
+  transformItemTableData,
+} from "@/modules/inventory/utils/inventory.utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type ItemFormValues,
@@ -5,11 +9,10 @@ import {
   type PaginatedTableResponse,
 } from "../inventory.schema";
 import { inventoryService } from "../services/inventory.services";
-import type { ItemTableFilterValue } from "../types/inventory.types";
-import {
-  transformItemForm,
-  transformItemTableData,
-} from "../utils/inventory.utils";
+import type {
+  ItemTableFilterValue,
+  UpdateItemMutationParams,
+} from "../types/inventory.types";
 import { inventoryKeys } from "./inventory.keys";
 
 export const useCreateItem = () => {
@@ -38,7 +41,7 @@ export const useGetItemTableData = (filters: ItemTableFilterValue) => {
   >({
     queryKey: inventoryKeys.items.tableList(filters),
     queryFn: async () =>
-      await inventoryService.getItemTableData({
+      await inventoryService.getItemTableDataService({
         pageIndex: filters.pageIndex,
         pageSize: filters.pageSize,
       }),
@@ -48,5 +51,37 @@ export const useGetItemTableData = (filters: ItemTableFilterValue) => {
     }),
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
+  });
+};
+
+export const useUpdateItem = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["update-item"],
+    mutationFn: async ({ id, values }: UpdateItemMutationParams) => {
+      const payload = await transformItemForm(values);
+
+      return inventoryService.updateItemService(id, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.items.all(),
+      });
+    },
+  });
+};
+
+export const useDeleteItem = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["delete-item"],
+    mutationFn: async (id: string) => inventoryService.deleteItemService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.items.all(),
+      });
+    },
   });
 };

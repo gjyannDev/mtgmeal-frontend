@@ -43,9 +43,12 @@ export const ItemSchema = z.object({
 
 export const UpdateItemDtoSchema = ItemSchema.partial();
 export const ItemReturnedSchema = ItemSchema.extend({
-  id: z.string(),
-  cratedAt: z.string(),
+  _id: z.string(),
+  createdAt: z.string(),
   updatedAt: z.string(),
+});
+export const itemWithIdSchema = ItemSchema.extend({
+  id: z.string(),
 });
 
 export const PaginatedItemSchema = z.object({
@@ -54,11 +57,8 @@ export const PaginatedItemSchema = z.object({
 });
 
 export type PaginatedTableResponse = z.infer<typeof PaginatedItemSchema>
-
 export type ItemRawData = z.infer<typeof ItemReturnedSchema>
-
 export type ItemTableData = z.infer<typeof ItemReturnedSchema>;
-
 export type ItemFormValues = z.infer<typeof ItemSchema>;
 export type CreateItemDto = z.output<typeof ItemSchema>;
 export type UpdateItemDto = z.output<typeof UpdateItemDtoSchema>;
