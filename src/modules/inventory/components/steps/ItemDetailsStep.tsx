@@ -49,7 +49,7 @@ export default function ItemDetailsStep() {
 
         <TextField
           name="sku"
-          label="SKU (Stock Keeping Unit)"
+          label="Stock Keeping Unit"
           placeholder="Enter SKU"
           register={register}
           error={errors.sku?.message}

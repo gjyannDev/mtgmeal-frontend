@@ -57,7 +57,7 @@ export function SelectField<TFieldValues extends FieldValues>({
   const triggerCls = `${baseWidthClass} ${triggerClassName ?? ""}`.trim();
 
   const displayedOptions = isClearable
-    ? [{ value: "__empty__", label: "All" }, ...options]
+    ? [{ value: "__empty__", label: "Select" }, ...options]
     : options;
 
   return (
@@ -89,7 +89,13 @@ export function SelectField<TFieldValues extends FieldValues>({
 
               <SelectContent>
                 {displayedOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className={
+                      opt.label === "Select" ? "text-muted-foreground" : ""
+                    }
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}

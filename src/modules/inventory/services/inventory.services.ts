@@ -3,6 +3,7 @@ import type {
   CreateItemDto,
   CreateMealDto,
   ItemReturnedData,
+  MealCategoryReturnedData,
   MealReturnedData,
   PaginatedItemTableResponse,
   PaginatedMealTableResponse,
@@ -17,6 +18,7 @@ import type {
 export class InventoryService {
   private readonly itemBasepath = "/inventory/inventory-items";
   private readonly mealBasepath = "/inventory/inventory-meals";
+  private readonly mealCategoryBasepath = "/inventory/inventory-meal-category";
 
   createItemService = async (
     data: CreateItemDto
@@ -93,6 +95,12 @@ export class InventoryService {
   deleteMealService = async (id: string): Promise<MealReturnedData> => {
     return apiClient.patch<MealReturnedData>(
       `${this.mealBasepath}/${id}/delete`
+    );
+  };
+
+  getAllMealCategoryOptionsService = async () => {
+    return apiClient.get<MealCategoryReturnedData[]>(
+      `${this.mealCategoryBasepath}/get-all`
     );
   };
 }

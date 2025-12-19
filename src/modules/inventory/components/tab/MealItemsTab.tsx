@@ -8,6 +8,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import MealSheet from "@/modules/inventory/components/sheet/MealSheet";
 import { mealColumns } from "@/modules/inventory/components/table/meal.columns";
 import { useGetMealTableData } from "@/modules/inventory/queries/inventory.queries";
 import { DataTable } from "@/my-components/ui/data-table";
@@ -50,12 +51,13 @@ export default function MealItemsTab() {
       setPageSize(newState.pageSize);
     },
   });
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap">
           <h2 className="font-display text-accent">Total Meals</h2>
-          <p className="font-body text-2xl">{}</p>
+          <p className="font-body text-2xl">{mealData?.totalCount}</p>
         </div>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -77,7 +79,9 @@ export default function MealItemsTab() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
-              <div className="ml-1.5"></div>
+              <div className="ml-1.5">
+                <MealSheet mode="create" onClose={() => setOpen(false)} />
+              </div>
             </div>
           </SheetContent>
         </Sheet>
@@ -87,12 +91,12 @@ export default function MealItemsTab() {
           <div className="flex flex-col justify-self-start w-224">
             <label className="text-sm text-gray-500 invisible">Search</label>
             <Input
-              placeholder="Filter item name...."
+              placeholder="Filter meal name...."
               value={
-                (table.getColumn("itemName")?.getFilterValue() as string) ?? ""
+                (table.getColumn("mealName")?.getFilterValue() as string) ?? ""
               }
               onChange={(event) =>
-                table.getColumn("itemName")?.setFilterValue(event.target.value)
+                table.getColumn("mealName")?.setFilterValue(event.target.value)
               }
               className="max-w-sm"
             />

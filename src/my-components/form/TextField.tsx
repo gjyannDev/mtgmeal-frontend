@@ -26,12 +26,15 @@ export function TextField<TFieldValues extends FieldValues>({
   register,
   registerOptions,
   error,
-  autoComplete
+  autoComplete,
 }: TextFieldProps<TFieldValues>) {
   return (
-    <Field className="flex flex-col gap-1.5">
+    <Field className="flex flex-col gap-1">
       {label && (
-        <FieldLabel htmlFor={name} className="text-sm font-medium">
+        <FieldLabel
+          htmlFor={name}
+          className="text-sm font-display font-bold text-black-secondary"
+        >
           {label}
         </FieldLabel>
       )}

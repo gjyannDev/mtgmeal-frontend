@@ -1,6 +1,7 @@
 import type {
   ItemFormValues,
   ItemTableData,
+  MealTableData,
 } from "@/modules/inventory/inventory.schema";
 
 export const UnitEnum = {
@@ -40,3 +41,15 @@ export type MealTableFilterValue = {
   pageIndex: number;
   pageSize: number;
 };
+
+export type MealSheetParams = {
+  mode: string;
+  initialData?: MealTableData;
+  onClose: () => void;
+}
+
+export interface MealCategoryOption {
+  label: string;
+  value: string;
+  default?: boolean;
+}
