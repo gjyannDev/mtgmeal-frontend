@@ -84,8 +84,6 @@ export const MealSchema = z.object({
   ingredientEntry: z
     .array(MealIngredientSchema)
     .min(1, { message: "At least one ingredient is required" }),
-  // isDeleted: z.boolean().default(false),
-  // deletedAt: z.date().nullable().default(null),
 });
 
 export const PopulatedMealCategorySchema = z.object({
