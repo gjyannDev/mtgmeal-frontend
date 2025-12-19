@@ -114,3 +114,37 @@ export type CreateMealDto = z.output<typeof MealSchema>;
 export type UpdateMealDto = z.output<typeof UpdateMealDtoSchema>;
 export type MealReturnedData = z.infer<typeof MealReturnedSchema>;
 export type IngredientValueType = z.infer<typeof MealIngredientSchema>;
+
+// Meal Category Zod Schema
+export const MealCategorySchema = z.object({
+  name: z
+    .string()
+    .min(1, { message: "Category name is required" })
+    .transform((val) => val.trim()),
+  description: z.string().optional(),
+  isDeleted: z.boolean().default(false),
+  deletedAt: z.string().nullable().default(null),
+});
+
+export const UpdateMealCategoryDtoSchema = MealCategorySchema.partial();
+
+export const MealCategoryReturnedSchema = MealCategorySchema.extend({
+  _id: ObjectIdStringSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PaginatedMealCategorySchema = z.object({
+  rows: z.array(MealCategoryReturnedSchema),
+  totalCount: z.number(),
+});
+
+export type MealCategoryFormValues = z.infer<typeof MealCategorySchema>;
+export type CreateMealCategoryDto = z.output<typeof MealCategorySchema>;
+export type UpdateMealCategoryDto = z.output<typeof UpdateMealCategoryDtoSchema>;
+export type MealCategoryReturnedData = z.infer<typeof MealCategoryReturnedSchema>;
+export type MealCategoryTableData = z.infer<typeof MealCategoryReturnedSchema>;
+export type MealCategoryRawData = z.infer<typeof MealCategoryReturnedSchema>;
+export type PaginatedMealCategoryTableResponse = z.infer<
+  typeof PaginatedMealCategorySchema
+>;
