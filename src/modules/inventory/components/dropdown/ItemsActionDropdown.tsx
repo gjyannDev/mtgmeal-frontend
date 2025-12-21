@@ -15,17 +15,13 @@ import {
 } from "@/components/ui/sheet";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import ItemSheet from "@/modules/inventory/components/sheet/ItemSheet";
-import type { ItemTableData } from "@/modules/inventory/inventory.schema";
 import { useDeleteItem } from "@/modules/inventory/queries/inventory.queries";
+import type { ItemDropDownProps } from "@/modules/inventory/types/inventory.types";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { Edit2, MoreHorizontal, Settings2, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-export type SalesTransDropDownProps = {
-  item: ItemTableData;
-};
-
-export default function ItemsActionDropdown({ item }: SalesTransDropDownProps) {
+export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
   // Separate state for each modal
   const [updateOpen, setUpdateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);

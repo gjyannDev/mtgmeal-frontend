@@ -126,6 +126,12 @@ export class InventoryService {
   getItemByIdService = async (id: string) => {
     return apiClient.get<ItemReturnedData>(`${this.itemBasepath}/item/${id}`);
   };
+
+  getMealPlanMacrosById = async (id: string) => {
+    return apiClient.get<MealPlanMealReturnedData>(
+      `${this.mealPlanMealBasepath}/macro/${id}`
+    );
+  };
 }
 
 export const inventoryService = new InventoryService();

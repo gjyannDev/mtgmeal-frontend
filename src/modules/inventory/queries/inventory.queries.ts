@@ -18,6 +18,8 @@ import {
   type MealCategoryReturnedData,
   type MealFormValues,
   type MealPlanMealFormValues,
+  type MealPlanMealReturnedData,
+  type MealPlanMealValueType,
   type MealTableData,
   type PaginatedItemTableResponse,
   type PaginatedMealTableResponse,
@@ -190,6 +192,16 @@ export const useGetItemById = (id: string) => {
     queryKey: inventoryKeys.items.detail(id),
     queryFn: () => inventoryService.getItemByIdService(id),
     select: (payload) => transformItemReturnedToItem(payload),
+    enabled: !!id,
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useGetMealPlanMacrosById = (id: string) => {
+  return useQuery<MealPlanMealReturnedData, Error, MealPlanMealValueType>({
+    queryKey: inventoryKeys.mealPlanMeal.detail(id),
+    queryFn: () => inventoryService.getMealPlanMacrosById(id),
     enabled: !!id,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,

@@ -73,3 +73,11 @@ export type IngredientRowParams = {
   itemOptions: ItemOption[];
   onRemove: () => void;
 };
+
+export type ItemDropDownProps = {
+  item: ItemTableData;
+};
+
+export type MealDropDownProps = {
+  meal: MealTableData;
+};

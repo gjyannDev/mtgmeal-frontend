@@ -12,6 +12,7 @@ import {
   useCreateMeal,
   useGetAllMealCategoryOptions,
   useGetItemOptions,
+  useGetMealPlanMacrosById,
 } from "@/modules/inventory/queries/inventory.queries";
 import type { MealSheetParams } from "@/modules/inventory/types/inventory.types";
 import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
@@ -19,6 +20,7 @@ import { SelectField } from "@/my-components/form/StatusSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, Trash2Icon } from "lucide-react";
+import { useMemo } from "react";
 import {
   FormProvider,
   useFieldArray,
@@ -43,11 +45,48 @@ export default function MealSheet({
     typeof initialData?.mealCategoryId === "string"
       ? initialData.mealCategoryId
       : initialData?.mealCategoryId?._id ?? "";
+  const mealId = initialData?._id ?? "";
+
+  console.log(mealId)
+
+  console.log(initialData)
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Meal",
     onClose,
   });
+
+  const { data: mealCategoryOptions } = useGetAllMealCategoryOptions();
+  const { data: mealPlanCategories } = useGetAllMealPlanCategory();
+  const { data: itemOptions } = useGetItemOptions();
+  const { mutateAsync: createMeal, isPending: isCreatingMeal } =
+    useCreateMeal();
+  const { mutateAsync: assignMacros, isPending: isAssigningMacros } =
+    useAssignMacrosMealPlanMeal();
+  const { data: macrosInitialEntries } = useGetMealPlanMacrosById(mealId);
+
+  const formValues = useMemo<MealWithPlanMacrosFormValues>(() => {
+    const macros = Array.isArray(macrosInitialEntries)
+      ? macrosInitialEntries
+      : macrosInitialEntries
+      ? [
+          {
+            mealPlanCategoryId: macrosInitialEntries.mealPlanId,
+            calories: macrosInitialEntries.nutritional?.calories ?? 0,
+            protein: macrosInitialEntries.nutritional?.protein ?? 0,
+            carbs: macrosInitialEntries.nutritional?.carbs ?? 0,
+            fats: macrosInitialEntries.nutritional?.fats ?? 0,
+          },
+        ]
+      : [];
+
+    return {
+      mealCategoryId: defaultMealCategoryId,
+      mealName: initialData?.mealName ?? "",
+      ingredientEntry: initialData?.ingredientEntry ?? [],
+      mealPlanMacros: macros,
+    };
+  }, [defaultMealCategoryId, initialData, macrosInitialEntries]);
 
   const form = useForm<MealWithPlanMacrosFormValues>({
     resolver: zodResolver(MealWithPlanMacrosSchema),
@@ -57,6 +96,8 @@ export default function MealSheet({
       ingredientEntry: [],
       mealPlanMacros: [],
     },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true, keepErrors: true },
   });
 
   const {
@@ -84,14 +125,6 @@ export default function MealSheet({
     name: "ingredientEntry",
     control,
   });
-
-  const { data: mealCategoryOptions } = useGetAllMealCategoryOptions();
-  const { data: mealPlanCategories } = useGetAllMealPlanCategory();
-  const { data: itemOptions } = useGetItemOptions();
-  const { mutateAsync: createMeal, isPending: isCreatingMeal } =
-    useCreateMeal();
-  const { mutateAsync: assignMacros, isPending: isAssigningMacros } =
-    useAssignMacrosMealPlanMeal();
 
   const selectedPlanIds =
     watch("mealPlanMacros")?.map((e) => e.mealPlanCategoryId) ?? [];
