@@ -19,7 +19,12 @@ import { SelectField } from "@/my-components/form/StatusSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { FormProvider, useFieldArray, useForm } from "react-hook-form";
+import {
+  FormProvider,
+  useFieldArray,
+  useForm,
+  type FieldErrors,
+} from "react-hook-form";
 import { toast } from "sonner";
 
 export default function MealSheet({
@@ -112,6 +117,25 @@ export default function MealSheet({
     });
   };
 
+  const handleOnInvalid = (
+    formErrors: FieldErrors<MealWithPlanMacrosFormValues>
+  ) => {
+    const ingredientArrayError =
+      formErrors.ingredientEntry?.message ??
+      formErrors.ingredientEntry?.root?.message;
+
+    const macrosArrayError =
+      formErrors.mealPlanMacros?.message ??
+      formErrors.mealPlanMacros?.root?.message;
+
+    if (ingredientArrayError) toast.error(String(ingredientArrayError));
+    if (macrosArrayError) toast.error(String(macrosArrayError));
+
+    if (!ingredientArrayError && !macrosArrayError) {
+      toast.error("Please fix the highlighted fields.");
+    }
+  };
+
   const handleOnSubmit = async (data: MealWithPlanMacrosFormValues) => {
     const mealPayload = {
       mealCategoryId: data.mealCategoryId,
@@ -153,7 +177,7 @@ export default function MealSheet({
   return (
     <FormProvider {...form}>
       <form
-        onSubmit={handleSubmit(handleOnSubmit)}
+        onSubmit={handleSubmit(handleOnSubmit, handleOnInvalid)}
         className="flex flex-col gap-24 font-body"
       >
         <FieldSet>
@@ -203,6 +227,11 @@ export default function MealSheet({
                 <PlusIcon />
               </Button>
             </div>
+            {errors.mealPlanMacros?.message && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.mealPlanMacros.message as string}
+              </p>
+            )}
             <div className="space-y-4">
               {macrosFields.map((field, index) => {
                 const selectedId = watch(
@@ -324,6 +353,11 @@ export default function MealSheet({
                 <PlusIcon />
               </Button>
             </div>
+            {errors.ingredientEntry?.message && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.ingredientEntry.message as string}
+              </p>
+            )}
             <div>
               {ingredientsFields.map((field, index) => (
                 <IngredientRow
