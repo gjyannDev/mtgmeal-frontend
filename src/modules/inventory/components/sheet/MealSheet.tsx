@@ -27,6 +27,12 @@ import {
 } from "react-hook-form";
 import { toast } from "sonner";
 
+const TOAST_OPTS = {
+  position: "bottom-left" as const,
+  duration: 3000,
+  visibleToasts: 3,
+};
+
 export default function MealSheet({
   mode,
   initialData,
@@ -128,11 +134,12 @@ export default function MealSheet({
       formErrors.mealPlanMacros?.message ??
       formErrors.mealPlanMacros?.root?.message;
 
-    if (ingredientArrayError) toast.error(String(ingredientArrayError));
-    if (macrosArrayError) toast.error(String(macrosArrayError));
+    if (ingredientArrayError)
+      toast.error(String(ingredientArrayError), TOAST_OPTS);
+    if (macrosArrayError) toast.error(String(macrosArrayError), TOAST_OPTS);
 
     if (!ingredientArrayError && !macrosArrayError) {
-      toast.error("Please fix the highlighted fields.");
+      toast.error("Please fix the highlighted fields.", TOAST_OPTS);
     }
   };
 
@@ -145,7 +152,7 @@ export default function MealSheet({
 
     if (isEditMode) {
       if (!initialData?._id) {
-        toast.error("Missing meal ID");
+        toast.error("Missing meal ID", TOAST_OPTS);
         return;
       }
 
@@ -165,13 +172,10 @@ export default function MealSheet({
       buildCallbacks("create", data.mealName)
     );
 
-    await assignMacros(
-      {
-        mealId: createdMeal?._id ?? "",
-        entries: data.mealPlanMacros ?? [],
-      },
-      buildCallbacks("create", data.mealName)
-    );
+    await assignMacros({
+      mealId: createdMeal?._id ?? "",
+      entries: data.mealPlanMacros ?? [],
+    });
   };
 
   return (
