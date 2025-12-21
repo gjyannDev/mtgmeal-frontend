@@ -113,7 +113,7 @@ describe("CheckoutPage", () => {
     expect(continueBtn).toBeInTheDocument();
 
     await userEvent.click(
-      screen.getByRole("button", { name: /continue to payment/i })
+      screen.getByTestId("checkout-continue-payment-btn")
     );
   });
 });
