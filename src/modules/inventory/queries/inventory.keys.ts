@@ -48,4 +48,17 @@ export const inventoryKeys = {
 
     detail: (id: string) => [...inventoryKeys.mealCategories.details(), id] as const,
   },
+
+  mealPlanMeal: {
+    all: () => [...inventoryKeys.all, "mealPlanMeal"] as const,
+
+    lists: () => [...inventoryKeys.mealCategories.all(), "list"] as const,
+
+    list: (filters?: unknown) =>
+      [...inventoryKeys.mealCategories.lists(), filters] as const,
+
+    details: () => [...inventoryKeys.mealCategories.all(), "detail"] as const,
+
+    detail: (id: string) => [...inventoryKeys.mealCategories.details(), id] as const,
+  },
 };
