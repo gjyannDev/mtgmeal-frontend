@@ -2,8 +2,10 @@ import { apiClient } from "@/app/api/api.client";
 import type {
   CreateItemDto,
   CreateMealDto,
+  CreateMealPlanMealDto,
   ItemReturnedData,
   MealCategoryReturnedData,
+  MealPlanMealReturnedData,
   MealReturnedData,
   PaginatedItemTableResponse,
   PaginatedMealTableResponse,
@@ -19,6 +21,8 @@ export class InventoryService {
   private readonly itemBasepath = "/inventory/inventory-items";
   private readonly mealBasepath = "/inventory/inventory-meals";
   private readonly mealCategoryBasepath = "/inventory/inventory-meal-category";
+  private readonly mealPlanMealBasepath =
+    "/inventory/inventory-meal-plan-meals";
 
   createItemService = async (
     data: CreateItemDto
@@ -102,6 +106,25 @@ export class InventoryService {
     return apiClient.get<MealCategoryReturnedData[]>(
       `${this.mealCategoryBasepath}/get-all`
     );
+  };
+
+  assignMacrosMealPlanMealService = async (
+    data: CreateMealPlanMealDto
+  ): Promise<MealPlanMealReturnedData> => {
+    return apiClient.post<MealPlanMealReturnedData>(
+      `${this.mealPlanMealBasepath}/assign-macros`,
+      data
+    );
+  };
+
+  getItemOptionsService = async () => {
+    return apiClient.get<ItemReturnedData[]>(
+      `${this.itemBasepath}/get-options`
+    );
+  };
+
+  getItemByIdService = async (id: string) => {
+    return apiClient.get<ItemReturnedData>(`${this.itemBasepath}/item/${id}`);
   };
 }
 

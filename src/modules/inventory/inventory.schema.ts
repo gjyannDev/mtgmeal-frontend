@@ -76,7 +76,7 @@ export const MealIngredientSchema = z.object({
 });
 
 export const MealSchema = z.object({
-  mealCategoryId: ObjectIdStringSchema,
+  mealCategoryId: ObjectIdStringSchema.min(1, "Meal Category is required"),
   mealName: z
     .string()
     .min(1, { message: "Meal name is required" })
@@ -139,10 +139,69 @@ export const PaginatedMealCategorySchema = z.object({
 
 export type MealCategoryFormValues = z.infer<typeof MealCategorySchema>;
 export type CreateMealCategoryDto = z.output<typeof MealCategorySchema>;
-export type UpdateMealCategoryDto = z.output<typeof UpdateMealCategoryDtoSchema>;
-export type MealCategoryReturnedData = z.infer<typeof MealCategoryReturnedSchema>;
+export type UpdateMealCategoryDto = z.output<
+  typeof UpdateMealCategoryDtoSchema
+>;
+export type MealCategoryReturnedData = z.infer<
+  typeof MealCategoryReturnedSchema
+>;
 export type MealCategoryTableData = z.infer<typeof MealCategoryReturnedSchema>;
 export type MealCategoryRawData = z.infer<typeof MealCategoryReturnedSchema>;
 export type PaginatedMealCategoryTableResponse = z.infer<
   typeof PaginatedMealCategorySchema
+>;
+
+// Meal Plan Meal Zod Schema
+export const NutritionalSchema = z.object({
+  calories: z.number().default(0),
+  protein: z.number().default(0),
+  carbs: z.number().default(0),
+  fats: z.number().default(0),
+});
+
+export const MealPlanMealSchema = z.object({
+  mealPlanId: ObjectIdStringSchema,
+  mealId: ObjectIdStringSchema,
+  nutritional: NutritionalSchema,
+});
+
+export const UpdateMealPlanMealSchema = MealPlanMealSchema.partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided for update" }
+);
+
+export const MealPlanMealReturnedSchema = MealPlanMealSchema.extend({
+  _id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const MealPlanMealEntrySchema = z.object({
+  mealPlanCategoryId: ObjectIdStringSchema,
+  calories: z.number().nonnegative(),
+  protein: z.number().nonnegative(),
+  carbs: z.number().nonnegative(),
+  fats: z.number().nonnegative(),
+});
+
+export const MealPlanMealFormSchema = z.object({
+  mealId: ObjectIdStringSchema,
+  entries: z.array(MealPlanMealEntrySchema).min(1),
+});
+
+export const MealWithPlanMacrosSchema = MealSchema.extend({
+  mealPlanMacros: z
+    .array(MealPlanMealEntrySchema)
+    .min(1, { message: "At least one meal plan macro is required" }),
+});
+
+export type MealWithPlanMacrosFormValues = z.infer<
+  typeof MealWithPlanMacrosSchema
+>;
+export type MealPlanMealFormValues = z.infer<typeof MealPlanMealFormSchema>;
+export type CreateMealPlanMealDto = z.output<typeof MealPlanMealSchema>;
+export type UpdateMealPlanMealDto = z.output<typeof UpdateMealPlanMealSchema>;
+export type MealPlanMealValueType = z.infer<typeof MealPlanMealSchema>;
+export type MealPlanMealReturnedData = z.infer<
+  typeof MealPlanMealReturnedSchema
 >;

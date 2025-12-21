@@ -19,8 +19,6 @@ export const UnitEnum = {
 
 export type UnitKey = keyof typeof UnitEnum;
 
-export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
-
 export type ItemSheetParams = {
   mode: string;
   initialData?: ItemTableData;
@@ -46,10 +44,32 @@ export type MealSheetParams = {
   mode: string;
   initialData?: MealTableData;
   onClose: () => void;
-}
+};
 
 export interface MealCategoryOption {
   label: string;
   value: string;
   default?: boolean;
 }
+
+export interface ItemOption {
+  label: string;
+  value: string;
+  default?: boolean;
+}
+
+export type Item = {
+  _id: string;
+  itemName: string;
+  unit: string;
+  itemCategory: string;
+  reorderLevel: number;
+  currentStock: number;
+};
+
+export type IngredientRowParams = {
+  index: number;
+  fieldId: string;
+  itemOptions: ItemOption[];
+  onRemove: () => void;
+};

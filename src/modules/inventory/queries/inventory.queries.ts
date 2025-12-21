@@ -1,22 +1,34 @@
 import {
   transformItemForm,
+  transformItemReturnedToItem,
   transformItemTableData,
-  transformMealReturnedData,
+  transformMealFormData,
+  transformMealPlanMealPayloads,
+  transformMealTableReturnedData,
 } from "@/modules/inventory/utils/inventory.utils";
-import { mapMealCategoryToOptions } from "@/utils/select-options.utils";
+import {
+  mapItemOptions,
+  mapMealCategoryToOptions,
+} from "@/utils/select-options.utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type ItemFormValues,
+  type ItemReturnedData,
   type ItemTableData,
   type MealCategoryReturnedData,
+  type MealFormValues,
+  type MealPlanMealFormValues,
   type MealTableData,
   type PaginatedItemTableResponse,
   type PaginatedMealTableResponse,
 } from "../inventory.schema";
 import { inventoryService } from "../services/inventory.services";
 import type {
+  Item,
+  ItemOption,
   ItemTableFilterValue,
   MealCategoryOption,
+  MealTableFilterValue,
   UpdateItemMutationParams,
 } from "../types/inventory.types";
 import { inventoryKeys } from "./inventory.keys";
@@ -92,7 +104,25 @@ export const useDeleteItem = () => {
   });
 };
 
-export const useGetMealTableData = (filters: ItemTableFilterValue) => {
+export const useCreateMeal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["create-item"],
+    mutationFn: async (values: MealFormValues) => {
+      const payload = await transformMealFormData(values);
+
+      return inventoryService.createMealService(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.meals.all(),
+      });
+    },
+  });
+};
+
+export const useGetMealTableData = (filters: MealTableFilterValue) => {
   return useQuery<
     PaginatedMealTableResponse,
     Error,
@@ -105,7 +135,7 @@ export const useGetMealTableData = (filters: ItemTableFilterValue) => {
         pageSize: filters.pageSize,
       }),
     select: (data) => ({
-      rows: transformMealReturnedData(data.rows),
+      rows: transformMealTableReturnedData(data.rows),
       totalCount: data.totalCount,
     }),
     staleTime: 1000 * 60 * 3,
@@ -118,6 +148,49 @@ export const useGetAllMealCategoryOptions = () => {
     queryKey: inventoryKeys.mealCategories.lists(),
     queryFn: inventoryService.getAllMealCategoryOptionsService,
     select: (data) => mapMealCategoryToOptions(data),
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useAssignMacrosMealPlanMeal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["assign-macros"],
+    mutationFn: async (data: MealPlanMealFormValues) => {
+      const payloads = transformMealPlanMealPayloads(data);
+
+      await Promise.all(
+        payloads.map((payload) =>
+          inventoryService.assignMacrosMealPlanMealService(payload)
+        )
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealPlanMeal.all(),
+      });
+    },
+  });
+};
+
+export const useGetItemOptions = () => {
+  return useQuery<ItemReturnedData[], Error, ItemOption[]>({
+    queryKey: inventoryKeys.items.lists(),
+    queryFn: inventoryService.getItemOptionsService,
+    select: (data) => mapItemOptions(data),
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useGetItemById = (id: string) => {
+  return useQuery<ItemReturnedData, Error, Item>({
+    queryKey: inventoryKeys.items.detail(id),
+    queryFn: () => inventoryService.getItemByIdService(id),
+    select: (payload) => transformItemReturnedToItem(payload),
+    enabled: !!id,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
   });

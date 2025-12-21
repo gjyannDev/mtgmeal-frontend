@@ -57,7 +57,6 @@ export default function ItemSheet({
 
   const handleOnSubmit = (data: ItemFormValues) => {
     if (isEditMode) {
-      console.log(data);
       if (!initialData?._id) {
         toast.error("Missing item ID");
         return;

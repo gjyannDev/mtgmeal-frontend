@@ -1,4 +1,7 @@
-import type { MealCategoryReturnedData } from "@/modules/inventory/inventory.schema";
+import type {
+  ItemReturnedData,
+  MealCategoryReturnedData,
+} from "@/modules/inventory/inventory.schema";
 import {
   UnitEnum,
   type MealCategoryOption,
@@ -31,5 +34,16 @@ export function mapMealCategoryToOptions(
     label: category.name,
     value: category._id,
     default: category._id === defaultValue,
+  }));
+}
+
+export function mapItemOptions(
+  categories: Array<ItemReturnedData>,
+  defaultValue?: string
+): MealCategoryOption[] {
+  return categories.map((item: ItemReturnedData) => ({
+    label: item.itemName,
+    value: item._id,
+    default: item._id === defaultValue,
   }));
 }
