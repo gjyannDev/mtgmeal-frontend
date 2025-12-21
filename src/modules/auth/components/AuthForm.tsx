@@ -159,6 +159,7 @@ export default function AuthForm() {
 
       <Button
         type="submit"
+        data-testid={formType ? "auth-signin-btn" : "auth-signup-btn"}
         variant="default"
         size="sm"
         className="w-full"

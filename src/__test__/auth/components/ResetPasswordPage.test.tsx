@@ -49,7 +49,7 @@ describe("ResetPasswordPage", () => {
   const future = Date.now() + 1000000;
   setup(`/reset-password?code=abc&exp=${future}`);
 
-  fireEvent.click(screen.getByRole("button", { name: /reset password/i }));
+  fireEvent.click(screen.getByTestId("reset-password-btn"));
 
   await waitFor(() => {
     expect(screen.getAllByRole("alert")).toHaveLength(2);
@@ -73,7 +73,7 @@ describe("ResetPasswordPage", () => {
       target: { value: "Password123!" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /reset password/i }));
+    fireEvent.click(screen.getByTestId("reset-password-btn"));
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalled();

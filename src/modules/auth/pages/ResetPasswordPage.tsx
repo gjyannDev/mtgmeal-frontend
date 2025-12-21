@@ -113,6 +113,7 @@ export default function ResetPasswordPage() {
 
                   <Button
                     type="submit"
+                    data-testid="reset-password-btn"
                     variant="default"
                     size="sm"
                     className="w-full mt-24"

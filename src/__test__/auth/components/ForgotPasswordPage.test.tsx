@@ -49,7 +49,7 @@ describe("ForgotPasswordPage", () => {
   it("shows validation error when email is empty", async () => {
   setup();
 
-  fireEvent.click(screen.getByRole("button", { name: /send email/i }));
+  fireEvent.click(screen.getByTestId("send-email-btn"));
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Email is required");
   });
@@ -62,7 +62,7 @@ describe("ForgotPasswordPage", () => {
     target: { value: "test@example.com" },
   });
 
-  fireEvent.click(screen.getByRole("button", { name: /send email/i }));
+  fireEvent.click(screen.getByTestId("send-email-btn"));
 
   await waitFor(() => {
     expect(mutateMock).toHaveBeenCalledTimes(1);
@@ -82,7 +82,7 @@ describe("ForgotPasswordPage", () => {
     target: { value: "test@example.com" },
   });
 
-  fireEvent.click(screen.getByRole("button", { name: /send email/i }));
+  fireEvent.click(screen.getByTestId("send-email-btn"));
 
   // wait for mutation to be triggered
   await waitFor(() => {
@@ -108,7 +108,7 @@ describe("ForgotPasswordPage", () => {
     target: { value: "test@example.com" },
   });
 
-  fireEvent.click(screen.getByRole("button", { name: /send email/i }));
+  fireEvent.click(screen.getByTestId("send-email-btn"));
 
   // wait for the form to submit + mutation to execute
   await waitFor(() => {

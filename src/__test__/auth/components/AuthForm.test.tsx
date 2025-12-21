@@ -45,7 +45,7 @@ describe("AuthForm", () => {
   it("shows validation errors when submitting empty sign-in form", async () => {
     setup("/signin");
 
-    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    fireEvent.click(screen.getByTestId("auth-signin-btn"));
 
     await waitFor(() => {
       expect(screen.getAllByRole("alert")).toHaveLength(2); // email + password
@@ -55,7 +55,7 @@ describe("AuthForm", () => {
   it("shows validation errors in sign-up form", async () => {
     setup("/signup");
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
+    fireEvent.click(screen.getByTestId("auth-signup-btn"));
 
     await waitFor(() => {
       expect(screen.getAllByRole("alert")).toHaveLength(3); // email + password + confirm password
@@ -76,7 +76,7 @@ describe("AuthForm", () => {
       target: { value: "Password123!" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    fireEvent.click(screen.getByTestId("auth-signin-btn"));
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe("AuthForm", () => {
       target: { value: "AdminPass1!" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    fireEvent.click(screen.getByTestId("auth-signin-btn"));
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe("AuthForm", () => {
       target: { value: "Password123!" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
+    fireEvent.click(screen.getByTestId("auth-signup-btn"));
 
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalled();
