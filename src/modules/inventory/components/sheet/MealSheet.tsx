@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import IngredientRow from "@/modules/inventory/components/row/IngredientRow";
+import MacrosRow from "@/modules/inventory/components/row/MacrosRow";
 import {
   MealWithPlanMacrosSchema,
   type MealWithPlanMacrosFormValues,
@@ -19,7 +19,7 @@ import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.pla
 import { SelectField } from "@/my-components/form/StatusSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useMemo } from "react";
 import {
   FormProvider,
@@ -46,10 +46,6 @@ export default function MealSheet({
       ? initialData.mealCategoryId
       : initialData?.mealCategoryId?._id ?? "";
   const mealId = initialData?._id ?? "";
-
-  console.log(mealId)
-
-  console.log(initialData)
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Meal",
@@ -279,96 +275,15 @@ export default function MealSheet({
                 );
 
                 return (
-                  <Card key={field.id} className="shadow-sm border-0">
-                    <CardHeader className="flex flex-row items-end justify-between space-y-0 p-5">
-                      <div className="flex-1">
-                        <SelectField
-                          name={`mealPlanMacros.${index}.mealPlanCategoryId`}
-                          label="Meal Plan Category"
-                          control={control}
-                          placeholder="Select meal plan"
-                          options={[
-                            ...(selectedPlan
-                              ? [
-                                  {
-                                    label: selectedPlan.mealPlanName,
-                                    value: selectedPlan._id,
-                                  },
-                                ]
-                              : []),
-                            ...availablePlanOptions,
-                          ]}
-                          error={
-                            errors.mealPlanMacros?.[index]?.mealPlanCategoryId
-                              ?.message
-                          }
-                          fullWidth
-                          isClearable
-                        />
-                      </div>
-                      <Button
-                        data-testid="remove-macros-btn"
-                        variant="ghost"
-                        size="icon"
-                        type="button"
-                        onClick={() => removeMacros(index)}
-                        className="shrink-0"
-                      >
-                        <Trash2Icon className="h-4 w-4" />
-                      </Button>
-                    </CardHeader>
-
-                    {!!selectedId && (
-                      <CardContent>
-                        <div className="grid grid-cols-2 gap-3">
-                          <TextField
-                            name={`mealPlanMacros.${index}.calories`}
-                            label="Calories (kcal)"
-                            type="number"
-                            placeholder="0"
-                            register={register}
-                            registerOptions={{ valueAsNumber: true }}
-                            error={
-                              errors.mealPlanMacros?.[index]?.calories?.message
-                            }
-                          />
-                          <TextField
-                            name={`mealPlanMacros.${index}.protein`}
-                            label="Protein (g)"
-                            type="number"
-                            placeholder="0"
-                            register={register}
-                            registerOptions={{ valueAsNumber: true }}
-                            error={
-                              errors.mealPlanMacros?.[index]?.protein?.message
-                            }
-                          />
-                          <TextField
-                            name={`mealPlanMacros.${index}.carbs`}
-                            label="Carbs (g)"
-                            type="number"
-                            placeholder="0"
-                            register={register}
-                            registerOptions={{ valueAsNumber: true }}
-                            error={
-                              errors.mealPlanMacros?.[index]?.carbs?.message
-                            }
-                          />
-                          <TextField
-                            name={`mealPlanMacros.${index}.fats`}
-                            label="Fats (g)"
-                            type="number"
-                            placeholder="0"
-                            register={register}
-                            registerOptions={{ valueAsNumber: true }}
-                            error={
-                              errors.mealPlanMacros?.[index]?.fats?.message
-                            }
-                          />
-                        </div>
-                      </CardContent>
-                    )}
-                  </Card>
+                  <MacrosRow
+                    key={field.id}
+                    fieldId={field.id}
+                    index={index}
+                    selectedId={selectedId ?? ""}
+                    selectedPlan={selectedPlan}
+                    availablePlanOptions={availablePlanOptions}
+                    onRemove={() => removeMacros(index)}
+                  />
                 );
               })}
             </div>
@@ -395,7 +310,7 @@ export default function MealSheet({
                 {errors.ingredientEntry.message as string}
               </p>
             )}
-            <div>
+            <div className="flex flex-col gap-16">
               {ingredientsFields.map((field, index) => (
                 <IngredientRow
                   key={field.id}

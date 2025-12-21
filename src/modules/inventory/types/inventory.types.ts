@@ -58,6 +58,11 @@ export interface ItemOption {
   default?: boolean;
 }
 
+export interface OptionType {
+  label: string;
+  value: string;
+}
+
 export type Item = {
   _id: string;
   itemName: string;
