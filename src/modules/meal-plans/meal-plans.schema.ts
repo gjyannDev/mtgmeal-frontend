@@ -1,8 +1,5 @@
 import z from "zod";
-import {
-  MealPlanStatusEnum,
-  type ThumbnailImage,
-} from "./types/meal-plan.category.types";
+import { MealPlanStatusEnum } from "./types/meal-plan.category.types";
 
 const pipedUrlSchema = z.string().trim().pipe(z.string().url());
 
@@ -26,13 +23,19 @@ export const PricePerBundleSchema = z.object({
   price: z.number().nonnegative(),
 });
 
-export const DayBundleSchema = z.object({
+export const DayBundleFormSchema = z.object({
   days: z
     .number()
     .int()
     .min(5, "Days must be at least 5.")
     .max(99, "Maximum 2 digits allowed."),
 });
+
+const DayBundleValueSchema = z
+  .number()
+  .int()
+  .min(1, "Minimum is 1")
+  .max(99, "Maximum 2 digits allowed.");
 
 export const MealPlanOptionSchema = z.object({
   label: z.string().min(1, "Label is required"),
@@ -45,17 +48,73 @@ export const MealPlanOptionSchema = z.object({
   pricesPerBundle: z.array(PricePerBundleSchema),
 });
 
-export const MealPlanCategorySchema = z.object({
+// Form schema (uses File objects for uploads)
+export const MealPlanCategoryFormSchema = z.object({
   mealPlanName: z.string().trim().min(1, "Meal Plan Name is Required."),
   status: z.enum(MealPlanStatusEnum),
   description: z.string().min(1, "Description is Required."),
   thumbnailImages: z
     .array(FileWithPreviewSchema)
     .min(1, "Upload at least one thumbnail image."),
-  dayBundles: z.array(DayBundleSchema).min(1, "Add atleast one day bundle."),
+  dayBundles: z
+    .array(DayBundleFormSchema)
+    .min(1, "Add atleast one day bundle."),
   options: z.array(MealPlanOptionSchema).min(1, "Add atleast one option."),
 });
 
+// API schema (matches backend payload/response)
+export const MealPlanCategoryApiSchema = z.object({
+  mealPlanName: z.string().trim().min(1, "Meal Plan Name is Required."),
+  status: z.enum(MealPlanStatusEnum),
+  description: z.string().min(1, "Description is Required."),
+  thumbnailImages: z.array(ThumbnailImageSchema),
+  dayBundles: z.array(DayBundleValueSchema),
+  options: z.array(MealPlanOptionSchema),
+});
+
+// Preserve existing imports name for the form
+export const MealPlanCategorySchema = MealPlanCategoryFormSchema;
+
+export const UpdateMealPlanCategoryDtoSchema =
+  MealPlanCategoryApiSchema.partial();
+
+export const MealPlanCategoryReturnedDataSchema =
+  MealPlanCategoryApiSchema.extend({
+    _id: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  });
+
+export const PaginatedMealPlanCategorySchema = z.object({
+  rows: z.array(MealPlanCategoryReturnedDataSchema),
+  totalCount: z.number(),
+});
+
+export type MealPlanCategoryReturnedData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type UpdateMealPlanCategoryDto = z.output<
+  typeof UpdateMealPlanCategoryDtoSchema
+>;
+export type MealPlanCategoryTableData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type MealPlanCategoryRawData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type PaginatedMealPlanCategoryTableResponse = z.infer<
+  typeof PaginatedMealPlanCategorySchema
+>;
+
+export type MealPlanCategoryType = z.infer<typeof MealPlanCategoryApiSchema>;
+export type MealPlanCategoryFormValues = z.infer<
+  typeof MealPlanCategoryFormSchema
+>;
+export type CreateMealPlanCategoryDto = z.infer<
+  typeof MealPlanCategoryApiSchema
+>;
+
+// Meal Plan Selection Schema stays unchanged below…
 export const MealPlanSelectionSchema = z.object({
   optionLabel: z.string().min(1, "Please choose a calorie option."),
   days: z.number().int().min(1, "Please choose number of days."),
@@ -97,23 +156,6 @@ export const MealPlanSelectionSchema = z.object({
       }
     ),
 });
-
-export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
-
-export type MealPlanCategoryFormValues = z.infer<typeof MealPlanCategorySchema>;
-
-export type CreateMealPlanCategoryDto = Omit<
-  MealPlanCategoryFormValues,
-  "thumbnailImages" | "dayBundles"
-> & {
-  thumbnailImages: ThumbnailImage[];
-  dayBundles: number[];
-};
-
-export interface MealPlanCategoryReturnedData
-  extends CreateMealPlanCategoryDto {
-  _id: string;
-}
 
 export type MealPlanSelectionFormValues = z.infer<
   typeof MealPlanSelectionSchema

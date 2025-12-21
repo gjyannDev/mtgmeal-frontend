@@ -58,10 +58,6 @@ export type ProductGalleryImageParams = {
   images: ThumbnailImage[];
 };
 
-export type TransformedDataThumbnails = {
-  thumbnailImages: ThumbnailImage[];
-};
-
 export type MealPlanSelection = MealPlanSelectionFormValues & {
   mealPlanId: string;
   mealPlanName: string;

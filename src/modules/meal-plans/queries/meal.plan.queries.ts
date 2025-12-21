@@ -1,16 +1,12 @@
 import { resolveImageUrl } from "@/lib/file.helper";
+import { mealPlanKeys } from "@/modules/meal-plans/queries/meal.plan.keys";
+import { mealPlanService } from "@/modules/meal-plans/services/meal-plans.services";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   MealPlanCategoryFormValues,
   MealPlanCategoryReturnedData,
 } from "../meal-plans.schema";
-import {
-  createMealPlanCategory,
-  getAllMealPlanCategory,
-  getMealPlanCategoryById,
-} from "../services/meal-plans.services";
-import type { TransformedDataThumbnails } from "../types/meal-plan.category.types";
 import { transformMealPlanCategoryForm } from "../utils/meal-plan.utils";
 
 export const useCreateMealPlanCategory = () => {
@@ -19,33 +15,28 @@ export const useCreateMealPlanCategory = () => {
   return useMutation({
     mutationFn: async (values: MealPlanCategoryFormValues) => {
       const payload = await transformMealPlanCategoryForm(values);
-      return createMealPlanCategory(payload);
+      return await mealPlanService.createMealPlanCategory(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["meal-plan-categories"] });
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.mealPlanCategory.lists(),
+      });
     },
   });
 };
 
 export const useGetAllMealPlanCategory = () => {
   return useQuery({
-    queryKey: ["meal-plan-categories"],
-    queryFn: getAllMealPlanCategory,
-    select: (response) => {
-      const transformedData = response.map(
-        (category: TransformedDataThumbnails) => ({
-          ...category,
-          thumbnailImages: category.thumbnailImages.map(
-            (img: { url: string }) => ({
-              ...img,
-              url: resolveImageUrl(img.url),
-            })
-          ),
-        })
-      );
-
-      return transformedData;
-    },
+    queryKey: mealPlanKeys.mealPlanCategory.list(),
+    queryFn: () => mealPlanService.getAllMealPlanCategory(),
+    select: (response) =>
+      response.map((category: MealPlanCategoryReturnedData) => ({
+        ...category,
+        thumbnailImages: category.thumbnailImages.map((img) => ({
+          ...img,
+          url: resolveImageUrl(img.url),
+        })),
+      })),
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
   });
@@ -55,8 +46,16 @@ export const useGetAllMealPlanCategoryById = (
   id: string
 ): UseQueryResult<MealPlanCategoryReturnedData, Error> => {
   return useQuery({
-    queryKey: ["meal-plan-category", id],
-    queryFn: async () => getMealPlanCategoryById(id),
+    queryKey: mealPlanKeys.mealPlanCategory.detail(id),
+    enabled: Boolean(id),
+    queryFn: async () => {
+      const data = await mealPlanService.getMealPlanCategoryById(id);
+
+      // Guard against undefined responses to satisfy react-query invariants.
+      if (!data) throw new Error("Meal plan category not found.");
+
+      return data;
+    },
     select: (response) => {
       const transformedData: MealPlanCategoryReturnedData = {
         ...response,

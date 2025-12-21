@@ -3,11 +3,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useCreateMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import {
   MealPlanCategorySchema,
   type MealPlanCategoryFormValues,
 } from "../../meal-plans.schema";
+import { useCreateMealPlanCategory } from "../../queries/meal.plan.queries";
 import type { MealPlanCategorySheetParams } from "../../types/meal-plan.category.types";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
 import CategoryOptionsStep from "../steps/CategoryOptionsStep";
