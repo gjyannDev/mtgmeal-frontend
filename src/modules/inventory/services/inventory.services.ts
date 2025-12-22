@@ -184,7 +184,7 @@ export class InventoryService {
   deleteMealCategoryService = async (
     id: string
   ): Promise<MealCategoryReturnedData> => {
-    return apiClient.patch<MealCategoryReturnedData>(
+    return apiClient.delete<MealCategoryReturnedData>(
       `${this.mealCategoryBasepath}/${id}/delete`
     );
   };
