@@ -73,7 +73,7 @@ export default function MealItemsTab() {
                   Create Meal
                 </SheetTitle>
                 <SheetDescription className="text-sm text-black-secondary font-body">
-                  Create a new item by providing the details.
+                  Create a new meal by providing the details.
                 </SheetDescription>
               </SheetHeader>
             </div>

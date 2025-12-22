@@ -4,6 +4,7 @@ import {
   transformCreateMealPlanMealPayloads,
   transformItemReturnedToItem,
   transformItemTableData,
+  transformMealCategoryTableReturnedData,
   transformMealTableReturnedData,
   transformUpdateMealFormData,
   transformUpdateMealPlanMealPayloads,
@@ -19,11 +20,13 @@ import {
   type ItemReturnedData,
   type ItemTableData,
   type MealCategoryReturnedData,
+  type MealCategoryTableData,
   type MealFormValues,
   type MealPlanMealFormValues,
   type MealPlanMealReturnedData,
   type MealTableData,
   type PaginatedItemTableResponse,
+  type PaginatedMealCategoryTableResponse,
   type PaginatedMealTableResponse,
 } from "../inventory.schema";
 import { inventoryService } from "../services/inventory.services";
@@ -32,6 +35,7 @@ import type {
   ItemOption,
   ItemTableFilterValue,
   MealCategoryOption,
+  MealCategoryTableFilterValue,
   MealTableFilterValue,
   UpdateItemMutationParams,
   UpdateMacrosMutationParams,
@@ -280,5 +284,28 @@ export const useDeleteMealAndCascadeMacros = () => {
       });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.meals.all() });
     },
+  });
+};
+
+export const useGetTableMealCategoryData = (
+  filters: MealCategoryTableFilterValue
+) => {
+  return useQuery<
+    PaginatedMealCategoryTableResponse,
+    Error,
+    { rows: MealCategoryTableData[]; totalCount: number }
+  >({
+    queryKey: inventoryKeys.mealCategories.tableList(filters),
+    queryFn: async () =>
+      await inventoryService.getMealCategoryTableDataService({
+        pageIndex: filters.pageIndex,
+        pageSize: filters.pageSize,
+      }),
+    select: (data) => ({
+      rows: transformMealCategoryTableReturnedData(data.rows),
+      totalCount: data.totalCount,
+    }),
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
   });
 };

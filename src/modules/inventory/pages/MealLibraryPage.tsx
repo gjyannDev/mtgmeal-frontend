@@ -1,4 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MealCategoriesTab from "@/modules/inventory/components/tab/MealCategoriesTab";
 import MealItemsTab from "@/modules/inventory/components/tab/MealItemsTab";
 import { Clipboard, Folders } from "lucide-react";
 
@@ -27,7 +28,7 @@ export default function MealLibraryPage() {
         <MealItemsTab />
       </TabsContent>
       <TabsContent value="mealCategories">
-        <h1>Meal Categories</h1>
+        <MealCategoriesTab />
       </TabsContent>
     </Tabs>
   );

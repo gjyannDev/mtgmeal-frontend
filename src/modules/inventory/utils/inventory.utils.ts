@@ -11,6 +11,8 @@ import {
   type ItemRawData,
   type ItemReturnedData,
   type ItemTableData,
+  type MealCategoryRawData,
+  type MealCategoryTableData,
   type MealFormValues,
   type MealPlanMealFormValues,
   type MealRawData,
@@ -180,6 +182,20 @@ export const transformItemReturnedToItem = (data: ItemReturnedData): Item => {
     reorderLevel: data.reorderLevel ?? 0,
     currentStock: data.currentStock,
   };
+};
+
+export const transformMealCategoryTableReturnedData = (
+  data: MealCategoryRawData[]
+): MealCategoryTableData[] => {
+  return data.map((cat) => ({
+    _id: cat._id?.toString() ?? "",
+    name: cat.name ?? "",
+    description: cat.description ?? "",
+    isDeleted: cat.isDeleted ?? false,
+    deletedAt: cat.deletedAt ?? null,
+    createdAt: toISODate(cat.createdAt),
+    updatedAt: toISODate(cat.updatedAt),
+  }));
 };
 
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
