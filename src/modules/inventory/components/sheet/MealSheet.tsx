@@ -10,9 +10,11 @@ import {
 import {
   useAssignMacrosMealPlanMeal,
   useCreateMeal,
+  useGetAllMacrosPerMealId,
   useGetAllMealCategoryOptions,
   useGetItemOptions,
-  useGetMealPlanMacrosById,
+  useUpdateMacrosMealPlanMeal,
+  useUpdateMeal,
 } from "@/modules/inventory/queries/inventory.queries";
 import type { MealSheetParams } from "@/modules/inventory/types/inventory.types";
 import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
@@ -59,22 +61,20 @@ export default function MealSheet({
     useCreateMeal();
   const { mutateAsync: assignMacros, isPending: isAssigningMacros } =
     useAssignMacrosMealPlanMeal();
-  const { data: macrosInitialEntries } = useGetMealPlanMacrosById(mealId);
+  //TODO: it should not get by id, but get all for update so you can see
+  const { data: macrosInitialsEntries } = useGetAllMacrosPerMealId(mealId);
+  const { mutateAsync: updateMeal } = useUpdateMeal();
+  const { mutateAsync: updateMacro } = useUpdateMacrosMealPlanMeal();
 
+  //TODO: The macros initial should be multiple macros depending on the available data of the meal plan meal it should get all of the meal with the meal id
   const formValues = useMemo<MealWithPlanMacrosFormValues>(() => {
-    const macros = Array.isArray(macrosInitialEntries)
-      ? macrosInitialEntries
-      : macrosInitialEntries
-      ? [
-          {
-            mealPlanCategoryId: macrosInitialEntries.mealPlanId,
-            calories: macrosInitialEntries.nutritional?.calories ?? 0,
-            protein: macrosInitialEntries.nutritional?.protein ?? 0,
-            carbs: macrosInitialEntries.nutritional?.carbs ?? 0,
-            fats: macrosInitialEntries.nutritional?.fats ?? 0,
-          },
-        ]
-      : [];
+    const macros = (macrosInitialsEntries ?? []).map((m) => ({
+      mealPlanCategoryId: m.mealPlanId,
+      calories: m.nutritional?.calories ?? 0,
+      protein: m.nutritional?.protein ?? 0,
+      carbs: m.nutritional?.carbs ?? 0,
+      fats: m.nutritional?.fats ?? 0,
+    }));
 
     return {
       mealCategoryId: defaultMealCategoryId,
@@ -82,7 +82,7 @@ export default function MealSheet({
       ingredientEntry: initialData?.ingredientEntry ?? [],
       mealPlanMacros: macros,
     };
-  }, [defaultMealCategoryId, initialData, macrosInitialEntries]);
+  }, [defaultMealCategoryId, initialData, macrosInitialsEntries]);
 
   const form = useForm<MealWithPlanMacrosFormValues>({
     resolver: zodResolver(MealWithPlanMacrosSchema),
@@ -185,14 +185,41 @@ export default function MealSheet({
         return;
       }
 
-      //Call the mutate function in here for update
-      await assignMacros(
-        {
-          mealId: initialData._id,
-          entries: data.mealPlanMacros ?? [],
-        },
+      const updatedMeal = await updateMeal(
+        { id: initialData._id, values: mealPayload },
         buildCallbacks("update", data.mealName)
       );
+
+      const entries = data.mealPlanMacros ?? [];
+
+      // Map existing macros for this meal by mealPlanId -> macro _id
+      const existingMap = new Map<string, string>();
+      const initialMacros = Array.isArray(macrosInitialsEntries)
+        ? macrosInitialsEntries
+        : [];
+      initialMacros.forEach((m) => existingMap.set(m.mealPlanId, m._id));
+
+      const updates = entries.filter((e) =>
+        existingMap.has(e.mealPlanCategoryId)
+      );
+      const creates = entries.filter(
+        (e) => !existingMap.has(e.mealPlanCategoryId)
+      );
+
+      await Promise.all(
+        updates.map((e) =>
+          updateMacro({
+            id: existingMap.get(e.mealPlanCategoryId)!,
+            values: { mealId: updatedMeal._id, entries: [e] },
+          })
+        )
+      );
+
+      // Create new macros for new plan selections
+      if (creates.length) {
+        await assignMacros({ mealId: updatedMeal._id, entries: creates });
+      }
+
       return;
     }
 

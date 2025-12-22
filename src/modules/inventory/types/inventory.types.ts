@@ -1,6 +1,9 @@
 import type {
   ItemFormValues,
   ItemTableData,
+  MealFormValues,
+  MealPlanMealFormValues,
+  MealPlanMealReturnedData,
   MealTableData,
 } from "@/modules/inventory/inventory.schema";
 
@@ -34,6 +37,16 @@ export type UpdateItemMutationParams = {
   id: ItemTableData["_id"];
   values: ItemFormValues;
 };
+
+export type UpdateMealMutationParams = {
+  id: MealTableData["_id"];
+  values: MealFormValues;
+};
+
+export type UpdateMacrosMutationParams = {
+  id: MealPlanMealReturnedData["_id"],
+  values: MealPlanMealFormValues
+}
 
 export type MealTableFilterValue = {
   pageIndex: number;
@@ -85,4 +98,15 @@ export type ItemDropDownProps = {
 
 export type MealDropDownProps = {
   meal: MealTableData;
+};
+
+export type BaseMealDto = {
+  mealCategoryId: string;
+  mealName: string;
+  ingredientEntry: {
+    ingredientId: string;
+    ingredientName: string;
+    quantity: number;
+    unit: string;
+  }[];
 };

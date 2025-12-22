@@ -1,10 +1,13 @@
 import {
-  transformItemForm,
+  transCreateformItemFormToItemDTO,
+  transformCreateMealFormData,
+  transformCreateMealPlanMealPayloads,
   transformItemReturnedToItem,
   transformItemTableData,
-  transformMealFormData,
-  transformMealPlanMealPayloads,
   transformMealTableReturnedData,
+  transformUpdateMealFormData,
+  transformUpdateMealPlanMealPayloads,
+  transUpdateformItemFormToItemDTO,
 } from "@/modules/inventory/utils/inventory.utils";
 import {
   mapItemOptions,
@@ -19,7 +22,6 @@ import {
   type MealFormValues,
   type MealPlanMealFormValues,
   type MealPlanMealReturnedData,
-  type MealPlanMealValueType,
   type MealTableData,
   type PaginatedItemTableResponse,
   type PaginatedMealTableResponse,
@@ -32,6 +34,8 @@ import type {
   MealCategoryOption,
   MealTableFilterValue,
   UpdateItemMutationParams,
+  UpdateMacrosMutationParams,
+  UpdateMealMutationParams,
 } from "../types/inventory.types";
 import { inventoryKeys } from "./inventory.keys";
 
@@ -41,7 +45,7 @@ export const useCreateItem = () => {
   return useMutation({
     mutationKey: ["create-meal"],
     mutationFn: async (values: ItemFormValues) => {
-      const payload = await transformItemForm(values);
+      const payload = await transCreateformItemFormToItemDTO(values);
 
       return inventoryService.createItemService(payload);
     },
@@ -80,7 +84,7 @@ export const useUpdateItem = () => {
   return useMutation({
     mutationKey: ["update-item"],
     mutationFn: async ({ id, values }: UpdateItemMutationParams) => {
-      const payload = await transformItemForm(values);
+      const payload = await transUpdateformItemFormToItemDTO(values);
 
       return inventoryService.updateItemService(id, payload);
     },
@@ -112,7 +116,7 @@ export const useCreateMeal = () => {
   return useMutation({
     mutationKey: ["create-item"],
     mutationFn: async (values: MealFormValues) => {
-      const payload = await transformMealFormData(values);
+      const payload = await transformCreateMealFormData(values);
 
       return inventoryService.createMealService(payload);
     },
@@ -161,7 +165,7 @@ export const useAssignMacrosMealPlanMeal = () => {
   return useMutation({
     mutationKey: ["assign-macros"],
     mutationFn: async (data: MealPlanMealFormValues) => {
-      const payloads = transformMealPlanMealPayloads(data);
+      const payloads = transformCreateMealPlanMealPayloads(data);
 
       await Promise.all(
         payloads.map((payload) =>
@@ -170,6 +174,28 @@ export const useAssignMacrosMealPlanMeal = () => {
       );
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealPlanMeal.all(),
+      });
+    },
+  });
+};
+
+export const useUpdateMacrosMealPlanMeal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["update-macros"],
+    mutationFn: async ({ id, values }: UpdateMacrosMutationParams) => {
+      const payload = transformUpdateMealPlanMealPayloads(values);
+
+      return inventoryService.updateMacrosMealPlanMealService(id, payload);
+    },
+    onSuccess: (_, { values }) => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealPlanMeal.detail(values.mealId),
+      });
+
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.mealPlanMeal.all(),
       });
@@ -199,10 +225,38 @@ export const useGetItemById = (id: string) => {
 };
 
 export const useGetMealPlanMacrosById = (id: string) => {
-  return useQuery<MealPlanMealReturnedData, Error, MealPlanMealValueType>({
+  return useQuery<MealPlanMealReturnedData, Error>({
     queryKey: inventoryKeys.mealPlanMeal.detail(id),
     queryFn: () => inventoryService.getMealPlanMacrosById(id),
     enabled: !!id,
+    staleTime: 1000 * 60 * 3,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useUpdateMeal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["update-meal"],
+    mutationFn: async ({ id, values }: UpdateMealMutationParams) => {
+      const payload = await transformUpdateMealFormData(values);
+
+      return inventoryService.updateMealService(id, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.meals.all(),
+      });
+    },
+  });
+};
+
+export const useGetAllMacrosPerMealId = (mealId: string) => {
+  return useQuery<MealPlanMealReturnedData[], Error>({
+    queryKey: inventoryKeys.mealPlanMeal.detail(mealId),
+    queryFn: () => inventoryService.getAllMacrosPerMealId(mealId),
+    enabled: !!mealId,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
   });

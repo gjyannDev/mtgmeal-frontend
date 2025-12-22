@@ -14,9 +14,27 @@ import {
   type MealFormValues,
   type MealPlanMealFormValues,
   type MealRawData,
+  type UpdateItemDto,
+  type UpdateMealDto,
+  type UpdateMealPlanMealDto,
 } from "../inventory.schema";
 
-export const transformItemForm = async (
+export const transUpdateformItemFormToItemDTO = async (
+  data: ItemFormValues
+): Promise<UpdateItemDto> => {
+  return Promise.resolve({
+    itemName: data.itemName,
+    sku: data.sku,
+    unit: data.unit,
+    itemCategory: data.itemCategory,
+    itemNotes: data.itemNotes,
+    currentStock: data.currentStock,
+    reorderLevel: data.reorderLevel,
+    unitCost: data.unitCost,
+  });
+};
+
+export const transCreateformItemFormToItemDTO = async (
   data: ItemFormValues
 ): Promise<CreateItemDto> => {
   return Promise.resolve({
@@ -78,7 +96,7 @@ export const transformMealTableReturnedData = (data: MealRawData[]) => {
   });
 };
 
-export const transformMealPlanMealPayloads = (
+export const transformCreateMealPlanMealPayloads = (
   data: MealPlanMealFormValues
 ): CreateMealPlanMealDto[] => {
   const { mealId, entries } = data;
@@ -97,9 +115,48 @@ export const transformMealPlanMealPayloads = (
     }));
 };
 
-export const transformMealFormData = async (
+export const transformUpdateMealPlanMealPayloads = (
+  data: MealPlanMealFormValues
+): UpdateMealPlanMealDto => {
+  const { mealId, entries } = data;
+
+  const e = entries.find((entry) => !!entry.mealPlanCategoryId);
+  if (!e) {
+    throw new Error("No mealPlanCategoryId provided for update payload.");
+  }
+
+  return {
+    mealPlanId: e.mealPlanCategoryId,
+    mealId,
+    nutritional: {
+      calories: e.calories,
+      protein: e.protein,
+      carbs: e.carbs,
+      fats: e.fats,
+    },
+  };
+};
+
+export const transformCreateMealFormData = async (
   data: MealFormValues
 ): Promise<CreateMealDto> => {
+  const ingredientEntry = data.ingredientEntry.map((ing) => ({
+    ingredientId: ing.ingredientId,
+    ingredientName: ing.ingredientName,
+    quantity: ing.quantity,
+    unit: ing.unit,
+  }));
+
+  return Promise.resolve({
+    mealCategoryId: data.mealCategoryId,
+    mealName: data.mealName,
+    ingredientEntry,
+  });
+};
+
+export const transformUpdateMealFormData = async (
+  data: MealFormValues
+): Promise<UpdateMealDto> => {
   const ingredientEntry = data.ingredientEntry.map((ing) => ({
     ingredientId: ing.ingredientId,
     ingredientName: ing.ingredientName,
@@ -125,10 +182,8 @@ export const transformItemReturnedToItem = (data: ItemReturnedData): Item => {
   };
 };
 
-// Strict union of allowed unit values (kg|g|pc|pcs|mg|lb|oz|L|gl|ml)
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 
-// Maps various user/raw inputs to canonical UnitEnum values
 const NORMALIZE_MAP: Record<string, UnitValue> = {
   kg: UnitEnum.Kilogram,
   kilogram: UnitEnum.Kilogram,
@@ -152,7 +207,7 @@ const NORMALIZE_MAP: Record<string, UnitValue> = {
   oz: UnitEnum.Ounce,
   ounce: UnitEnum.Ounce,
 
-  l: UnitEnum.Liter, // note: canonical value is uppercase "L"
+  l: UnitEnum.Liter,
   liter: UnitEnum.Liter,
 
   gl: UnitEnum.Gallon,
@@ -167,7 +222,6 @@ function normalizeKey(input: string): string {
   return input.trim().toLowerCase();
 }
 
-// Parses any input string into a valid UnitValue, or fallback
 export function parseUnit(
   raw: string,
   fallback: UnitValue = UnitEnum.Gram
@@ -176,12 +230,10 @@ export function parseUnit(
   return NORMALIZE_MAP[key] ?? fallback;
 }
 
-// Type guard to check if a value is a valid UnitValue
 export function isUnitValue(value: unknown): value is UnitValue {
   return Object.values(UnitEnum).includes(value as UnitValue);
 }
 
-// Ensures the returned value is a valid UnitValue (string or already a UnitValue)
 export function ensureUnit(
   value: unknown,
   fallback: UnitValue = UnitEnum.Gram
@@ -190,7 +242,6 @@ export function ensureUnit(
   return isUnitValue(value) ? value : fallback;
 }
 
-// Optional: unit options for selects
 export function getUnitOptions(): { label: string; value: UnitValue }[] {
   return Object.values(UnitEnum).map((u) => ({ label: u, value: u }));
 }

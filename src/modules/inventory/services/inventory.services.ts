@@ -11,6 +11,7 @@ import type {
   PaginatedMealTableResponse,
   UpdateItemDto,
   UpdateMealDto,
+  UpdateMealPlanMealDto,
 } from "@/modules/inventory/inventory.schema";
 import type {
   ItemTableFilterValue,
@@ -117,6 +118,16 @@ export class InventoryService {
     );
   };
 
+  updateMacrosMealPlanMealService = async (
+    id: string,
+    data: UpdateMealPlanMealDto
+  ): Promise<MealPlanMealReturnedData> => {
+    return apiClient.patch<MealPlanMealReturnedData>(
+      `${this.mealPlanMealBasepath}/macro/${id}`,
+      data
+    );
+  };
+
   getItemOptionsService = async () => {
     return apiClient.get<ItemReturnedData[]>(
       `${this.itemBasepath}/get-options`
@@ -130,6 +141,15 @@ export class InventoryService {
   getMealPlanMacrosById = async (id: string) => {
     return apiClient.get<MealPlanMealReturnedData>(
       `${this.mealPlanMealBasepath}/macro/${id}`
+    );
+  };
+
+  getAllMacrosPerMealId = async (mealId: string) => {
+    return apiClient.get<MealPlanMealReturnedData[]>(
+      `${this.mealPlanMealBasepath}/macros`,
+      {
+        params: { mealId },
+      }
     );
   };
 }
