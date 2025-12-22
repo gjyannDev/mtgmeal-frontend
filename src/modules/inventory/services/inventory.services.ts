@@ -12,6 +12,7 @@ import type {
   PaginatedMealCategoryTableResponse,
   PaginatedMealTableResponse,
   UpdateItemDto,
+  UpdateMealCategoryDto,
   UpdateMealDto,
   UpdateMealPlanMealDto,
 } from "@/modules/inventory/inventory.schema";
@@ -185,6 +186,16 @@ export class InventoryService {
   ): Promise<MealCategoryReturnedData> => {
     return apiClient.patch<MealCategoryReturnedData>(
       `${this.mealCategoryBasepath}/${id}/delete`
+    );
+  };
+
+  updateMealCategoryService = async (
+    id: string,
+    data: UpdateMealCategoryDto
+  ): Promise<MealCategoryReturnedData> => {
+    return apiClient.patch<MealCategoryReturnedData>(
+      `${this.mealCategoryBasepath}/${id}`,
+      data
     );
   };
 }

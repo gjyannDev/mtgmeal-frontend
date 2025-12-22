@@ -1,6 +1,7 @@
 import type {
   ItemFormValues,
   ItemTableData,
+  MealCategoryFormValues,
   MealCategoryTableData,
   MealFormValues,
   MealPlanMealFormValues,
@@ -37,6 +38,11 @@ export type ItemTableFilterValue = {
 export type UpdateItemMutationParams = {
   id: ItemTableData["_id"];
   values: ItemFormValues;
+};
+
+export type UpdateMealCategoryMutationParams = {
+  id: MealCategoryTableData["_id"];
+  values: MealCategoryFormValues;
 };
 
 export type UpdateMealMutationParams = {

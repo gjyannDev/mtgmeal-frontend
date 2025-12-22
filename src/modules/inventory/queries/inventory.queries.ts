@@ -7,6 +7,7 @@ import {
   transformItemTableData,
   transformMealCategoryTableReturnedData,
   transformMealTableReturnedData,
+  transformUpdateMealCategoryFormData,
   transformUpdateMealFormData,
   transformUpdateMealPlanMealPayloads,
   transUpdateformItemFormToItemDTO,
@@ -41,6 +42,7 @@ import type {
   MealTableFilterValue,
   UpdateItemMutationParams,
   UpdateMacrosMutationParams,
+  UpdateMealCategoryMutationParams,
   UpdateMealMutationParams,
 } from "../types/inventory.types";
 import { inventoryKeys } from "./inventory.keys";
@@ -337,6 +339,24 @@ export const useDeleteMealCategory = () => {
     mutationKey: ["delete-meal-category"],
     mutationFn: async (id: string) =>
       inventoryService.deleteMealCategoryService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealCategories.all(),
+      });
+    },
+  });
+};
+
+export const useUpdateMealCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["update-meal-category"],
+    mutationFn: async ({ id, values }: UpdateMealCategoryMutationParams) => {
+      const payload = await transformUpdateMealCategoryFormData(values);
+
+      return inventoryService.updateMealCategoryService(id, payload);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.mealCategories.all(),

@@ -5,7 +5,10 @@ import {
   MealCategorySchema,
   type MealCategoryFormValues,
 } from "@/modules/inventory/inventory.schema";
-import { useCreateMealCategory } from "@/modules/inventory/queries/inventory.queries";
+import {
+  useCreateMealCategory,
+  useUpdateMealCategory,
+} from "@/modules/inventory/queries/inventory.queries";
 import type { MealCategorySheetParams } from "@/modules/inventory/types/inventory.types";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
@@ -47,6 +50,8 @@ export default function MealCategorySheet({
 
   const { mutate: createMealCategory, isPending: isMealCategoryCreating } =
     useCreateMealCategory();
+  const { mutate: updateMealCategory, isPending: isMealCategoryUpdating } =
+    useUpdateMealCategory();
 
   const handleOnSubmit = (data: MealCategoryFormValues) => {
     if (isEditMode) {
@@ -54,6 +59,16 @@ export default function MealCategorySheet({
         toast.error("Missing meal ID", TOAST_OPTS);
         return;
       }
+
+      updateMealCategory(
+        {
+          id: initialData._id,
+          values: data,
+        },
+        buildCallbacks("update", data.name)
+      );
+
+      return;
     }
 
     createMealCategory(data, buildCallbacks("create", data.name));
@@ -95,12 +110,18 @@ export default function MealCategorySheet({
           Cancel
         </Button>
         <Button
-          data-testid="create-category-btn"
+          data-testid="submit-item-btn"
           type="submit"
           size="sm"
-          disabled={isMealCategoryCreating}
+          disabled={isMealCategoryCreating || isMealCategoryUpdating}
         >
-          {mode === "create" ? "Create Meal Category" : "Update Meal Category"}
+          {isEditMode
+            ? isMealCategoryUpdating
+              ? "Saving..."
+              : "Save Changes"
+            : isMealCategoryCreating
+            ? "Saving..."
+            : "Create Meal Category"}
         </Button>
       </div>
     </form>
