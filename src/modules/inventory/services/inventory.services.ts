@@ -179,6 +179,14 @@ export class InventoryService {
       data
     );
   };
+
+  deleteMealCategoryService = async (
+    id: string
+  ): Promise<MealCategoryReturnedData> => {
+    return apiClient.patch<MealCategoryReturnedData>(
+      `${this.mealCategoryBasepath}/${id}/delete`
+    );
+  };
 }
 
 export const inventoryService = new InventoryService();

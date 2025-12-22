@@ -34,8 +34,8 @@ export default function MealCategorySheet({
   const form = useForm({
     resolver: zodResolver(MealCategorySchema),
     defaultValues: {
-      name: "",
-      description: "",
+      name: initialData?.name ?? "",
+      description: initialData?.description ?? "",
     },
   });
 

@@ -312,21 +312,35 @@ export const useGetTableMealCategoryData = (
   });
 };
 
+export const useCreateMealCategory = () => {
+  const queryClient = useQueryClient();
 
-  export const useCreateMealCategory = () => {
-    const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["create-meal-category"],
+    mutationFn: async (values: MealCategoryFormValues) => {
+      const payload = await transformCreateMealCategoryFormData(values);
 
-    return useMutation({
-      mutationKey: ["create-meal-category"],
-      mutationFn: async (values: MealCategoryFormValues) => {
-        const payload = await transformCreateMealCategoryFormData(values);
+      return inventoryService.createMealCategoryService(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealCategories.all(),
+      });
+    },
+  });
+};
 
-        return inventoryService.createMealCategoryService(payload);
-      },
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: inventoryKeys.mealCategories.all(),
-        });
-      },
-    });
-  };
+export const useDeleteMealCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["delete-meal-category"],
+    mutationFn: async (id: string) =>
+      inventoryService.deleteMealCategoryService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealCategories.all(),
+      });
+    },
+  });
+};

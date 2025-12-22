@@ -14,7 +14,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import MealCategorySheet from "@/modules/inventory/components/sheet/MealCategorySheet";
+import { useDeleteMealCategory } from "@/modules/inventory/queries/inventory.queries";
 import type { MealCategoryDropDownProps } from "@/modules/inventory/types/inventory.types";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { Edit2, MoreHorizontal, Trash2 } from "lucide-react";
@@ -26,8 +28,20 @@ export default function MealCategoryActionDropdown({
   const [updateOpen, setUpdateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const handleDelete = async () => {
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "meal category",
+    onClose: () => setDeleteOpen(false),
+  });
 
+  const { mutate: deleteMealCategory } = useDeleteMealCategory();
+
+  const handleDelete = async () => {
+    if (!mealCategory?._id) return;
+
+    deleteMealCategory(
+      mealCategory?._id,
+      buildCallbacks("delete", mealCategory.name)
+    );
   };
 
   return (
