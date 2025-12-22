@@ -33,6 +33,8 @@ export default function MealItemsTab() {
     pageSize,
   });
 
+  console.log(mealData)
+
   const table = useReactTable({
     data: mealData?.rows ?? [],
     columns: mealColumns,

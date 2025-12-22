@@ -11,7 +11,7 @@ import {
   transformUpdateMealFormData,
   transformUpdateMealPlanMealPayloads,
   transUpdateformItemFormToItemDTO,
-} from "@/modules/inventory/utils/inventory.utils";
+} from "@/modules/inventory/utils/inventory.transformer";
 import {
   mapItemOptions,
   mapMealCategoryToOptions,
