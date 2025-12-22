@@ -45,9 +45,9 @@ export type UpdateMealMutationParams = {
 };
 
 export type UpdateMacrosMutationParams = {
-  id: MealPlanMealReturnedData["_id"],
-  values: MealPlanMealFormValues
-}
+  id: MealPlanMealReturnedData["_id"];
+  values: MealPlanMealFormValues;
+};
 
 export type MealTableFilterValue = {
   pageIndex: number;
@@ -99,6 +99,10 @@ export type ItemDropDownProps = {
 
 export type MealDropDownProps = {
   meal: MealTableData;
+};
+
+export type MealCategoryDropDownProps = {
+  mealCategory: MealCategoryTableData;
 };
 
 export type BaseMealDto = {
