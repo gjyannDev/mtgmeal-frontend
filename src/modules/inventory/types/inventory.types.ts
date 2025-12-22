@@ -1,6 +1,7 @@
 import type {
   ItemFormValues,
   ItemTableData,
+  MealCategoryTableData,
   MealFormValues,
   MealPlanMealFormValues,
   MealPlanMealReturnedData,
@@ -109,4 +110,15 @@ export type BaseMealDto = {
     quantity: number;
     unit: string;
   }[];
+};
+
+export type MealCategoryTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type MealCategorySheetParams = {
+  mode: string;
+  initialData?: MealCategoryTableData;
+  onClose: () => void;
 };

@@ -1,5 +1,6 @@
 import {
   transCreateformItemFormToItemDTO,
+  transformCreateMealCategoryFormData,
   transformCreateMealFormData,
   transformCreateMealPlanMealPayloads,
   transformItemReturnedToItem,
@@ -19,6 +20,7 @@ import {
   type ItemFormValues,
   type ItemReturnedData,
   type ItemTableData,
+  type MealCategoryFormValues,
   type MealCategoryReturnedData,
   type MealCategoryTableData,
   type MealFormValues,
@@ -309,3 +311,22 @@ export const useGetTableMealCategoryData = (
     refetchOnWindowFocus: false,
   });
 };
+
+
+  export const useCreateMealCategory = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+      mutationKey: ["create-meal-category"],
+      mutationFn: async (values: MealCategoryFormValues) => {
+        const payload = await transformCreateMealCategoryFormData(values);
+
+        return inventoryService.createMealCategoryService(payload);
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: inventoryKeys.mealCategories.all(),
+        });
+      },
+    });
+  };

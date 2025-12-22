@@ -74,7 +74,7 @@ export default function MealCategoriesTab() {
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
                 <MealCategorySheet
-                  mode="crate"
+                  mode="create"
                   onClose={() => setOpen(false)}
                 />
               </div>

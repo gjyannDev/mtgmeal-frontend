@@ -120,8 +120,6 @@ export const MealCategorySchema = z.object({
     .min(1, { message: "Category name is required" })
     .transform((val) => val.trim()),
   description: z.string().optional(),
-  isDeleted: z.boolean().default(false),
-  deletedAt: z.string().nullable().default(null),
 });
 
 export const UpdateMealCategoryDtoSchema = MealCategorySchema.partial();

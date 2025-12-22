@@ -4,6 +4,7 @@ import { toISODate } from "@/utils/date.utils";
 import {
   MealReturnedSchema,
   type CreateItemDto,
+  type CreateMealCategoryDto,
   type CreateMealDto,
   type CreateMealPlanMealDto,
   type IngredientValueType,
@@ -11,12 +12,14 @@ import {
   type ItemRawData,
   type ItemReturnedData,
   type ItemTableData,
+  type MealCategoryFormValues,
   type MealCategoryRawData,
   type MealCategoryTableData,
   type MealFormValues,
   type MealPlanMealFormValues,
   type MealRawData,
   type UpdateItemDto,
+  type UpdateMealCategoryDto,
   type UpdateMealDto,
   type UpdateMealPlanMealDto,
 } from "../inventory.schema";
@@ -191,11 +194,27 @@ export const transformMealCategoryTableReturnedData = (
     _id: cat._id?.toString() ?? "",
     name: cat.name ?? "",
     description: cat.description ?? "",
-    isDeleted: cat.isDeleted ?? false,
-    deletedAt: cat.deletedAt ?? null,
     createdAt: toISODate(cat.createdAt),
     updatedAt: toISODate(cat.updatedAt),
   }));
+};
+
+export const transformCreateMealCategoryFormData = async (
+  data: MealCategoryFormValues
+): Promise<CreateMealCategoryDto> => {
+  return Promise.resolve({
+    name: data.name,
+    description: data.description,
+  });
+};
+
+export const transformUpdateMealCategoryFormData = async (
+  data: MealCategoryFormValues
+): Promise<UpdateMealCategoryDto> => {
+  return Promise.resolve({
+    name: data.name,
+    description: data.description,
+  });
 };
 
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];

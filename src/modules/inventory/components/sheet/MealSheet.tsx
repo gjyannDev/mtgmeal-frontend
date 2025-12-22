@@ -61,12 +61,10 @@ export default function MealSheet({
     useCreateMeal();
   const { mutateAsync: assignMacros, isPending: isAssigningMacros } =
     useAssignMacrosMealPlanMeal();
-  //TODO: it should not get by id, but get all for update so you can see
   const { data: macrosInitialsEntries } = useGetAllMacrosPerMealId(mealId);
   const { mutateAsync: updateMeal } = useUpdateMeal();
   const { mutateAsync: updateMacro } = useUpdateMacrosMealPlanMeal();
 
-  //TODO: The macros initial should be multiple macros depending on the available data of the meal plan meal it should get all of the meal with the meal id
   const formValues = useMemo<MealWithPlanMacrosFormValues>(() => {
     const macros = (macrosInitialsEntries ?? []).map((m) => ({
       mealPlanCategoryId: m.mealPlanId,

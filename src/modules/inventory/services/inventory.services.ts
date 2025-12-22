@@ -1,6 +1,7 @@
 import { apiClient } from "@/app/api/api.client";
 import type {
   CreateItemDto,
+  CreateMealCategoryDto,
   CreateMealDto,
   CreateMealPlanMealDto,
   ItemReturnedData,
@@ -8,6 +9,7 @@ import type {
   MealPlanMealReturnedData,
   MealReturnedData,
   PaginatedItemTableResponse,
+  PaginatedMealCategoryTableResponse,
   PaginatedMealTableResponse,
   UpdateItemDto,
   UpdateMealDto,
@@ -15,6 +17,7 @@ import type {
 } from "@/modules/inventory/inventory.schema";
 import type {
   ItemTableFilterValue,
+  MealCategoryTableFilterValue,
   MealTableFilterValue,
 } from "@/modules/inventory/types/inventory.types";
 
@@ -97,7 +100,9 @@ export class InventoryService {
     );
   };
 
-  deleteMealAndCascadeMacrosService = async (id: string): Promise<MealReturnedData> => {
+  deleteMealAndCascadeMacrosService = async (
+    id: string
+  ): Promise<MealReturnedData> => {
     return apiClient.patch<MealReturnedData>(
       `${this.mealBasepath}/${id}/delete`
     );
@@ -150,6 +155,28 @@ export class InventoryService {
       {
         params: { mealId },
       }
+    );
+  };
+
+  getMealCategoryTableDataService = async ({
+    pageIndex,
+    pageSize,
+  }: MealCategoryTableFilterValue): Promise<PaginatedMealCategoryTableResponse> => {
+    const params = new URLSearchParams();
+    if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
+    if (pageSize) params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedMealCategoryTableResponse>(
+      `${this.mealCategoryBasepath}/table?${params.toString()}`
+    );
+  };
+
+  createMealCategoryService = async (
+    data: CreateMealCategoryDto
+  ): Promise<MealCategoryReturnedData> => {
+    return apiClient.post<MealCategoryReturnedData>(
+      `${this.mealCategoryBasepath}`,
+      data
     );
   };
 }
