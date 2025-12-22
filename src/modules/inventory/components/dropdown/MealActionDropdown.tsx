@@ -13,7 +13,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import MealSheet from "@/modules/inventory/components/sheet/MealSheet";
+import { useDeleteMealAndCascadeMacros } from "@/modules/inventory/queries/inventory.queries";
 import type { MealDropDownProps } from "@/modules/inventory/types/inventory.types";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { Edit2, MoreHorizontal, Trash2 } from "lucide-react";
@@ -22,6 +24,23 @@ import { useState } from "react";
 export default function MealActionDropdown({ meal }: MealDropDownProps) {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "meal",
+    onClose: () => setDeleteOpen(false),
+  });
+
+  const { mutateAsync: deleteMealAndCascadeMacros } =
+    useDeleteMealAndCascadeMacros();
+
+  const handleDelete = async () => {
+    if (!meal._id) return;
+
+    await deleteMealAndCascadeMacros(
+      meal._id,
+      buildCallbacks("delete", meal.mealName)
+    );
+  };
 
   return (
     <DropdownMenu>
@@ -90,7 +109,7 @@ export default function MealActionDropdown({ meal }: MealDropDownProps) {
           confirmText="Delete"
           cancelText="Cancel"
           variant="default"
-          //need to put handle delete
+          onConfirm={handleDelete}
         />
       </DropdownMenuContent>
     </DropdownMenu>

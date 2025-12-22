@@ -97,7 +97,7 @@ export class InventoryService {
     );
   };
 
-  deleteMealService = async (id: string): Promise<MealReturnedData> => {
+  deleteMealAndCascadeMacrosService = async (id: string): Promise<MealReturnedData> => {
     return apiClient.patch<MealReturnedData>(
       `${this.mealBasepath}/${id}/delete`
     );
@@ -138,13 +138,13 @@ export class InventoryService {
     return apiClient.get<ItemReturnedData>(`${this.itemBasepath}/item/${id}`);
   };
 
-  getMealPlanMacrosById = async (id: string) => {
+  getMealPlanMacrosByIdService = async (id: string) => {
     return apiClient.get<MealPlanMealReturnedData>(
       `${this.mealPlanMealBasepath}/macro/${id}`
     );
   };
 
-  getAllMacrosPerMealId = async (mealId: string) => {
+  getAllMacrosPerMealIdService = async (mealId: string) => {
     return apiClient.get<MealPlanMealReturnedData[]>(
       `${this.mealPlanMealBasepath}/macros`,
       {

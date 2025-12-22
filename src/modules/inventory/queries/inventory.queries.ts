@@ -166,17 +166,19 @@ export const useAssignMacrosMealPlanMeal = () => {
     mutationKey: ["assign-macros"],
     mutationFn: async (data: MealPlanMealFormValues) => {
       const payloads = transformCreateMealPlanMealPayloads(data);
-
       await Promise.all(
-        payloads.map((payload) =>
-          inventoryService.assignMacrosMealPlanMealService(payload)
-        )
+        payloads.map((p) => inventoryService.assignMacrosMealPlanMealService(p))
       );
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.mealPlanMeal.all(),
       });
+      if (variables?.mealId) {
+        queryClient.invalidateQueries({
+          queryKey: inventoryKeys.mealPlanMeal.detail(variables.mealId),
+        });
+      }
     },
   });
 };
@@ -227,7 +229,7 @@ export const useGetItemById = (id: string) => {
 export const useGetMealPlanMacrosById = (id: string) => {
   return useQuery<MealPlanMealReturnedData, Error>({
     queryKey: inventoryKeys.mealPlanMeal.detail(id),
-    queryFn: () => inventoryService.getMealPlanMacrosById(id),
+    queryFn: () => inventoryService.getMealPlanMacrosByIdService(id),
     enabled: !!id,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
@@ -255,9 +257,28 @@ export const useUpdateMeal = () => {
 export const useGetAllMacrosPerMealId = (mealId: string) => {
   return useQuery<MealPlanMealReturnedData[], Error>({
     queryKey: inventoryKeys.mealPlanMeal.detail(mealId),
-    queryFn: () => inventoryService.getAllMacrosPerMealId(mealId),
+    queryFn: () => inventoryService.getAllMacrosPerMealIdService(mealId),
     enabled: !!mealId,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
+  });
+};
+
+export const useDeleteMealAndCascadeMacros = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["delete-meal-cascade"],
+    mutationFn: (id: string) =>
+      inventoryService.deleteMealAndCascadeMacrosService(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealPlanMeal.detail(id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.mealPlanMeal.all(),
+      });
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.meals.all() });
+    },
   });
 };
