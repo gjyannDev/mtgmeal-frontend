@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import MealPlanCategoryCard from "@/modules/meal-plans/components/MealPlanCategoryCard";
+import MealPlanCategoryCard from "@/modules/meal-plans/components/cards/admin/MealPlanCategoryCard";
 
 const mockPlanData = {
   id: "1",
