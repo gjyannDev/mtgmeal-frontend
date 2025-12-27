@@ -8,7 +8,6 @@ export default function ItemStockIngredientStep() {
   const {
     register,
     formState: { errors },
-    control,
   } = useFormContext<ItemFormValues>();
 
   return (

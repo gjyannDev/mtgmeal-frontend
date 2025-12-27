@@ -10,7 +10,7 @@ import {
   transformUpdateMealCategoryFormData,
   transformUpdateMealFormData,
   transformUpdateMealPlanMealPayloads,
-  transUpdateformItemFormToItemDTO,
+  transUpdateItemFormToItemDTO,
 } from "@/modules/inventory/utils/inventory.transformer";
 import {
   mapItemOptions,
@@ -51,7 +51,7 @@ export const useCreateItem = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ["create-meal"],
+    mutationKey: ["create-item"],
     mutationFn: async (values: ItemFormValues) => {
       const payload = await transCreateformItemFormToItemDTO(values);
 
@@ -92,7 +92,7 @@ export const useUpdateItem = () => {
   return useMutation({
     mutationKey: ["update-item"],
     mutationFn: async ({ id, values }: UpdateItemMutationParams) => {
-      const payload = await transUpdateformItemFormToItemDTO(values);
+      const payload = await transUpdateItemFormToItemDTO(values);
 
       return inventoryService.updateItemService(id, payload);
     },
@@ -122,7 +122,7 @@ export const useCreateMeal = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ["create-item"],
+    mutationKey: ["create-meal"],
     mutationFn: async (values: MealFormValues) => {
       const payload = await transformCreateMealFormData(values);
 

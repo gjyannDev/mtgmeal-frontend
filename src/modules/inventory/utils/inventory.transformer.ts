@@ -23,7 +23,7 @@ import {
   type UpdateMealPlanMealDto,
 } from "../inventory.schema";
 
-export const transUpdateformItemFormToItemDTO = async (
+export const transUpdateItemFormToItemDTO = async (
   data: ItemFormValues
 ): Promise<UpdateItemDto> => {
   return Promise.resolve({
