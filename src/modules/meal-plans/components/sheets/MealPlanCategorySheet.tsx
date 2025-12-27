@@ -102,12 +102,13 @@ export default function MealPlanCategorySheet({
 
         <div className="flex justify-end items-center gap-2 font-body">
           {step === 0 ? (
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            <Button type="button" data-testid="meal-plan-card-cancel-btn" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
           ) : (
             <Button
               type="button"
+              data-testid="meal-plan-card-back-btn"
               variant="outline"
               size="sm"
               onClick={handleBack}
@@ -120,6 +121,7 @@ export default function MealPlanCategorySheet({
           {isLastStep ? (
             <Button
               type="submit"
+              data-testid="meal-plan-card-create-category-btn"
               size="sm"
               disabled={isSubmitting || isCreatingMealPlan}
             >
@@ -128,6 +130,7 @@ export default function MealPlanCategorySheet({
           ) : (
             <Button
               type="button"
+              data-testid="meal-plan-card-next-btn"
               size="sm"
               onClick={(e) => handleNext(e)}
               disabled={isSubmitting}
