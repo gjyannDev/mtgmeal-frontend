@@ -16,6 +16,7 @@ type TextFieldProps<TFieldValues extends FieldValues> = {
   registerOptions?: RegisterOptions<TFieldValues, Path<TFieldValues>>;
   error?: string;
   autoComplete?: string;
+  disabled?: boolean
 };
 
 export function TextField<TFieldValues extends FieldValues>({
@@ -26,12 +27,16 @@ export function TextField<TFieldValues extends FieldValues>({
   register,
   registerOptions,
   error,
-  autoComplete
+  autoComplete,
+  disabled
 }: TextFieldProps<TFieldValues>) {
   return (
-    <Field className="flex flex-col gap-1.5">
+    <Field className="flex flex-col gap-1">
       {label && (
-        <FieldLabel htmlFor={name} className="text-sm font-medium">
+        <FieldLabel
+          htmlFor={name}
+          className="text-sm font-display font-bold text-black-secondary"
+        >
           {label}
         </FieldLabel>
       )}
@@ -42,6 +47,7 @@ export function TextField<TFieldValues extends FieldValues>({
         autoComplete={autoComplete}
         className="placeholder:text-sm placeholder:text-placeholder"
         {...register(name, registerOptions)}
+        disabled={disabled}
       />
       {error && <FieldError>{error}</FieldError>}
     </Field>

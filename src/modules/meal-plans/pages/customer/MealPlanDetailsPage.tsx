@@ -7,20 +7,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
-import { useGetAllMealPlanCategoryById } from "../../hooks/meal-plans.hooks";
 import {
   MealPlanSelectionSchema,
   type MealPlanSelectionFormValues,
 } from "../../meal-plans.schema";
+import { useGetAllMealPlanCategoryById } from "../../queries/meal.plan.queries";
 import { useCheckoutSelectionStore } from "../../stores/plan-selection.store";
 import type { MealPlanOption } from "../../types/meal-plan.category.types";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
-  const { data: mealPlan } = useGetAllMealPlanCategoryById(id!);
+  const { data: mealPlan } = useGetAllMealPlanCategoryById(id ?? "");
   const setMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.setMealPlanSelection
   );
+
   const defaultOption = mealPlan?.options[0];
   const defaultDays = mealPlan?.dayBundles[0];
 

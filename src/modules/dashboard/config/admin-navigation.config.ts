@@ -34,6 +34,14 @@ export const HEADER_CONFIG: Record<
     title: "Daily Kitchen View",
     description: "See the overall insights for the current day.",
   },
+  "/admin/inventory/item-library": {
+    title: "Item Library",
+    description: "Create and Manage inventory items.",
+  },
+  "/admin/inventory/meal-library": {
+    title: "Meal Library",
+    description: "Create and Manage inventory meals",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -90,13 +98,13 @@ export const MAIN_ITEMS = [
         title: "Items Library",
         description: "Description",
         key: "inventory-items",
-        url: "#",
+        url: "/admin/inventory/item-library",
       },
       {
         title: "Meal Library",
         description: "Description",
         key: "inventory-meals",
-        url: "#",
+        url: "/admin/inventory/meal-library",
       },
     ],
   },

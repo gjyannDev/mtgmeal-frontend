@@ -43,6 +43,7 @@ export default function CategoryDetailsStep() {
             { value: "inactive", label: "Inactive" },
           ]}
           error={errors.status?.message}
+          width="w-[172px]"
         />
       </FieldGroup>
 

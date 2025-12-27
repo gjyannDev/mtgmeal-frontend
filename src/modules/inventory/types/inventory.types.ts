@@ -1,0 +1,134 @@
+import type {
+  ItemFormValues,
+  ItemTableData,
+  MealCategoryFormValues,
+  MealCategoryTableData,
+  MealFormValues,
+  MealPlanMealFormValues,
+  MealPlanMealReturnedData,
+  MealTableData,
+} from "@/modules/inventory/inventory.schema";
+
+export const UnitEnum = {
+  Kilogram: "kg",
+  Gram: "g",
+  Piece: "pc",
+  Pieces: "pcs",
+  Miligram: "mg",
+  Pound: "lb",
+  Ounce: "oz",
+  Liter: "L",
+  Gallon: "gl",
+  Milimiter: "ml",
+} as const;
+
+export type UnitKey = keyof typeof UnitEnum;
+
+export type ItemSheetParams = {
+  mode: string;
+  initialData?: ItemTableData;
+  onClose: () => void;
+};
+
+export type ItemTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type UpdateItemMutationParams = {
+  id: ItemTableData["_id"];
+  values: ItemFormValues;
+};
+
+export type UpdateMealCategoryMutationParams = {
+  id: MealCategoryTableData["_id"];
+  values: MealCategoryFormValues;
+};
+
+export type UpdateMealMutationParams = {
+  id: MealTableData["_id"];
+  values: MealFormValues;
+};
+
+export type UpdateMacrosMutationParams = {
+  id: MealPlanMealReturnedData["_id"];
+  values: MealPlanMealFormValues;
+};
+
+export type MealTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type MealSheetParams = {
+  mode: string;
+  initialData?: MealTableData;
+  onClose: () => void;
+};
+
+export interface MealCategoryOption {
+  label: string;
+  value: string;
+  default?: boolean;
+}
+
+export interface ItemOption {
+  label: string;
+  value: string;
+  default?: boolean;
+}
+
+export interface OptionType {
+  label: string;
+  value: string;
+}
+
+export type Item = {
+  _id: string;
+  itemName: string;
+  unit: string;
+  itemCategory: string;
+  reorderLevel: number;
+  currentStock: number;
+};
+
+export type IngredientRowParams = {
+  index: number;
+  fieldId: string;
+  itemOptions: ItemOption[];
+  onRemove: () => void;
+};
+
+export type ItemDropDownProps = {
+  item: ItemTableData;
+};
+
+export type MealDropDownProps = {
+  meal: MealTableData;
+};
+
+export type MealCategoryDropDownProps = {
+  mealCategory: MealCategoryTableData;
+};
+
+export type BaseMealDto = {
+  mealCategoryId: string;
+  mealName: string;
+  ingredientEntry: {
+    ingredientId: string;
+    ingredientName: string;
+    quantity: number;
+    unit: string;
+  }[];
+};
+
+export type MealCategoryTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type MealCategorySheetParams = {
+  mode: string;
+  initialData?: MealCategoryTableData;
+  onClose: () => void;
+};
