@@ -1,8 +1,12 @@
-import api from "@/app/config/axios.client";
-import type { AuthUser } from "../types/user.types";
+import { apiClient } from "@/app/api/api.client";
+import type { AuthUser } from "@/modules/user/types/user.types";
 
-export const getUser = async (): Promise<AuthUser> => {
-  const res = await api.get("/user");
+export class UserService {
+  private readonly userBasePath = "/user";
 
-  return res.data;
-};
+  getUser = async (): Promise<AuthUser> => {
+    return apiClient.get<AuthUser>(`${this.userBasePath}`);
+  };
+}
+
+export const userService = new UserService();

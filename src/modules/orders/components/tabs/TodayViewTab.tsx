@@ -1,4 +1,4 @@
-import { useGetAllDeliveryArea } from "@/modules/user/hooks/address.hooks";
+import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { SelectField } from "@/my-components/form/StatusSelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";

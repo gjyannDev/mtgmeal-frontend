@@ -13,7 +13,7 @@ import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useCreateAddress } from "../../hooks/address.hooks";
+import { useCreateAddress } from "../../queries/address.queries";
 import { AddressSchema, type AddressFormValues } from "../../user.schema";
 
 export type AddressDetailsParams = {
