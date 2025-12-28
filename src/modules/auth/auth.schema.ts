@@ -1,16 +1,16 @@
 import z from "zod";
 
-const email = z
+export const emailSchema = z
   .string()
   .trim()
   .min(1, "Email is required")
   .max(55, "Email is too long")
-  .refine((val) => val.includes("@"), {
-    message: "Email must contain '@'",
+  .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+    message: "Invalid email address",
   })
   .transform((v) => v.toLowerCase());
 
-const password = z
+const passwordSchema = z
   .string()
   .min(8, "Password must be atleast 8 characters")
   .max(55, "Password is too long")
@@ -21,14 +21,14 @@ const password = z
 
 export const signInSchema = z
   .object({
-    email: email,
-    password: password,
+    email: emailSchema,
+    password: passwordSchema,
   })
   .strict();
 
 export const signUpSchema = signInSchema
   .extend({
-    confirmPassword: password,
+    confirmPassword: passwordSchema,
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Password do not match",
@@ -36,7 +36,7 @@ export const signUpSchema = signInSchema
   });
 
 export const sendPasswordResetEmailSchema = z.object({
-  email: email,
+  email: emailSchema,
 });
 
 export const resetPasswordSchema = signUpSchema
@@ -45,5 +45,5 @@ export const resetPasswordSchema = signUpSchema
     password: true,
   })
   .extend({
-    newPassword: password,
+    newPassword: passwordSchema,
   });
