@@ -28,7 +28,7 @@ import {
   MAIN_ITEMS,
   SECONDARY_ITEMS,
 } from "@/modules/dashboard/config/admin-navigation.config";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -48,7 +48,7 @@ export function AppSidebar() {
       },
     });
   };
-  
+
   return (
     <Sidebar>
       <SidebarContent className="flex h-full flex-col overflow-hidden bg-[#07171F] text-white">

@@ -5,7 +5,7 @@ import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png"
 import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
 import PreferencesDetaisPage from "@/modules/user/components/profile/PreferencesDetaisPage";
 import SecurityDetailsPage from "@/modules/user/components/profile/SecurityDetailsPage";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 
 export default function UserProfilePage() {
   const { data: user } = useAuthUser();

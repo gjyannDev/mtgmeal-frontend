@@ -10,7 +10,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { UserRoleEnum } from "@/modules/user/types/user.types";
 import { SmartHeader } from "@/my-components/SmartHeader";
 import { Menu, ShoppingBag, User } from "lucide-react";

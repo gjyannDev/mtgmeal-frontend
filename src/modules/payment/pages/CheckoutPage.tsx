@@ -16,8 +16,8 @@ import {
   useGetAllAddress,
   useGetAllDeliveryArea,
   useGetDefaultAddress,
-} from "@/modules/user/hooks/address.hooks";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+} from "@/modules/user/queries/address.queries";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import {
   DeliveryAreaSchema,
   type AddressFormValues,
