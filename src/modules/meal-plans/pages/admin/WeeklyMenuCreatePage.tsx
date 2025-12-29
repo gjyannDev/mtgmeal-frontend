@@ -1,3 +1,4 @@
+import DateRangePicker from "@/components/range";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { navigate } from "@/lib/navigation";
@@ -9,7 +10,8 @@ import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.pla
 import { SelectField } from "@/my-components/form/StatusSelectField";
 import { mapMealPlanCategoryToOptions } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { format } from "date-fns";
+import { Controller, useForm } from "react-hook-form";
 
 export default function WeeklyMenuCreatePage() {
   const form = useForm<WeeklyMenuFormValues>({
@@ -27,7 +29,17 @@ export default function WeeklyMenuCreatePage() {
     handleSubmit,
     formState: { errors },
     control,
+    setValue,
+    watch,
   } = form;
+
+  const weekStart = watch("weekStart");
+  const weekEnd = watch("weekEnd");
+
+  const selectedRange = {
+    from: weekStart ? new Date(weekStart) : undefined,
+    to: weekEnd ? new Date(weekEnd) : undefined,
+  };
 
   const { data: mealPlanCategories } = useGetAllMealPlanCategory();
   const mealPlanOptions = mapMealPlanCategoryToOptions(mealPlanCategories);
@@ -52,6 +64,7 @@ export default function WeeklyMenuCreatePage() {
                 </p>
               </div>
               <div className="flex flex-col gap-24">
+                {/* Meal Plan  */}
                 <SelectField
                   name="mealPlanId"
                   label="Meal Plan"
@@ -62,7 +75,8 @@ export default function WeeklyMenuCreatePage() {
                   width="w-[424px]"
                   isClearable
                 />
-                <div>
+                <div className="flex flex-row gap-24">
+                  {/* Status */}
                   <SelectField
                     name="status"
                     label="Status"
@@ -75,6 +89,44 @@ export default function WeeklyMenuCreatePage() {
                     error={errors.status?.message}
                     width="w-[224px]"
                     isClearable
+                  />
+
+                  {/* Date Range */}
+                  <Controller
+                    name="weekStart"
+                    control={control}
+                    render={({ field }) => (
+                      <div className="flex flex-col gap-4">
+                        <label className="text-sm font-display font-bold text-black-secondary">
+                          Week Range
+                        </label>
+                        <DateRangePicker
+                          value={selectedRange}
+                          onChange={(range) => {
+                            const fmt = (d?: Date) =>
+                              d ? format(d, "yyyy-MM-dd") : "";
+                            const start = fmt(range?.from);
+                            const end = fmt(range?.to);
+
+                            setValue("weekStart", start, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
+                            setValue("weekEnd", end, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            });
+
+                            field.onChange(start);
+                          }}
+                        />
+                        {errors.weekEnd?.message && (
+                          <p className="text-destructive text-xs">
+                            {errors.weekEnd.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   />
                 </div>
               </div>
