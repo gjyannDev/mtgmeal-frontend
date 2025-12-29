@@ -1,5 +1,6 @@
 import z from "zod";
 import { UnitEnum } from "./types/inventory.types";
+import { ObjectIdStringSchema } from "@/schema/common.schema";
 
 export const ItemUnitSchema = z
   .enum([
@@ -17,10 +18,6 @@ export const ItemUnitSchema = z
   .refine((val) => Object.values(UnitEnum).includes(val), {
     message: "Unit must be a valid option",
   });
-
-export const ObjectIdStringSchema = z
-  .string()
-  .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID");
 
 // Item Library Zod Schema
 export const ItemSchema = z.object({

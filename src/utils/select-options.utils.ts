@@ -5,7 +5,9 @@ import type {
 import {
   UnitEnum,
   type MealCategoryOption,
+  type OptionType,
 } from "@/modules/inventory/types/inventory.types";
+import type { MealPlanCategoryReturnedData } from "@/modules/meal-plans/meal-plans.schema";
 
 export function mapDeliveryAreasToOptions(
   data?: Array<{ areaName: string; deliveryFee?: number }>
@@ -45,5 +47,15 @@ export function mapItemOptions(
     label: item.itemName,
     value: item._id,
     default: item._id === defaultValue,
+  }));
+}
+
+export function mapMealPlanCategoryToOptions(
+  categories?: MealPlanCategoryReturnedData[]
+): OptionType[] {
+  if (!categories) return [];
+  return categories.map((category) => ({
+    label: category.mealPlanName,
+    value: category._id,
   }));
 }

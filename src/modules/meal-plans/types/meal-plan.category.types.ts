@@ -67,3 +67,16 @@ export type MealPlanSelection = MealPlanSelectionFormValues & {
   imageUrl: string;
   quantity: number;
 };
+
+export const WeeklyMenuStatus = {
+  Published: "published",
+  Draft: "draft",
+} as const;
+
+export const MenuSlots = {
+  Breakfast: "breakfast",
+  Snack: "snack",
+  MealOne: "meal1",
+  MealTwo: "meal2",
+  MealThree: "meal3",
+} as const ;
