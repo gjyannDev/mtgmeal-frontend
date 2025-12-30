@@ -14,6 +14,7 @@ import { SelectField } from "@/my-components/form/SelectField";
 import { mapMealPlanCategoryToOptions } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
+import { DateTime } from "luxon";
 import { useEffect } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 
@@ -157,11 +158,25 @@ export default function WeeklyMenuCreatePage() {
                 </div>
               </FieldGroup>
               <FieldGroup>
-                <div className="flex flex-col gap">
-                  <h1 className="font-display">Choose Meals</h1>
-                  <p className="font-body text-black-secondary text-sm">
-                    Select meals for a certain day of the week.
-                  </p>
+                <div className="flex flex-col gap-24">
+                  <div className="flex flex-col gap">
+                    <h1 className="font-display">Choose Meals</h1>
+                    <p className="font-body text-black-secondary text-sm">
+                      Select meals for a certain day of the week.
+                    </p>
+                  </div>
+                  {hasValidWeekRange ? (
+                    <div className="flex flex-row gap-8">
+                      <p>Week of</p>
+                      <h2 className="font-display">
+                        {`${DateTime.fromISO(weekStart).toFormat(
+                          "LLLL dd, yyyy"
+                        )}  -  ${DateTime.fromISO(weekEnd).toFormat(
+                          "LLLL dd, yyyy"
+                        )}`}
+                      </h2>
+                    </div>
+                  ) : null}
                 </div>
 
                 {!hasValidWeekRange ? (
