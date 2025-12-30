@@ -13,7 +13,7 @@ import {
 } from "../../meal-plans.schema";
 import { useGetAllMealPlanCategoryById } from "../../queries/meal.plan.queries";
 import { useCheckoutSelectionStore } from "../../stores/plan-selection.store";
-import type { MealPlanOption } from "../../types/meal-plan.category.types";
+import type { MealPlanOption } from "../../types/meal.plan.types";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();

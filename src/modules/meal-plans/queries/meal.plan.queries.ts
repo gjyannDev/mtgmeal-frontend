@@ -1,10 +1,11 @@
 import { resolveImageUrl } from "@/lib/file.helper";
 import { mealPlanKeys } from "@/modules/meal-plans/queries/meal.plan.keys";
-import { mealPlanService } from "@/modules/meal-plans/services/meal-plans.services";
+import { mealPlanService } from "@/modules/meal-plans/services/meal.plan.services";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   MealPlanCategoryFormValues,
+  MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
 } from "../meal-plans.schema";
 import { transformMealPlanCategoryForm } from "../utils/meal.plan.utils";
@@ -69,5 +70,13 @@ export const useGetAllMealPlanCategoryById = (
 
       return transformedData;
     },
+  });
+};
+
+export const useGetAllMealPlanCategoryOptions = () => {
+  return useQuery<MealPlanCategoryOptionsReturnedData, Error>({
+    queryKey: mealPlanKeys.mealPlanCategory.lists(),
+    queryFn: mealPlanService.getAllMealPlanCategoryOptions,
+    staleTime: 1000 * 60 * 3,
   });
 };

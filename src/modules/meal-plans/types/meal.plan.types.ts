@@ -79,4 +79,16 @@ export const MenuSlots = {
   MealOne: "meal1",
   MealTwo: "meal2",
   MealThree: "meal3",
-} as const ;
+} as const;
+
+export type WeeklyMenuCardProps = {
+  date: string;
+  dayIndex: number;
+};
+
+export type EditAddWeeklyMenuProps = {
+  dayIndex: number;
+  mode: string;
+  onClose: () => void;
+  // initialData?:
+};

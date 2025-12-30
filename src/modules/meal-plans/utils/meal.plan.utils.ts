@@ -3,8 +3,8 @@ import type {
   CreateMealPlanCategoryDto,
   MealPlanCategoryFormValues,
 } from "../meal-plans.schema";
-import { mealPlanService } from "../services/meal-plans.services";
-import type { ThumbnailImage } from "../types/meal-plan.category.types";
+import { mealPlanService } from "../services/meal.plan.services";
+import type { ThumbnailImage } from "../types/meal.plan.types";
 import { addDays, isAfter } from "date-fns";
 
 export async function transformMealPlanCategoryForm(
@@ -40,12 +40,23 @@ export function generateWeekDays(start: string, end: string) {
   let current = convertStart;
 
   while (!isAfter(current, convertEnd)) {
-    days.push({
-      date: current,
-      slots: [],
-    });
+    if (days.length < 5) {
+      days.push({
+        date: current,
+        slots: [],
+      });
+    }
     current = addDays(current, 1);
   }
 
   return days;
 }
+
+export const getMonday = (base: Date) => {
+  const d = new Date(base);
+  const day = d.getDay(); // Sun=0..Sat=6
+  const diffToMonday = (day + 6) % 7; // 0 if Monday
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - diffToMonday);
+  return d;
+};

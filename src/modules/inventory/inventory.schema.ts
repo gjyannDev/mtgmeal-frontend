@@ -101,6 +101,12 @@ export const PaginatedMealSchema = z.object({
   totalCount: z.number(),
 });
 
+export const MealOptionSchema = MealReturnedSchema.pick({
+  _id: true,
+  mealName: true,
+});
+
+export type MealOptionsReturnedData = z.infer<typeof MealOptionSchema>;
 export type PaginatedMealTableResponse = z.infer<typeof PaginatedMealSchema>;
 export type MealRawData = z.infer<typeof MealReturnedSchema>;
 export type MealTableData = z.infer<typeof MealReturnedSchema>;

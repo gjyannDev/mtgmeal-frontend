@@ -3,7 +3,7 @@ import {
   MealPlanStatusEnum,
   MenuSlots,
   WeeklyMenuStatus,
-} from "./types/meal-plan.category.types";
+} from "./types/meal.plan.types";
 import { DateSchema, ObjectIdStringSchema } from "@/schema/common.schema";
 
 const pipedUrlSchema = z.string().trim().pipe(z.string().url());
@@ -94,6 +94,17 @@ export const PaginatedMealPlanCategorySchema = z.object({
   rows: z.array(MealPlanCategoryReturnedDataSchema),
   totalCount: z.number(),
 });
+
+export const MealPlanCategoryOptionsSchema =
+  MealPlanCategoryReturnedDataSchema.pick({
+    _id: true,
+    mealPlanName: true,
+    createdAt: true,
+  });
+
+export type MealPlanCategoryOptionsReturnedData = z.infer<
+  typeof MealPlanCategoryOptionsSchema
+>;
 
 export type MealPlanCategoryReturnedData = z.infer<
   typeof MealPlanCategoryReturnedDataSchema
@@ -188,7 +199,9 @@ export const WeeklyMenuSchema = z.object({
   weekStart: DateSchema,
   weekEnd: DateSchema,
   status: z.enum([WeeklyMenuStatus.Published, WeeklyMenuStatus.Draft]),
-  days: z.array(WeeklyMenuDaySchema).default([]),
+  days: z
+    .array(WeeklyMenuDaySchema)
+    .length(5, "Weekly menu must have 5 weekdays (Mon-Fri)."),
 });
 
 export const CreateWeeklyMenuDtoSchema = WeeklyMenuSchema;

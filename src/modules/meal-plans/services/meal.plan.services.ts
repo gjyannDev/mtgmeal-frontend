@@ -2,6 +2,7 @@ import { apiClient } from "@/app/api/api.client";
 import api from "@/app/config/axios.client";
 import type {
   CreateMealPlanCategoryDto,
+  MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
 } from "../meal-plans.schema";
 
@@ -38,6 +39,13 @@ export class MealPlanService {
       `${this.mealPlanCategoryBasePath}/${id}`
     );
   };
+
+  getAllMealPlanCategoryOptions =
+    async (): Promise<MealPlanCategoryOptionsReturnedData> => {
+      return apiClient.get<MealPlanCategoryOptionsReturnedData>(
+        `${this.mealPlanCategoryBasePath}/get-options`
+      );
+    };
 }
 
 export const mealPlanService = new MealPlanService();

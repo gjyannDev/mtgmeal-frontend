@@ -2,7 +2,7 @@ import DateRangePicker from "@/components/range";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { navigate } from "@/lib/navigation";
-import WeeklyMenuDays from "@/modules/meal-plans/components/cards/admin/WeeklyMenuDays";
+import WeeklyMenuDayCard from "@/modules/meal-plans/components/cards/admin/WeeklyMenuDayCard";
 import SelectWeekRangeEmptyPage from "@/modules/meal-plans/components/empty/SelectWeekRangeEmptyPage";
 import {
   WeeklyMenuSchema,
@@ -16,7 +16,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { DateTime } from "luxon";
 import { useEffect } from "react";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import {
+  Controller,
+  FormProvider,
+  useFieldArray,
+  useForm,
+} from "react-hook-form";
 
 export default function WeeklyMenuCreatePage() {
   const form = useForm<WeeklyMenuFormValues>({
@@ -38,8 +43,14 @@ export default function WeeklyMenuCreatePage() {
     watch,
   } = form;
 
+  const { fields: dayFields } = useFieldArray({
+    control,
+    name: "days",
+  });
+
   const weekStart = watch("weekStart");
   const weekEnd = watch("weekEnd");
+  // const days = watch("days");
 
   const hasValidWeekRange = Boolean(weekStart && weekEnd);
 
@@ -182,7 +193,15 @@ export default function WeeklyMenuCreatePage() {
                 {!hasValidWeekRange ? (
                   <SelectWeekRangeEmptyPage />
                 ) : (
-                  <WeeklyMenuDays />
+                  <div className="grid grid-cols-5 gap-16">
+                    {dayFields.map((day, index) => (
+                      <WeeklyMenuDayCard
+                        key={day.id}
+                        date={day.date}
+                        dayIndex={index}
+                      />
+                    ))}
+                  </div>
                 )}
               </FieldGroup>
             </FieldSet>
