@@ -7,7 +7,7 @@ import type {
   MealPlanCategoryFormValues,
   MealPlanCategoryReturnedData,
 } from "../meal-plans.schema";
-import { transformMealPlanCategoryForm } from "../utils/meal-plan.utils";
+import { transformMealPlanCategoryForm } from "../utils/meal.plan.utils";
 
 export const useCreateMealPlanCategory = () => {
   const queryClient = useQueryClient();

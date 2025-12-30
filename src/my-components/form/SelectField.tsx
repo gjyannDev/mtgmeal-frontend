@@ -81,7 +81,7 @@ export function SelectField<TFieldValues extends FieldValues>({
             >
               <SelectTrigger
                 id={id}
-                className={`${triggerCls}`}
+                className={`${triggerCls} cursor-pointer`}
                 style={{ minWidth: 0 }}
               >
                 <SelectValue placeholder={placeholder} className="truncate" />
@@ -93,7 +93,9 @@ export function SelectField<TFieldValues extends FieldValues>({
                     key={opt.value}
                     value={opt.value}
                     className={
-                      opt.label === "Select" ? "text-muted-foreground" : ""
+                      opt.label === "Select"
+                        ? "text-muted-foreground cursor-pointer"
+                        : "cursor-pointer"
                     }
                   >
                     {opt.label}

@@ -2,16 +2,20 @@ import DateRangePicker from "@/components/range";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { navigate } from "@/lib/navigation";
+import WeeklyMenuDays from "@/modules/meal-plans/components/cards/admin/WeeklyMenuDays";
+import SelectWeekRangeEmptyPage from "@/modules/meal-plans/components/empty/SelectWeekRangeEmptyPage";
 import {
   WeeklyMenuSchema,
   type WeeklyMenuFormValues,
 } from "@/modules/meal-plans/meal-plans.schema";
 import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { generateWeekDays } from "@/modules/meal-plans/utils/meal.plan.utils";
+import { SelectField } from "@/my-components/form/SelectField";
 import { mapMealPlanCategoryToOptions } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 
 export default function WeeklyMenuCreatePage() {
   const form = useForm<WeeklyMenuFormValues>({
@@ -36,6 +40,8 @@ export default function WeeklyMenuCreatePage() {
   const weekStart = watch("weekStart");
   const weekEnd = watch("weekEnd");
 
+  const hasValidWeekRange = Boolean(weekStart && weekEnd);
+
   const selectedRange = {
     from: weekStart ? new Date(weekStart) : undefined,
     to: weekEnd ? new Date(weekEnd) : undefined,
@@ -48,104 +54,138 @@ export default function WeeklyMenuCreatePage() {
     console.log(data);
   };
 
+  useEffect(() => {
+    if (!weekStart || !weekEnd) return;
+
+    const generatedDays = generateWeekDays(weekStart, weekEnd);
+    const normalizedDays: WeeklyMenuFormValues["days"] = generatedDays.map(
+      (d) => ({
+        date:
+          typeof d.date === "string" ? d.date : format(d.date, "yyyy-MM-dd"),
+      })
+    );
+
+    setValue("days", normalizedDays, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }, [weekStart, weekEnd, setValue]);
+
   return (
     <section className="flex flex-col h-full">
       <div className="flex-1 scroll-area">
-        <form
-          onSubmit={handleSubmit(handleOnSubmit)}
-          className="flex flex-col gap-24 font-body"
-        >
-          <FieldSet>
-            <FieldGroup className="flex flex-row gap-72">
-              <div className="flex flex-col gap">
-                <h1 className="font-display">Menu Details</h1>
-                <p className="font-body text-black-secondary text-sm">
-                  Enter details of the menu
-                </p>
-              </div>
-              <div className="flex flex-col gap-24">
-                {/* Meal Plan  */}
-                <SelectField
-                  name="mealPlanId"
-                  label="Meal Plan"
-                  control={control}
-                  placeholder="Select meal plan"
-                  options={mealPlanOptions}
-                  error={errors.mealPlanId?.message}
-                  width="w-[424px]"
-                  isClearable
-                />
-                <div className="flex flex-row gap-24">
-                  {/* Status */}
+        <FormProvider {...form}>
+          <form
+            onSubmit={handleSubmit(handleOnSubmit)}
+            className="flex flex-col gap-24 font-body"
+          >
+            <FieldSet>
+              <FieldGroup className="flex flex-row gap-72">
+                <div className="flex flex-col gap">
+                  <h1 className="font-display">Menu Details</h1>
+                  <p className="font-body text-black-secondary text-sm">
+                    Enter details of the menu
+                  </p>
+                </div>
+                <div className="flex flex-col gap-24">
+                  {/* Meal Plan  */}
                   <SelectField
-                    name="status"
-                    label="Status"
+                    name="mealPlanId"
+                    label="Meal Plan"
                     control={control}
-                    placeholder="Select status"
-                    options={[
-                      { value: "draft", label: "Draft" },
-                      { value: "published", label: "Published" },
-                    ]}
-                    error={errors.status?.message}
-                    width="w-[224px]"
+                    placeholder="Select meal plan"
+                    options={mealPlanOptions}
+                    error={errors.mealPlanId?.message}
+                    width="w-[424px]"
                     isClearable
                   />
 
-                  {/* Date Range */}
-                  <Controller
-                    name="weekStart"
-                    control={control}
-                    render={({ field }) => (
-                      <div className="flex flex-col gap-4">
-                        <label className="text-sm font-display font-bold text-black-secondary">
-                          Week Range
-                        </label>
-                        <DateRangePicker
-                          value={selectedRange}
-                          onChange={(range) => {
-                            const fmt = (d?: Date) =>
-                              d ? format(d, "yyyy-MM-dd") : "";
-                            const start = fmt(range?.from);
-                            const end = fmt(range?.to);
+                  <div className="flex flex-row gap-24">
+                    {/* Status */}
+                    <SelectField
+                      name="status"
+                      label="Status"
+                      control={control}
+                      placeholder="Select status"
+                      options={[
+                        { value: "draft", label: "Draft" },
+                        { value: "published", label: "Published" },
+                      ]}
+                      error={errors.status?.message}
+                      width="w-[224px]"
+                      isClearable
+                    />
 
-                            setValue("weekStart", start, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            });
-                            setValue("weekEnd", end, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            });
+                    {/* Date Range */}
+                    <Controller
+                      name="weekStart"
+                      control={control}
+                      render={({ field }) => (
+                        <div className="flex flex-col gap-4">
+                          <label className="text-sm font-display font-bold text-black-secondary">
+                            Week Range
+                          </label>
+                          <DateRangePicker
+                            value={selectedRange}
+                            onChange={(range) => {
+                              const fmt = (d?: Date) =>
+                                d ? format(d, "yyyy-MM-dd") : "";
+                              const start = fmt(range?.from);
+                              const end = fmt(range?.to);
 
-                            field.onChange(start);
-                          }}
-                        />
-                        {errors.weekEnd?.message && (
-                          <p className="text-destructive text-xs">
-                            {errors.weekEnd.message}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  />
+                              setValue("weekStart", start, {
+                                shouldDirty: true,
+                                shouldValidate: true,
+                              });
+                              setValue("weekEnd", end, {
+                                shouldDirty: true,
+                                shouldValidate: true,
+                              });
+
+                              field.onChange(start);
+                            }}
+                          />
+                          {errors.weekEnd?.message && (
+                            <p className="text-destructive text-xs">
+                              {errors.weekEnd.message}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    />
+                  </div>
                 </div>
-              </div>
-            </FieldGroup>
-          </FieldSet>
-          <div className="flex flex-row gap-12">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("/admin/weekly-menu-builder")}
-            >
-              Cancel
-            </Button>
-            <Button data-testid="submit-item-btn" type="submit" size="sm">
-              Create Menu
-            </Button>
-          </div>
-        </form>
+              </FieldGroup>
+              <FieldGroup>
+                <div className="flex flex-col gap">
+                  <h1 className="font-display">Choose Meals</h1>
+                  <p className="font-body text-black-secondary text-sm">
+                    Select meals for a certain day of the week.
+                  </p>
+                </div>
+
+                {!hasValidWeekRange ? (
+                  <SelectWeekRangeEmptyPage />
+                ) : (
+                  <WeeklyMenuDays />
+                )}
+              </FieldGroup>
+            </FieldSet>
+            <div className="mt-auto flex flex-row gap-12">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/admin/weekly-menu-builder")}
+              >
+                Cancel
+              </Button>
+              <Button data-testid="submit-item-btn" type="submit" size="sm">
+                Create Menu
+              </Button>
+            </div>
+          </form>
+        </FormProvider>
       </div>
     </section>
   );

@@ -37,7 +37,7 @@ export default function DateRangePicker({
         <Button
           type="button"
           variant="outline"
-          className={`w-[250px] justify-start text-left font-normal ${
+          className={`w-[250px] justify-start text-left font-normal cursor-pointer ${
             className ?? ""
           }`}
         >

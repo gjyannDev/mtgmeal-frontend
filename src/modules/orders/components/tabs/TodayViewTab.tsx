@@ -1,5 +1,5 @@
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { SelectField } from "@/my-components/form/SelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";

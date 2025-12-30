@@ -5,6 +5,7 @@ import type {
 } from "../meal-plans.schema";
 import { mealPlanService } from "../services/meal-plans.services";
 import type { ThumbnailImage } from "../types/meal-plan.category.types";
+import { addDays, isAfter } from "date-fns";
 
 export async function transformMealPlanCategoryForm(
   values: MealPlanCategoryFormValues
@@ -29,4 +30,22 @@ export async function transformMealPlanCategoryForm(
     options: values.options,
     thumbnailImages: uploadedThumbnails,
   };
+}
+
+export function generateWeekDays(start: string, end: string) {
+  const convertStart = new Date(start);
+  const convertEnd = new Date(end);
+
+  const days = [];
+  let current = convertStart;
+
+  while (!isAfter(current, convertEnd)) {
+    days.push({
+      date: current,
+      slots: [],
+    });
+    current = addDays(current, 1);
+  }
+
+  return days;
 }

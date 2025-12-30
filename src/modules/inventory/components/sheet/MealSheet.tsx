@@ -18,7 +18,7 @@ import {
 } from "@/modules/inventory/queries/inventory.queries";
 import type { MealSheetParams } from "@/modules/inventory/types/inventory.types";
 import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";

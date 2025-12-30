@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { MealWithPlanMacrosFormValues } from "@/modules/inventory/inventory.schema";
 import type { OptionType } from "@/modules/inventory/types/inventory.types";
 import type { MealPlanCategoryReturnedData } from "@/modules/meal-plans/meal-plans.schema";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { Trash2Icon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
