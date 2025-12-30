@@ -75,6 +75,7 @@ export default function AddWeeklyMenuSheet({
               placeholder="Select slot"
               options={slotOptions}
               width="w-full"
+              isClearable
             />
 
             <SelectField

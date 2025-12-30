@@ -216,17 +216,11 @@ export const PaginatedWeeklyMenuSchema = z.object({
   totalCount: z.number(),
 });
 export type WeeklyMenuFormValues = z.input<typeof WeeklyMenuSchema>;
-
 export type CreateWeeklyMenuDto = z.output<typeof CreateWeeklyMenuDtoSchema>;
-
 export type UpdateWeeklyMenuDto = z.output<typeof UpdateWeeklyMenuDtoSchema>;
-
 export type WeeklyMenuReturnedData = z.infer<typeof WeeklyMenuReturnedSchema>;
-
 export type WeeklyMenuRawData = z.infer<typeof WeeklyMenuReturnedSchema>;
-
 export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedSchema>;
-
 export type PaginatedWeeklyMenuResponse = z.infer<
   typeof PaginatedWeeklyMenuSchema
 >;

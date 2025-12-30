@@ -80,3 +80,17 @@ export const useGetAllMealPlanCategoryOptions = () => {
     staleTime: 1000 * 60 * 3,
   });
 };
+
+export const useCreateWeeklyMenu = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["create-weekly-menu"],
+    mutationFn: mealPlanService.createWeeklyMenuService,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.weeklyMenu.all(),
+      });
+    },
+  });
+};

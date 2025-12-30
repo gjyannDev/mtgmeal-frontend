@@ -1,6 +1,7 @@
 import DateRangePicker from "@/components/range";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { navigate } from "@/lib/navigation";
 import WeeklyMenuDayCard from "@/modules/meal-plans/components/cards/admin/WeeklyMenuDayCard";
 import SelectWeekRangeEmptyPage from "@/modules/meal-plans/components/empty/SelectWeekRangeEmptyPage";
@@ -8,7 +9,10 @@ import {
   WeeklyMenuSchema,
   type WeeklyMenuFormValues,
 } from "@/modules/meal-plans/meal-plans.schema";
-import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
+import {
+  useCreateWeeklyMenu,
+  useGetAllMealPlanCategory,
+} from "@/modules/meal-plans/queries/meal.plan.queries";
 import { generateWeekDays } from "@/modules/meal-plans/utils/meal.plan.utils";
 import { SelectField } from "@/my-components/form/SelectField";
 import { mapMealPlanCategoryToOptions } from "@/utils/select-options.utils";
@@ -24,6 +28,10 @@ import {
 } from "react-hook-form";
 
 export default function WeeklyMenuCreatePage() {
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Item",
+  });
+
   const form = useForm<WeeklyMenuFormValues>({
     resolver: zodResolver(WeeklyMenuSchema),
     defaultValues: {
@@ -60,10 +68,13 @@ export default function WeeklyMenuCreatePage() {
   };
 
   const { data: mealPlanCategories } = useGetAllMealPlanCategory();
+  const { mutate: createWeeklyMenu } = useCreateWeeklyMenu();
+
   const mealPlanOptions = mapMealPlanCategoryToOptions(mealPlanCategories);
 
   const handleOnSubmit = (data: WeeklyMenuFormValues) => {
-    console.log(data);
+    const dto = WeeklyMenuSchema.parse(data);
+    createWeeklyMenu(dto, buildCallbacks("create", data.weekStart));
   };
 
   useEffect(() => {
@@ -74,6 +85,7 @@ export default function WeeklyMenuCreatePage() {
       (d) => ({
         date:
           typeof d.date === "string" ? d.date : format(d.date, "yyyy-MM-dd"),
+        slots: [],
       })
     );
 
