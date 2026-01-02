@@ -7,6 +7,7 @@ import { useGetMealOptions } from "@/modules/inventory/queries/inventory.queries
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { toast } from "sonner";
+import type React from "react";
 
 const TOAST_OPTS = {
   position: "bottom-left" as const,
@@ -30,6 +31,7 @@ export default function AddWeeklyMenuSheet({
     control,
     formState: { errors },
     resetField,
+    trigger,
   } = useFormContext<WeeklyMenuFormValues>();
 
   const {
@@ -62,6 +64,27 @@ export default function AddWeeklyMenuSheet({
     onClose();
   };
 
+  const handleDone = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+
+    const slotFieldNames = slotField.flatMap((_, index) => [
+      `days.${dayIndex}.slots.${index}.slot`,
+      `days.${dayIndex}.slots.${index}.mealId`,
+    ]) as Array<
+      | `days.${number}.slots.${number}.slot`
+      | `days.${number}.slots.${number}.mealId`
+    >;
+
+    const isValid = await trigger(slotFieldNames);
+
+    if (!isValid) {
+      toast.error("Please fill all slot and meal fields", TOAST_OPTS);
+      return;
+    }
+
+    onClose();
+  };
+
   return (
     <FieldSet className="flex flex-col gap-16">
       <FieldGroup>
@@ -89,7 +112,7 @@ export default function AddWeeklyMenuSheet({
               placeholder="Select slot"
               options={slotOptions}
               width="w-full"
-              isClearable
+              error={errors.days?.[dayIndex]?.slots?.[index]?.slot?.message}
             />
 
             <SelectField
@@ -123,7 +146,12 @@ export default function AddWeeklyMenuSheet({
         >
           Cancel
         </Button>
-        <Button type="button" size="sm" disabled={slotField.length === 0}>
+        <Button
+          type="button"
+          size="sm"
+          disabled={slotField.length === 0}
+          onClick={handleDone}
+        >
           Done
         </Button>
       </FieldGroup>
