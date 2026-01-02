@@ -59,7 +59,6 @@ export default function WeeklyMenuCreatePage() {
 
   const weekStart = watch("weekStart");
   const weekEnd = watch("weekEnd");
-  // const days = watch("days");
 
   const hasValidWeekRange = Boolean(weekStart && weekEnd);
 

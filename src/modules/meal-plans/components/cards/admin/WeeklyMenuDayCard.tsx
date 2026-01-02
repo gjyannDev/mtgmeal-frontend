@@ -51,6 +51,7 @@ export default function WeeklyMenuDayCard({
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button
+              className="cursor-pointer"
               data-testid={`day-edit-${dayIndex}-btn`}
               variant="default"
               type="button"

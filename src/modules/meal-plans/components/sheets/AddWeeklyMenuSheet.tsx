@@ -26,7 +26,11 @@ export default function AddWeeklyMenuSheet({
     { value: "meal3", label: "Meal Three" },
   ];
 
-  const { control } = useFormContext<WeeklyMenuFormValues>();
+  const {
+    control,
+    formState: { errors },
+    resetField,
+  } = useFormContext<WeeklyMenuFormValues>();
 
   const {
     fields: slotField,
@@ -46,6 +50,16 @@ export default function AddWeeklyMenuSheet({
     }
 
     appendSlot({ slot: "breakfast", mealId: "" });
+  };
+
+  const handleCancel = () => {
+    slotField.forEach((_, index) => {
+      resetField(`days.${dayIndex}.slots.${index}.slot`);
+      resetField(`days.${dayIndex}.slots.${index}.mealId`);
+    });
+    removeSlot();
+
+    onClose();
   };
 
   return (
@@ -85,8 +99,10 @@ export default function AddWeeklyMenuSheet({
               placeholder="Select meal"
               options={mealOptions ?? []}
               width="w-full"
+              error={errors.mealPlanId?.message}
               isClearable
             />
+
             <Button
               type="button"
               size="sm"
@@ -99,7 +115,12 @@ export default function AddWeeklyMenuSheet({
         ))}
       </FieldGroup>
       <FieldGroup className="flex flex-row gap-12">
-        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleCancel}
+        >
           Cancel
         </Button>
         <Button type="button" size="sm" disabled={slotField.length === 0}>
