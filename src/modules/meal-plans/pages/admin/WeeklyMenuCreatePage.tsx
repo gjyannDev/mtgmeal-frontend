@@ -34,6 +34,7 @@ export default function WeeklyMenuCreatePage() {
 
   const form = useForm<WeeklyMenuFormValues>({
     resolver: zodResolver(WeeklyMenuSchema),
+    shouldUnregister: false,
     defaultValues: {
       mealPlanId: "",
       weekStart: "",

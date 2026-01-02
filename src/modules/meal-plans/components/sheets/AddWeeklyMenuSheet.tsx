@@ -102,7 +102,7 @@ export default function AddWeeklyMenuSheet({
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="button" size="sm">
+        <Button type="button" size="sm" disabled={slotField.length === 0}>
           Done
         </Button>
       </FieldGroup>

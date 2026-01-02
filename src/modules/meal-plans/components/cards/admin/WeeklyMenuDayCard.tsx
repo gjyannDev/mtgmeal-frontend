@@ -13,7 +13,18 @@ import type { WeeklyMenuCardProps } from "@/modules/meal-plans/types/meal.plan.t
 import { format } from "date-fns";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { useFieldArray, useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
+
+const SLOT_LABEL: Record<
+  "breakfast" | "snack" | "meal1" | "meal2" | "meal3",
+  string
+> = {
+  breakfast: "Breakfast",
+  snack: "Snack",
+  meal1: "Meal One",
+  meal2: "Meal Two",
+  meal3: "Meal Three",
+};
 
 export default function WeeklyMenuDayCard({
   date,
@@ -22,10 +33,11 @@ export default function WeeklyMenuDayCard({
   const { control } = useFormContext<WeeklyMenuFormValues>();
   const [open, setOpen] = useState(false);
 
-  const { fields: slots } = useFieldArray({
-    control,
-    name: `days.${dayIndex}.slots`,
-  });
+  const fieldSlots =
+    useWatch({
+      control,
+      name: `days.${dayIndex}.slots`,
+    }) ?? [];
 
   return (
     <div className="rounded-md border p-16 flex flex-col gap-8">
@@ -72,13 +84,13 @@ export default function WeeklyMenuDayCard({
         </Sheet>
       </div>
 
-      {slots.length === 0 ? (
+      {fieldSlots.length === 0 ? (
         <p className="text-xs text-black-secondary">No meals selected</p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {slots.map((slot) => (
-            <li key={slot.id} className="text-sm">
-              {slot.slot}
+          {fieldSlots.map((slot, i) => (
+            <li key={`${slot.slot}-${i}`} className="text-sm">
+              {SLOT_LABEL[slot.slot]}
             </li>
           ))}
         </ul>
