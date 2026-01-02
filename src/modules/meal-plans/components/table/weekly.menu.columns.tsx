@@ -1,5 +1,7 @@
+
 import type { WeeklyMenuTableData } from "@/modules/meal-plans/meal-plans.schema";
 import type { ColumnDef } from "@tanstack/react-table";
+import WeeklyMenuDropdown from "@/modules/meal-plans/components/dropdown/WeeklyMenuDropdown";
 
 export const weeklyMenuColumns: ColumnDef<WeeklyMenuTableData>[] = [
   {
@@ -21,5 +23,9 @@ export const weeklyMenuColumns: ColumnDef<WeeklyMenuTableData>[] = [
       const value = getValue<string>();
       return value ? value.charAt(0).toUpperCase() + value.slice(1) : null;
     },
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => <WeeklyMenuDropdown weeklyMenu={row.original} />,
   },
 ];

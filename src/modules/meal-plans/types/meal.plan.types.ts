@@ -1,6 +1,8 @@
 import type {
   MealPlanCategoryReturnedData,
   MealPlanSelectionFormValues,
+  WeeklyMenuFormValues,
+  WeeklyMenuTableData,
 } from "../meal-plans.schema";
 
 export const MealPlanStatusEnum = {
@@ -96,4 +98,14 @@ export type EditAddWeeklyMenuProps = {
 export type WeeklyMenuTableFilterValue = {
   pageIndex: number;
   pageSize: number;
+};
+
+export type WeeklyMenuDropDownProps = {
+  weeklyMenu: WeeklyMenuTableData;
+};
+
+export type WeeklyMenuFormProps = {
+  mode: "create" | "update";
+  initialData?: WeeklyMenuFormValues;
+  onSubmit: (data: WeeklyMenuFormValues) => void;
 };
