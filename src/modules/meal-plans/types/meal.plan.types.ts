@@ -92,3 +92,8 @@ export type EditAddWeeklyMenuProps = {
   onClose: () => void;
   // initialData?:
 };
+
+export type WeeklyMenuTableFilterValue = {
+  pageIndex: number;
+  pageSize: number;
+};

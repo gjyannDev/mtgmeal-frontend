@@ -20,6 +20,9 @@ export const mealPlanKeys = {
 
     lists: () => [...mealPlanKeys.mealPlanCategory.all(), "list"] as const,
 
+    tableList: (filters?: { pageIndex?: number; pageSize?: number }) =>
+      [...mealPlanKeys.weeklyMenu.list(), filters] as const,
+
     list: (filters?: unknown) =>
       [...mealPlanKeys.mealPlanCategory.lists(), filters] as const,
 

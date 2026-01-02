@@ -208,9 +208,18 @@ export const CreateWeeklyMenuDtoSchema = WeeklyMenuSchema;
 export const UpdateWeeklyMenuDtoSchema = WeeklyMenuSchema.partial();
 export const WeeklyMenuReturnedSchema = WeeklyMenuSchema.extend({
   _id: z.string(),
+  mealPlanId: {
+    _id: z.string(),
+    mealPlanName: z.string(),
+  },
   createdAt: z.string(),
   updatedAt: z.string(),
 });
+
+export const WeeklyMenuReturnedTableSchema = WeeklyMenuReturnedSchema.extend({
+  mealPlanName: z.string(),
+});
+
 export const PaginatedWeeklyMenuSchema = z.object({
   rows: z.array(WeeklyMenuReturnedSchema),
   totalCount: z.number(),
@@ -220,7 +229,7 @@ export type CreateWeeklyMenuDto = z.output<typeof CreateWeeklyMenuDtoSchema>;
 export type UpdateWeeklyMenuDto = z.output<typeof UpdateWeeklyMenuDtoSchema>;
 export type WeeklyMenuReturnedData = z.infer<typeof WeeklyMenuReturnedSchema>;
 export type WeeklyMenuRawData = z.infer<typeof WeeklyMenuReturnedSchema>;
-export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedSchema>;
+export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedTableSchema>;
 export type PaginatedWeeklyMenuResponse = z.infer<
   typeof PaginatedWeeklyMenuSchema
 >;

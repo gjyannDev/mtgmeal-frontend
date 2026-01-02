@@ -75,6 +75,8 @@ export default function WeeklyMenuCreatePage() {
   const handleOnSubmit = (data: WeeklyMenuFormValues) => {
     const dto = WeeklyMenuSchema.parse(data);
     createWeeklyMenu(dto, buildCallbacks("create", data.weekStart));
+
+    navigate("/admin/weekly-menu-builder");
   };
 
   useEffect(() => {

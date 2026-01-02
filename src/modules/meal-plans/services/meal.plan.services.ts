@@ -5,8 +5,10 @@ import type {
   CreateWeeklyMenuDto,
   MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
+  PaginatedWeeklyMenuResponse,
   WeeklyMenuReturnedData,
 } from "../meal-plans.schema";
+import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
 
 export class MealPlanService {
   private readonly mealPlanCategoryBasePath = "/meal-plan/meal-plan-categories";
@@ -54,6 +56,20 @@ export class MealPlanService {
     return apiClient.post<WeeklyMenuReturnedData>(
       `${this.weeklyMenuBasePath}`,
       data
+    );
+  };
+
+  getWeeklyMenuTableDataService = async ({
+    pageIndex,
+    pageSize,
+  }: WeeklyMenuTableFilterValue): Promise<PaginatedWeeklyMenuResponse> => {
+    const params = new URLSearchParams();
+
+    if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
+    if (pageSize) params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedWeeklyMenuResponse>(
+      `${this.weeklyMenuBasePath}/menus?${params.toString()}`
     );
   };
 }

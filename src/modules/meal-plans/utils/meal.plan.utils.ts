@@ -2,6 +2,8 @@ import { buildThumbnailFormData } from "@/lib/file.helper";
 import type {
   CreateMealPlanCategoryDto,
   MealPlanCategoryFormValues,
+  WeeklyMenuRawData,
+  WeeklyMenuTableData,
 } from "../meal-plans.schema";
 import { mealPlanService } from "../services/meal.plan.services";
 import type { ThumbnailImage } from "../types/meal.plan.types";
@@ -59,4 +61,34 @@ export const getMonday = (base: Date) => {
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - diffToMonday);
   return d;
+};
+
+export const transFormWeeklyMenuTableData = (
+  data: WeeklyMenuRawData[]
+): WeeklyMenuTableData[] => {
+  return data.map((item) => {
+    // According to schema, mealPlanId is an object with _id and mealPlanName
+    let mealPlanName = "";
+    if (
+      item.mealPlanId &&
+      typeof item.mealPlanId === "object" &&
+      "mealPlanName" in item.mealPlanId &&
+      typeof (item.mealPlanId as { mealPlanName?: string }).mealPlanName ===
+        "string"
+    ) {
+      mealPlanName =
+        (item.mealPlanId as { mealPlanName?: string }).mealPlanName || "";
+    }
+    return {
+      _id: item._id?.toString() ?? "",
+      mealPlanId: item.mealPlanId,
+      weekStart: item.weekStart,
+      weekEnd: item.weekEnd,
+      days: item.days,
+      status: item.status,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      mealPlanName,
+    };
+  });
 };
