@@ -21,7 +21,7 @@ import PhotoTwoImg from "@/assets/images/img-two.jpg";
 
 export default function HomePage() {
   return (
-    <main className="py-56">
+    <main className="py-56 overflow-x-hidden">
       <section className="main-container flex justify-center pb-56">
         <div className="flex flex-col">
           <div className="flex flex-col items-center gap-24">
@@ -47,7 +47,7 @@ export default function HomePage() {
             <img
               src={HeroSectionImage}
               alt="Home Hero"
-              className="w-[632px] h-[420px] lg:w-[612px] lg:h-[388px]"
+              className="w-full max-w-[632px] h-[420px] lg:max-w-[612px] lg:h-[388px] object-cover"
             />
           </div>
         </div>
@@ -100,12 +100,12 @@ export default function HomePage() {
             <img
               src={MealPlanHighlightsImage}
               alt="Home Hero"
-              className="w-[516px] h-[340px] rounded-2xl xl:w-[588px] xl:h-[364px] lg:w-[456px] lg:h-[316px]"
+              className="w-full max-w-[516px] h-[340px] rounded-2xl xl:max-w-[588px] xl:h-[364px] lg:max-w-[456px] lg:h-[316px] object-cover"
             />
           </div>
         </div>
       </section>
-      <section className="py-108 bg-background">
+      <section className="py-108 bg-background overflow-hidden">
         <div className="flex flex-col gap-8">
           <h1 className="font-display text-4xl">How It Works</h1>
           <p className="font-body text-lg max-w-xl text-black-secondary font-semibold xl:max-w-3xl">
@@ -113,22 +113,22 @@ export default function HomePage() {
             delivery — you just enjoy delicious, personalized meals.
           </p>
         </div>
-        <div className="columns-4 relative">
-          <div className="absolute -bottom-48 -left-16 lg:-left-12 lg:-bottom-44">
+        <div className="relative">
+          <div className="absolute -bottom-48 -left-16 lg:-left-12 lg:-bottom-44 hidden lg:block">
             <img
               src={ArrowOneImage}
               alt="Arrow One"
               className="rotate-x-368 rotate-y-20 -rotate-z-10 lg:w-xs lg:h-172"
             />
           </div>
-          <div className="absolute bottom-148 right-[540px] xl:right-[620px] lg:right-[432px] lg:bottom-196">
+          <div className="absolute bottom-148 right-[540px] xl:right-[620px] lg:right-[432px] lg:bottom-196 hidden lg:block">
             <img
               src={ArrowTwoImage}
               alt="Arrow Two"
               className="w-104 rotate-x-336 -rotate-z-8 xl:w-108 lg:w-76"
             />
           </div>
-          <div className="absolute top-32 right-156 lg:right-112 lg:top-36">
+          <div className="absolute top-32 right-156 lg:right-112 lg:top-36 hidden lg:block">
             <img
               src={ArrowThreeImage}
               alt="Arrow Three"
@@ -163,7 +163,7 @@ export default function HomePage() {
           <CustomerReviewCard />
         </div>
       </section>
-      <section className="py-108">
+      <section className="py-108 overflow-hidden">
         <div>
           <div className="flex flex-col text-center items-center gap-8">
             <div className="flex flex-col text-center items-center mt-88 xl:gap-4">
@@ -189,14 +189,14 @@ export default function HomePage() {
             <img
               src={PhotoOneImg}
               alt="Image One"
-              className="w-[254px] h-[360px] rounded-2xl rotate-352 -mt-[276px] ml-112 xl:ml-156 xl:w-[280px] xl:h-[396px]"
+              className="w-[254px] h-[360px] rounded-2xl rotate-352 -mt-[276px] md:ml-24 xl:ml-32 xl:w-[280px] xl:h-[396px]"
             />
           </div>
           <div className="flex justify-end">
             <img
               src={PhotoTwoImg}
               alt="Image Two"
-              className="w-[254px] h-[360px] rounded-2xl rotate-8 -mt-[360px] mr-112 xl:mr-156 xl:w-[280px] xl:h-[396px] xl:-mt-[396px]"
+              className="w-[254px] h-[360px] rounded-2xl rotate-8 -mt-[360px] md:mr-24 xl:mr-32 xl:w-[280px] xl:h-[396px] xl:-mt-[396px]"
             />
           </div>
         </div>
