@@ -6,7 +6,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import type { MealPlanCategoryCardProps } from "@/modules/meal-plans/types/meal-plan.category.types";
+import type { MealPlanCategoryCardProps } from "@/modules/meal-plans/types/meal.plan.types";
 import { Circle } from "lucide-react";
 
 export default function MealPlanCategoryCard({

@@ -1,13 +1,20 @@
 import { resolveImageUrl } from "@/lib/file.helper";
 import { mealPlanKeys } from "@/modules/meal-plans/queries/meal.plan.keys";
-import { mealPlanService } from "@/modules/meal-plans/services/meal-plans.services";
+import { mealPlanService } from "@/modules/meal-plans/services/meal.plan.services";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   MealPlanCategoryFormValues,
+  MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
+  PaginatedWeeklyMenuResponse,
+  WeeklyMenuTableData,
 } from "../meal-plans.schema";
-import { transformMealPlanCategoryForm } from "../utils/meal-plan.utils";
+import {
+  transformMealPlanCategoryForm,
+  transFormWeeklyMenuTableData,
+} from "../utils/meal.plan.utils";
+import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
 
 export const useCreateMealPlanCategory = () => {
   const queryClient = useQueryClient();
@@ -69,5 +76,48 @@ export const useGetAllMealPlanCategoryById = (
 
       return transformedData;
     },
+  });
+};
+
+export const useGetAllMealPlanCategoryOptions = () => {
+  return useQuery<MealPlanCategoryOptionsReturnedData, Error>({
+    queryKey: mealPlanKeys.mealPlanCategory.lists(),
+    queryFn: mealPlanService.getAllMealPlanCategoryOptions,
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useCreateWeeklyMenu = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["create-weekly-menu"],
+    mutationFn: mealPlanService.createWeeklyMenuService,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.weeklyMenu.all(),
+      });
+    },
+  });
+};
+
+export const useGetWeeklyMenuTableData = (
+  filters: WeeklyMenuTableFilterValue
+) => {
+  return useQuery<
+    PaginatedWeeklyMenuResponse,
+    Error,
+    { rows: WeeklyMenuTableData[]; totalCount: number }
+  >({
+    queryKey: mealPlanKeys.weeklyMenu.tableList(filters),
+    queryFn: async () =>
+      await mealPlanService.getWeeklyMenuTableDataService({
+        pageIndex: filters.pageIndex,
+        pageSize: filters.pageSize,
+      }),
+    select: (data) => ({
+      rows: transFormWeeklyMenuTableData(data.rows),
+      totalCount: data.totalCount,
+    }),
   });
 };

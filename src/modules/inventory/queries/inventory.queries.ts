@@ -15,6 +15,7 @@ import {
 import {
   mapItemOptions,
   mapMealCategoryToOptions,
+  mapMealOptions,
 } from "@/utils/select-options.utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -25,6 +26,7 @@ import {
   type MealCategoryReturnedData,
   type MealCategoryTableData,
   type MealFormValues,
+  type MealOptionsReturnedData,
   type MealPlanMealFormValues,
   type MealPlanMealReturnedData,
   type MealTableData,
@@ -37,9 +39,9 @@ import type {
   Item,
   ItemOption,
   ItemTableFilterValue,
-  MealCategoryOption,
   MealCategoryTableFilterValue,
   MealTableFilterValue,
+  SelectOption,
   UpdateItemMutationParams,
   UpdateMacrosMutationParams,
   UpdateMealCategoryMutationParams,
@@ -158,12 +160,11 @@ export const useGetMealTableData = (filters: MealTableFilterValue) => {
 };
 
 export const useGetAllMealCategoryOptions = () => {
-  return useQuery<MealCategoryReturnedData[], Error, MealCategoryOption[]>({
+  return useQuery<MealCategoryReturnedData[], Error, SelectOption[]>({
     queryKey: inventoryKeys.mealCategories.lists(),
     queryFn: inventoryService.getAllMealCategoryOptionsService,
     select: (data) => mapMealCategoryToOptions(data),
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -362,5 +363,14 @@ export const useUpdateMealCategory = () => {
         queryKey: inventoryKeys.mealCategories.all(),
       });
     },
+  });
+};
+
+export const useGetMealOptions = () => {
+  return useQuery<MealOptionsReturnedData[], Error, SelectOption[]>({
+    queryKey: inventoryKeys.meals.lists(),
+    queryFn: inventoryService.getMealOptionsService,
+    select: (data) => mapMealOptions(data),
+    staleTime: 1000 * 60 * 3,
   });
 };

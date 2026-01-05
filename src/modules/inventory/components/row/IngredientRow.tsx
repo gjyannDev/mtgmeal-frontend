@@ -4,7 +4,7 @@ import type { MealWithPlanMacrosFormValues } from "@/modules/inventory/inventory
 import { useGetItemById } from "@/modules/inventory/queries/inventory.queries";
 import type { IngredientRowParams } from "@/modules/inventory/types/inventory.types";
 import { ensureUnit } from "@/modules/inventory/utils/inventory.utils";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { Trash2Icon } from "lucide-react";
 import { useEffect } from "react";

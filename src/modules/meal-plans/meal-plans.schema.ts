@@ -1,5 +1,10 @@
 import z from "zod";
-import { MealPlanStatusEnum } from "./types/meal-plan.category.types";
+import {
+  MealPlanStatusEnum,
+  MenuSlots,
+  WeeklyMenuStatus,
+} from "./types/meal.plan.types";
+import { DateSchema, ObjectIdStringSchema } from "@/schema/common.schema";
 
 const pipedUrlSchema = z.string().trim().pipe(z.string().url());
 
@@ -90,6 +95,17 @@ export const PaginatedMealPlanCategorySchema = z.object({
   totalCount: z.number(),
 });
 
+export const MealPlanCategoryOptionsSchema =
+  MealPlanCategoryReturnedDataSchema.pick({
+    _id: true,
+    mealPlanName: true,
+    createdAt: true,
+  });
+
+export type MealPlanCategoryOptionsReturnedData = z.infer<
+  typeof MealPlanCategoryOptionsSchema
+>;
+
 export type MealPlanCategoryReturnedData = z.infer<
   typeof MealPlanCategoryReturnedDataSchema
 >;
@@ -159,4 +175,61 @@ export const MealPlanSelectionSchema = z.object({
 
 export type MealPlanSelectionFormValues = z.infer<
   typeof MealPlanSelectionSchema
+>;
+
+//Weekly Menu Zod Schema
+export const WeeklyMenuSlotSchema = z.object({
+  slot: z.enum([
+    MenuSlots.Breakfast,
+    MenuSlots.Snack,
+    MenuSlots.MealOne,
+    MenuSlots.MealTwo,
+    MenuSlots.MealThree,
+  ]),
+  mealId: ObjectIdStringSchema,
+});
+
+export const WeeklyMenuDaySchema = z.object({
+  date: DateSchema,
+  slots: z.array(WeeklyMenuSlotSchema).default([]),
+});
+
+export const WeeklyMenuSchema = z.object({
+  mealPlanId: ObjectIdStringSchema,
+  weekStart: DateSchema,
+  weekEnd: DateSchema,
+  status: z.enum([WeeklyMenuStatus.Published, WeeklyMenuStatus.Draft]),
+  days: z
+    .array(WeeklyMenuDaySchema)
+    .length(5, "Weekly menu must have 5 weekdays (Mon-Fri)."),
+});
+
+export const CreateWeeklyMenuDtoSchema = WeeklyMenuSchema;
+export const UpdateWeeklyMenuDtoSchema = WeeklyMenuSchema.partial();
+export const WeeklyMenuReturnedSchema = WeeklyMenuSchema.extend({
+  _id: z.string(),
+  mealPlanId: {
+    _id: z.string(),
+    mealPlanName: z.string(),
+  },
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const WeeklyMenuReturnedTableSchema = WeeklyMenuReturnedSchema.extend({
+  mealPlanName: z.string(),
+});
+
+export const PaginatedWeeklyMenuSchema = z.object({
+  rows: z.array(WeeklyMenuReturnedSchema),
+  totalCount: z.number(),
+});
+export type WeeklyMenuFormValues = z.input<typeof WeeklyMenuSchema>;
+export type CreateWeeklyMenuDto = z.output<typeof CreateWeeklyMenuDtoSchema>;
+export type UpdateWeeklyMenuDto = z.output<typeof UpdateWeeklyMenuDtoSchema>;
+export type WeeklyMenuReturnedData = z.infer<typeof WeeklyMenuReturnedSchema>;
+export type WeeklyMenuRawData = z.infer<typeof WeeklyMenuReturnedSchema>;
+export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedTableSchema>;
+export type PaginatedWeeklyMenuResponse = z.infer<
+  typeof PaginatedWeeklyMenuSchema
 >;

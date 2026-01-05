@@ -8,7 +8,7 @@ import {
   type MealPlanCategoryFormValues,
 } from "../../meal-plans.schema";
 import { useCreateMealPlanCategory } from "../../queries/meal.plan.queries";
-import type { MealPlanCategorySheetParams } from "../../types/meal-plan.category.types";
+import type { MealPlanCategorySheetParams } from "../../types/meal.plan.types";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
 import CategoryOptionsStep from "../steps/CategoryOptionsStep";
 

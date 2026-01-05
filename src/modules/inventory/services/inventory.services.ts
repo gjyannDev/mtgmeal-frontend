@@ -6,6 +6,7 @@ import type {
   CreateMealPlanMealDto,
   ItemReturnedData,
   MealCategoryReturnedData,
+  MealOptionsReturnedData,
   MealPlanMealReturnedData,
   MealReturnedData,
   PaginatedItemTableResponse,
@@ -196,6 +197,12 @@ export class InventoryService {
     return apiClient.patch<MealCategoryReturnedData>(
       `${this.mealCategoryBasepath}/${id}`,
       data
+    );
+  };
+
+  getMealOptionsService = async (): Promise<MealOptionsReturnedData[]> => {
+    return apiClient.get<MealOptionsReturnedData[]>(
+      `${this.mealBasepath}/get-options`
     );
   };
 }

@@ -2,11 +2,17 @@ import { apiClient } from "@/app/api/api.client";
 import api from "@/app/config/axios.client";
 import type {
   CreateMealPlanCategoryDto,
+  CreateWeeklyMenuDto,
+  MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
+  PaginatedWeeklyMenuResponse,
+  WeeklyMenuReturnedData,
 } from "../meal-plans.schema";
+import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
 
 export class MealPlanService {
   private readonly mealPlanCategoryBasePath = "/meal-plan/meal-plan-categories";
+  private readonly weeklyMenuBasePath = "/meal-plan/weekly-menu";
 
   uploadThumbnails = async (formData: FormData) => {
     const res = await api.post("/api/uploads/thumbnails", formData, {
@@ -36,6 +42,34 @@ export class MealPlanService {
   ): Promise<MealPlanCategoryReturnedData> => {
     return apiClient.get<MealPlanCategoryReturnedData>(
       `${this.mealPlanCategoryBasePath}/${id}`
+    );
+  };
+
+  getAllMealPlanCategoryOptions =
+    async (): Promise<MealPlanCategoryOptionsReturnedData> => {
+      return apiClient.get<MealPlanCategoryOptionsReturnedData>(
+        `${this.mealPlanCategoryBasePath}/get-options`
+      );
+    };
+
+  createWeeklyMenuService = async (data: CreateWeeklyMenuDto) => {
+    return apiClient.post<WeeklyMenuReturnedData>(
+      `${this.weeklyMenuBasePath}`,
+      data
+    );
+  };
+
+  getWeeklyMenuTableDataService = async ({
+    pageIndex,
+    pageSize,
+  }: WeeklyMenuTableFilterValue): Promise<PaginatedWeeklyMenuResponse> => {
+    const params = new URLSearchParams();
+
+    if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
+    if (pageSize) params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedWeeklyMenuResponse>(
+      `${this.weeklyMenuBasePath}/menus?${params.toString()}`
     );
   };
 }

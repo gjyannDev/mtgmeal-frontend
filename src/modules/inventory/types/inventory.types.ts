@@ -66,7 +66,7 @@ export type MealSheetParams = {
   onClose: () => void;
 };
 
-export interface MealCategoryOption {
+export interface SelectOption {
   label: string;
   value: string;
   default?: boolean;

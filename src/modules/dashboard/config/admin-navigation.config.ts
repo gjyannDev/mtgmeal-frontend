@@ -26,6 +26,10 @@ export const HEADER_CONFIG: Record<
     title: "Weekly Menu Builder",
     description: "Plan and manage the weekly menu for all meal plans.",
   },
+  "/admin/weekly-menu-builder/create-menu": {
+    title: "Create Weekly Menu",
+    description: "Create new menu for this week.",
+  },
   "/admin/sale-transactions": {
     title: "Sales Transactions",
     description: "View and manage sales records and payments.",
@@ -66,7 +70,7 @@ export const MAIN_ITEMS = [
         title: "Weekly Menu Builder",
         description: "Description",
         key: "weekly-builder",
-        url: "#",
+        url: "/admin/weekly-menu-builder",
       },
     ],
   },
