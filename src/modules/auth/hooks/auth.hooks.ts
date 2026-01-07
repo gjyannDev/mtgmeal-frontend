@@ -8,10 +8,11 @@ import {
   userSignIn,
   verifyEmail,
 } from "../services/auth.services";
-import type { ResetPasswordParams } from "../types/auth.types";
+import type { ResetPasswordParams, SignInParams } from "../types/auth.types";
+import type { UserReturnedData } from "@/modules/user/types/user.types";
 
 export const useCustomerSignIn = () => {
-  return useMutation({
+  return useMutation<UserReturnedData, Error, SignInParams>({
     mutationFn: userSignIn,
     onError: (err) => {
       console.error(err);
@@ -20,14 +21,13 @@ export const useCustomerSignIn = () => {
 };
 
 export const useAdminSignIn = () => {
-  return useMutation({
+  return useMutation<UserReturnedData, Error, SignInParams>({
     mutationFn: adminSignIn,
     onError: (err) => {
       console.error(err);
     },
   });
 };
-
 export const useSignUp = () => {
   return useMutation({
     mutationFn: customerSignUp,

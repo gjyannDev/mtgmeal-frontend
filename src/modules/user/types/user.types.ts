@@ -1,4 +1,5 @@
-import type { AddressFormValues } from "../user.schema";
+import type z from "zod";
+import type { AddressFormValues, UserReturnedSchema } from "../user.schema";
 
 export type UserRole = "customer" | "admin" | "rider";
 
@@ -32,3 +33,6 @@ export interface DefaultAddressCardProps {
 }
 
 export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];
+
+//User Types
+export type UserReturnedData = z.infer<typeof UserReturnedSchema>;
