@@ -1,22 +1,49 @@
-import api from "@/app/config/axios.client";
-import type { DKVOrdersTableFilterValue } from "../types/orders.types";
+import type {
+  DKVOrdersTableFilterValue,
+  GetCustomerSubscriptionReturnedRes,
+  OrdersSubscriptionReturnecRes,
+  PaginatedOrderTableResponse,
+} from "../types/orders.types";
+import { apiClient } from "@/app/api/api.client";
 
-export const getDKVOrdersTableData = async ({
-  kitchenDate,
-  deliveryArea,
-  deliveryWindow,
-  pageIndex,
-  pageSize,
-}: DKVOrdersTableFilterValue) => {
-  const params = new URLSearchParams();
+export class OrderService {
+  private readonly orderBasePath = "/order";
 
-  if (kitchenDate) params.append("kitchenDate", kitchenDate);
-  if (deliveryArea) params.append("deliveryArea", deliveryArea);
-  if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
-  if (pageIndex) params.append("pageIndex", String(pageIndex));
-  if (pageSize) params.append("pageSize", String(pageSize));
+  getDKVOrdersTableData = async ({
+    kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  }: DKVOrdersTableFilterValue) => {
+    const params = new URLSearchParams();
 
-  const res = await api.get(`/order/get-orders?${params.toString()}`);
+    if (kitchenDate) params.append("kitchenDate", kitchenDate);
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+    if (pageIndex) params.append("pageIndex", String(pageIndex));
+    if (pageSize) params.append("pageSize", String(pageSize));
 
-  return res.data;
-};
+    return apiClient.get<PaginatedOrderTableResponse>(
+      `${this.orderBasePath}/get-orders?${params.toString()}`
+    );
+  };
+
+  getAllCustomerSubscriptionService = (
+    userId: string
+  ): Promise<GetCustomerSubscriptionReturnedRes> => {
+    return apiClient.get<GetCustomerSubscriptionReturnedRes>(
+      `${this.orderBasePath}/get-subscriptions/${userId}/list`
+    );
+  };
+
+  getOrderSubscriptionService = (
+    subscriptionId: string
+  ): Promise<OrdersSubscriptionReturnecRes> => {
+    return apiClient.get<OrdersSubscriptionReturnecRes>(
+      `${this.orderBasePath}/${subscriptionId}/list`
+    );
+  };
+}
+
+export const orderService = new OrderService();

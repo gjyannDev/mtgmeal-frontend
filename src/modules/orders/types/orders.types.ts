@@ -1,3 +1,18 @@
+import type {
+  DKVTableFilterSchema,
+  GetCustomerSubscriptionSchema,
+  OrderReturnedSchema,
+  OrderSchema,
+  OrdersSubscriptionSchema,
+  PaginatedOrderSchema,
+  PaginatedSubscriptionSchema,
+  SubscriptionReturnedSchema,
+  SubscriptionSchema,
+  UpdateOrderDtoSchema,
+  UpdateSubscriptionDtoSchema,
+} from "@/modules/orders/orders.schema";
+import type z from "zod";
+
 export type DailyKitchenViewTableData = {
   id: string;
   customerName: string;
@@ -35,3 +50,39 @@ export type OrdersRawData = {
   updatedAt: string;
 };
 
+export const OrderStatusEnum = {
+  Scheduled: "scheduled",
+  Delivered: "delivered",
+  Cancelled: "cancelled",
+} as const;
+
+//Orders Types
+export type PaginatedOrderTableResponse = z.infer<typeof PaginatedOrderSchema>;
+export type OrderRawData = z.infer<typeof OrderReturnedSchema>;
+export type OrderTableData = z.infer<typeof OrderReturnedSchema>;
+export type OrderFormValues = z.infer<typeof OrderSchema>;
+export type CreateOrderDto = z.output<typeof OrderSchema>;
+export type UpdateOrderDto = z.output<typeof UpdateOrderDtoSchema>;
+export type OrderReturnedData = z.infer<typeof OrderReturnedSchema>;
+export type DKVTableFilterValueTypes = z.infer<typeof DKVTableFilterSchema>;
+export type OrdersSubscriptionReturnecRes = z.infer<
+  typeof OrdersSubscriptionSchema
+>;
+
+//Subscription Types
+export type PaginatedSubscriptionTableResponse = z.infer<
+  typeof PaginatedSubscriptionSchema
+>;
+export type SubscriptionRawData = z.infer<typeof SubscriptionReturnedSchema>;
+export type SubscriptionTableData = z.infer<typeof SubscriptionReturnedSchema>;
+export type SubscriptionFormValues = z.infer<typeof SubscriptionSchema>;
+export type CreateSubscriptionDto = z.output<typeof SubscriptionSchema>;
+export type UpdateSubscriptionDto = z.output<
+  typeof UpdateSubscriptionDtoSchema
+>;
+export type SubscriptionReturnedData = z.infer<
+  typeof SubscriptionReturnedSchema
+>;
+export type GetCustomerSubscriptionReturnedRes = z.infer<
+  typeof GetCustomerSubscriptionSchema
+>;

@@ -84,7 +84,6 @@ export const useGetItemTableData = (filters: ItemTableFilterValue) => {
       totalCount: data.totalCount,
     }),
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -155,7 +154,6 @@ export const useGetMealTableData = (filters: MealTableFilterValue) => {
       totalCount: data.totalCount,
     }),
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -220,7 +218,6 @@ export const useGetItemOptions = () => {
     queryFn: inventoryService.getItemOptionsService,
     select: (data) => mapItemOptions(data),
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -231,7 +228,6 @@ export const useGetItemById = (id: string) => {
     select: (payload) => transformItemReturnedToItem(payload),
     enabled: !!id,
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -241,7 +237,6 @@ export const useGetMealPlanMacrosById = (id: string) => {
     queryFn: () => inventoryService.getMealPlanMacrosByIdService(id),
     enabled: !!id,
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -269,7 +264,6 @@ export const useGetAllMacrosPerMealId = (mealId: string) => {
     queryFn: () => inventoryService.getAllMacrosPerMealIdService(mealId),
     enabled: !!mealId,
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
@@ -311,7 +305,6 @@ export const useGetTableMealCategoryData = (
       totalCount: data.totalCount,
     }),
     staleTime: 1000 * 60 * 3,
-    refetchOnWindowFocus: false,
   });
 };
 
