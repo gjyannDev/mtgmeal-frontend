@@ -7,6 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { navigate } from "@/lib/navigation";
+import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
 import type { SubscriptionValueType } from "@/modules/orders/types/orders.types";
 import { formatDateMMDDYYYY } from "@/utils/date.utils";
 import { capitalizeFirstLetter } from "@/utils/utils";
@@ -22,6 +24,14 @@ export default function SubscriptionCard({
     typeof tx === "string"
       ? "Not populated"
       : tx?.metadata?.label ?? "No label";
+
+  const { setSubscription } = useSubscriptionStore();
+
+  const handleDetailClick = () => {
+    setSubscription(subscription);
+
+    navigate(`/my-orders/${subscription._id}`);
+  };
 
   return (
     <Card key={subscription._id} className="font-body text-black px-4 py-5">
@@ -62,7 +72,13 @@ export default function SubscriptionCard({
         </div>
       </CardContent>
       <CardFooter className="border-none">
-        <Button data-testid="sub-detail-btn" type="button" size="sm">
+        <Button
+          data-testid="sub-detail-btn"
+          type="button"
+          size="sm"
+          onClick={handleDetailClick}
+          className="cursor-pointer"
+        >
           Details
         </Button>
       </CardFooter>

@@ -89,3 +89,9 @@ export type GetCustomerSubscriptionReturnedRes = z.infer<
 export type SubscriptionValueType = z.infer<
   typeof GetCustomerSubscriptionSchema
 >;
+
+export interface TransformedOrder {
+  day: number;
+  date: string;
+  status: string;
+}

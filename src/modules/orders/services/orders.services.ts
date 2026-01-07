@@ -39,9 +39,9 @@ export class OrderService {
 
   getOrderSubscriptionService = (
     subscriptionId: string
-  ): Promise<OrdersSubscriptionReturnecRes> => {
-    return apiClient.get<OrdersSubscriptionReturnecRes>(
-      `${this.orderBasePath}/${subscriptionId}/list`
+  ): Promise<OrdersSubscriptionReturnecRes[]> => {
+    return apiClient.get<OrdersSubscriptionReturnecRes[]>(
+      `${this.orderBasePath}/get-orders/${subscriptionId}/list`
     );
   };
 }

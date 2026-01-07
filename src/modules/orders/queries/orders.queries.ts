@@ -44,9 +44,9 @@ export const useGetAllCustomerSubscription = (userId: string) => {
   });
 };
 
-export const useGetOrderSubscriptionService = (subscriptionId: string) => {
-  return useQuery<OrdersSubscriptionReturnecRes, Error>({
-    queryKey: orderKeys.order.lists(),
+export const useGetOrderSubscription = (subscriptionId: string) => {
+  return useQuery<OrdersSubscriptionReturnecRes[], Error>({
+    queryKey: orderKeys.order.subscription(subscriptionId),
     queryFn: () => orderService.getOrderSubscriptionService(subscriptionId),
     enabled: !!subscriptionId,
     staleTime: 1000 * 60 * 3,

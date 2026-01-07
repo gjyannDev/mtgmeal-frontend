@@ -19,5 +19,7 @@ export const orderKeys = {
     details: () => [...orderKeys.order.all(), "detail"] as const,
 
     detail: (id: string) => [...orderKeys.order.details(), id] as const,
+
+    subscription: (id: string) => ["order", "subscription", id],
   },
 };

@@ -1,16 +1,10 @@
-import type { OrderTableData } from "@/modules/orders/orders.schema";
-import type { DailyKitchenViewTableData } from "../types/orders.types";
-
-export const formatDeliveryType = (type?: string) => {
-  switch (type) {
-    case "local_delivery":
-      return "Local Delivery";
-    case "store_pickup":
-      return "Store Pickup";
-    default:
-      return undefined;
-  }
-};
+import { formatDeliveryType } from "@/utils/utils";
+import type {
+  DailyKitchenViewTableData,
+  OrdersSubscriptionReturnecRes,
+  OrderTableData,
+  TransformedOrder,
+} from "../types/orders.types";
 
 export const transformedDKVOrdersTableData = (
   data: OrderTableData[]
@@ -30,3 +24,13 @@ export const transformedDKVOrdersTableData = (
     deliveryArea: item.deliveryArea,
   }));
 };
+
+export function transformOrdersSubscriptionData(
+  data: OrdersSubscriptionReturnecRes[]
+): TransformedOrder[] {
+  return data.map((order, idx) => ({
+    day: idx + 1,
+    date: new Date(order.deliveryDate).toLocaleDateString("en-US"), // Format as MM/DD/YYYY
+    status: order.orderStatus,
+  }));
+}
