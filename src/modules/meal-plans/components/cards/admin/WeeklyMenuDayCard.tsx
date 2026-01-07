@@ -64,7 +64,7 @@ export default function WeeklyMenuDayCard({
             <div className="p-4.5 border-b sticky top-0 bg-background z-10">
               <SheetHeader className="flex flex-col gap-0">
                 <SheetTitle className="text-lg font-display">
-                  Edit / Add Meal
+                  {`Edit / Add Meal for ${format(new Date(date), "EEEE")}`}
                 </SheetTitle>
                 <SheetDescription className="text-sm text-black-secondary font-body">
                   Select meal for the certain day of the week.

@@ -98,7 +98,7 @@ export default function HeaderNavigation() {
                       asChild
                       className={`${navigationMenuTriggerStyle()} no-bg`}
                     >
-                      <Link to="/">My Orders</Link>
+                      <Link to="/my-orders">My Orders</Link>
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 )}
