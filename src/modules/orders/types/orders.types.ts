@@ -86,3 +86,6 @@ export type SubscriptionReturnedData = z.infer<
 export type GetCustomerSubscriptionReturnedRes = z.infer<
   typeof GetCustomerSubscriptionSchema
 >;
+export type SubscriptionValueType = z.infer<
+  typeof GetCustomerSubscriptionSchema
+>;

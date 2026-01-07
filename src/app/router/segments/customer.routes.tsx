@@ -102,7 +102,7 @@ export const customerRoutes: RouteObject = {
           path: "my-orders",
           lazy: async () => ({
             Component: (
-              await import("@/modules/meal-plans/pages/customer/MyOrdersPage")
+              await import("@/modules/orders/pages/customer/MyOrdersPage")
             ).default,
           }),
         },

@@ -31,8 +31,8 @@ export class OrderService {
 
   getAllCustomerSubscriptionService = (
     userId: string
-  ): Promise<GetCustomerSubscriptionReturnedRes> => {
-    return apiClient.get<GetCustomerSubscriptionReturnedRes>(
+  ): Promise<GetCustomerSubscriptionReturnedRes[]> => {
+    return apiClient.get<GetCustomerSubscriptionReturnedRes[]>(
       `${this.orderBasePath}/get-subscriptions/${userId}/list`
     );
   };

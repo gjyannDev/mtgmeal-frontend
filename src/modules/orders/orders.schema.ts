@@ -1,5 +1,5 @@
 import { OrderStatusEnum } from "@/modules/orders/types/orders.types";
-import { ObjectIdStringSchema } from "@/schema/common.schema";
+import { AddressSchema, ObjectIdStringSchema } from "@/schema/common.schema";
 import z from "zod";
 
 export const SubscriptionStatusEnum = {
@@ -78,9 +78,17 @@ export const OrderSchema = z.object({
   meals: z.array(OrderMealSchema).default([]),
 });
 
-export const SaleTransactionPopulatedSchema = z.object({
+export const SaleTransactionPopulatedOrderSchema = z.object({
   _id: ObjectIdStringSchema,
   customerName: z.string().optional(),
+});
+
+export const SaleTransactionPopulatedSubSchema = z.object({
+  _id: ObjectIdStringSchema,
+  metadata: z.object({
+    label: z.string(),
+    address: AddressSchema,
+  }),
 });
 
 export const UpdateOrderDtoSchema = OrderSchema.partial();
@@ -88,7 +96,7 @@ export const UpdateOrderDtoSchema = OrderSchema.partial();
 export const OrderReturnedSchema = OrderSchema.extend({
   saleTransactionId: z.union([
     ObjectIdStringSchema,
-    SaleTransactionPopulatedSchema,
+    SaleTransactionPopulatedOrderSchema,
   ]),
   _id: z.string(),
   createdAt: z.string(),
@@ -161,7 +169,7 @@ export const UpdateSubscriptionDtoSchema = SubscriptionSchema.partial();
 export const SubscriptionReturnedSchema = SubscriptionSchema.extend({
   saleTransactionId: z.union([
     ObjectIdStringSchema,
-    SaleTransactionPopulatedSchema,
+    SaleTransactionPopulatedSubSchema,
   ]),
   _id: z.string(),
   createdAt: z.string(),

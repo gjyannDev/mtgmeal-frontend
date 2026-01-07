@@ -36,7 +36,7 @@ export const useGetDKVOrdersTableData = (
 };
 
 export const useGetAllCustomerSubscription = (userId: string) => {
-  return useQuery<GetCustomerSubscriptionReturnedRes, Error>({
+  return useQuery<GetCustomerSubscriptionReturnedRes[], Error>({
     queryKey: orderKeys.order.lists(),
     queryFn: () => orderService.getAllCustomerSubscriptionService(userId),
     enabled: !!userId,
