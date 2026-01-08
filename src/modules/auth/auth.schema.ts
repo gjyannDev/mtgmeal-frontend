@@ -47,3 +47,8 @@ export const resetPasswordSchema = signUpSchema
   .extend({
     newPassword: passwordSchema,
   });
+
+export const ResetPasswordSelfServiceSchema = z.object({
+  currentPassword: passwordSchema,
+  newPassword: passwordSchema,
+});

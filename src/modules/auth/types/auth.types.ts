@@ -1,9 +1,13 @@
 import type { UserRole } from "@/modules/user/types/user.types";
 import z from "zod";
-import type { signInSchema, signUpSchema } from "../auth.schema";
+import type {
+  ResetPasswordSelfServiceSchema,
+  signInSchema,
+  signUpSchema,
+} from "../auth.schema";
 
-type SignInValues = z.Infer<typeof signInSchema>
-type SignUpValues = z.infer<typeof signUpSchema>
+type SignInValues = z.Infer<typeof signInSchema>;
+type SignUpValues = z.infer<typeof signUpSchema>;
 
 export type AuthValues = SignInValues &
   Partial<Pick<SignUpValues, "confirmPassword">>;
@@ -45,3 +49,7 @@ export type ChangePasswordSelfServiceParams = {
   currentPassword: string;
   newPassword: string;
 };
+
+export type ResetPasswordSerlfServiceFormValues = z.infer<
+  typeof ResetPasswordSelfServiceSchema
+>;
