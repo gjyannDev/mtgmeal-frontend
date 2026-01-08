@@ -5,10 +5,10 @@ import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png"
 import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
 import PreferencesDetaisPage from "@/modules/user/components/profile/PreferencesDetaisPage";
 import SecurityDetailsPage from "@/modules/user/components/profile/SecurityDetailsPage";
-import { useAuthUser } from "@/modules/user/queries/user.queries";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function UserProfilePage() {
-  const { data: user } = useAuthUser();
+  const { user } = useAuthUserStore();
 
   const tab_props = [
     { key: "profile", value: "profile", label: "Account Details" },
@@ -43,7 +43,7 @@ export default function UserProfilePage() {
         </TabsList>
 
         <TabsContent value="profile">
-          <CustomerDetailsPage data={user} />
+          {user && <CustomerDetailsPage data={user} />}
         </TabsContent>
         <TabsContent value="preferences">
           <PreferencesDetaisPage />

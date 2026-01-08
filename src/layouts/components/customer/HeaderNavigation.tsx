@@ -10,12 +10,12 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
-import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { UserRoleEnum } from "@/modules/user/types/user.types";
 import { SmartHeader } from "@/my-components/SmartHeader";
 import { Menu, ShoppingBag, User } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function HeaderNavigation() {
   const meal_plans = [
@@ -31,7 +31,7 @@ export default function HeaderNavigation() {
     },
   ];
 
-  const { data: user } = useAuthUser();
+  const { user } = useAuthUserStore();
   return (
     <SmartHeader>
       <header className="top-0 z-50 main-container py-16 md:sticky md:bg-background">

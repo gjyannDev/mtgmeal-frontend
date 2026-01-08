@@ -9,7 +9,7 @@ export interface RoleGuardParams {
 }
 
 export interface CustomerDetailsTypes {
-  data: AuthUser | undefined;
+  data: UserReturnedData;
 }
 
 export type AuthUser = {

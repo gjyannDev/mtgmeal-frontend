@@ -26,7 +26,7 @@ export default function UserHoverDropDown() {
     clearSelection();
     clearSubscription();
     signOut();
-    navigate("/");
+    navigate("/signin");
   };
 
   return (

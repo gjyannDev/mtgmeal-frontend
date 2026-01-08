@@ -1,9 +1,9 @@
 import SubscriptionCard from "@/modules/orders/components/cards/SubscriptionCard";
 import { useGetAllCustomerSubscription } from "@/modules/orders/queries/orders.queries";
-import { useAuthUser } from "@/modules/user/queries/user.queries";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function MyOrdersPage() {
-  const { data: user } = useAuthUser();
+  const { user } = useAuthUserStore();
   const { data: subscriptions } = useGetAllCustomerSubscription(
     user?._id ?? ""
   );

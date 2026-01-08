@@ -30,16 +30,14 @@ import {
 } from "@/modules/dashboard/config/admin-navigation.config";
 import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
 import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
-import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 export function AppSidebar() {
-  const { data: user } = useAuthUser();
   const { mutate: signOut } = useSignout();
-  const { clearUser } = useAuthUserStore();
+  const { clearUser, user } = useAuthUserStore();
   const { clearSelection } = useCheckoutSelectionStore();
   const { clearSubscription } = useSubscriptionStore();
 

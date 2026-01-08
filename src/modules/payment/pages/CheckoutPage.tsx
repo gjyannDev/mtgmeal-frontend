@@ -17,7 +17,6 @@ import {
   useGetAllDeliveryArea,
   useGetDefaultAddress,
 } from "@/modules/user/queries/address.queries";
-import { useAuthUser } from "@/modules/user/queries/user.queries";
 import {
   DeliveryAreaSchema,
   type AddressFormValues,
@@ -35,6 +34,7 @@ import {
 import { toast } from "sonner";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -50,7 +50,8 @@ export default function CheckoutPage() {
     mutate: createCheckoutSession,
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
-  const { data: user } = useAuthUser();
+  const { user } = useAuthUserStore();
+
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
 
