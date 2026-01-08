@@ -1,0 +1,28 @@
+import React from "react";
+
+interface EmptyStateSmallProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+  className?: string;
+}
+
+export function EmptyStateSmallPage({
+  icon,
+  title,
+  description,
+  children,
+  className = "",
+}: EmptyStateSmallProps) {
+  return (
+    <div className={`flex flex-col items-center justify-center gap-12 rounded-md border border-dashed p-24 text-center ${className}`}>
+      <div>{icon}</div>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-display text-lg">{title}</h3>
+        <p className="text-sm text-black-secondary max-w-[360px]">{description}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
