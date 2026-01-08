@@ -4,6 +4,10 @@ import type {
   SignInParams,
   SignUpParams,
 } from "../types/auth.types";
+import type {
+  ChangePasswordSelfServiceParams,
+  ResetPasswordByUserIdParams,
+} from "../types/auth.types";
 import type { UserReturnedData } from "@/modules/user/types/user.types";
 
 export const userSignIn = async ({ email, password }: SignInParams) => {
@@ -65,5 +69,28 @@ export const adminSignIn = async ({ email, password }: SignInParams) => {
   return apiClient.post<UserReturnedData, typeof params>(
     "/auth/admin/signin",
     params
+  );
+};
+
+export const resetPasswordByUserId = async ({
+  userId,
+  password,
+}: ResetPasswordByUserIdParams) => {
+  const body = { password };
+  return apiClient.patch<{ reset: boolean }, typeof body>(
+    `/auth/password/reset/${userId}`,
+    body
+  );
+};
+
+export const changePasswordSelfService = async ({
+  userId,
+  currentPassword,
+  newPassword,
+}: ChangePasswordSelfServiceParams) => {
+  const body = { currentPassword, newPassword };
+  return apiClient.patch<{ reset: boolean }, typeof body>(
+    `/auth/password/change/${userId}`,
+    body
   );
 };

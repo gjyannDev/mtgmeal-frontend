@@ -34,3 +34,14 @@ export interface ResetPasswordResponse {
 }
 
 export type ResetPasswordParams = ResetPasswordResponse;
+
+export type ResetPasswordByUserIdParams = {
+  userId: string;
+  password: string;
+};
+
+export type ChangePasswordSelfServiceParams = {
+  userId: string;
+  currentPassword: string;
+  newPassword: string;
+};
