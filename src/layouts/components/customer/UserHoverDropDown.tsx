@@ -9,13 +9,22 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { navigate } from "@/lib/navigation";
 import { useSignout } from "@/modules/auth/hooks/auth.hooks";
+import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { LogOutIcon, User } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function UserHoverDropDown() {
   const { mutate: signOut } = useSignout();
+  const { clearUser } = useAuthUserStore();
+  const { clearSelection } = useCheckoutSelectionStore();
+  const { clearSubscription } = useSubscriptionStore();
 
   const handleSignOut = () => {
+    clearUser();
+    clearSelection();
+    clearSubscription();
     signOut();
     navigate("/");
   };
