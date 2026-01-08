@@ -97,6 +97,7 @@ export default function CheckoutPage() {
 
   const handleConfirmPayment = () => {
     if (isMealPlanEmpty) return;
+    if (!getDefaultAddress) return;
 
     const selectedDeliveryAreaDetails = {
       deliveryFee: selectedDeliveryFee,

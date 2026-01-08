@@ -1,32 +1,43 @@
-import api from "@/app/config/axios.client";
-import type { AddressFormValues } from "../user.schema";
+import { apiClient } from "@/app/api/api.client";
+import type {
+  AddressReturnedData,
+  CreateAddressDto,
+  DeliveryAreaValues,
+} from "../user.schema";
 
-export const createAddressService = async (data: AddressFormValues) => {
-  const res = await api.post("/user/post-address", data);
+class AddressService {
+  private readonly basepath = "/user";
 
-  return res.data;
-};
+  createAddressService = async (
+    data: CreateAddressDto
+  ): Promise<AddressReturnedData> => {
+    return apiClient.post<AddressReturnedData>(
+      `${this.basepath}/post-address`,
+      data
+    );
+  };
 
-export const getAllAddressService = async () => {
-  const res = await api.get("/user/get-all-address");
+  getAllAddressService = async (): Promise<AddressReturnedData[]> => {
+    return apiClient.get<AddressReturnedData[]>(
+      `${this.basepath}/get-all-address`
+    );
+  };
 
-  return res.data;
-};
+  getDefaultAddressService = async (): Promise<AddressReturnedData> => {
+    return apiClient.get<AddressReturnedData>(`${this.basepath}/get-address`);
+  };
 
-export const getDefaultAddressService = async () => {
-  const res = await api.get("/user/get-address");
+  setDefaultAddressService = async (
+    addressId: string
+  ): Promise<AddressReturnedData> => {
+    return apiClient.patch<AddressReturnedData>(
+      `${this.basepath}/set-default-address/${addressId}`
+    );
+  };
 
-  return res.data;
-};
+  getAllDeliveryAreaService = async (): Promise<DeliveryAreaValues[]> => {
+    return apiClient.get<DeliveryAreaValues[]>(`${this.basepath}/get-all-area`);
+  };
+}
 
-export const setDefaultAddressService = async (addressId: string) => {
-  const res = await api.patch(`/user/set-default-address/${addressId}`);
-
-  return res.data;
-};
-
-export const getAllDeliveryArea = async () => {
-  const res = await api.get("/user/get-all-area");
-
-  return res.data;
-};
+export const addressService = new AddressService();

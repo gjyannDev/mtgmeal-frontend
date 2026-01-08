@@ -17,6 +17,29 @@ export const AddressSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),
 });
 
+export const UpdateAddressDtoSchema = AddressSchema.partial();
+
+export const AddressReturnedSchema = AddressSchema.extend({
+  _id: ObjectIdStringSchema,
+  createdAt: DateSchema,
+  updatedAt: DateSchema,
+});
+
+export const PaginatedAddressSchema = z.object({
+  rows: z.array(AddressReturnedSchema),
+  totalCount: z.number(),
+});
+
+export type PaginatedAddressTableResponse = z.infer<
+  typeof PaginatedAddressSchema
+>;
+export type AddressRawData = z.infer<typeof AddressReturnedSchema>;
+export type AddressTableData = z.infer<typeof AddressReturnedSchema>;
+export type AddressFormValues = z.infer<typeof AddressSchema>;
+export type CreateAddressDto = z.output<typeof AddressSchema>;
+export type UpdateAddressDto = z.output<typeof UpdateAddressDtoSchema>;
+export type AddressReturnedData = z.infer<typeof AddressReturnedSchema>;
+
 //Delivery Area Zod Schema
 export const DeliveryAreaSchema = z.object({
   _id: z.string().nonempty(),
@@ -28,7 +51,6 @@ export const DeliveryAreaWithId = DeliveryAreaSchema.extend({
   _id: z.string().nonempty().min(1, "Id is required."),
 });
 
-export type AddressFormValues = z.infer<typeof AddressSchema>;
 export type DeliveryAreaValues = z.infer<typeof DeliveryAreaWithId>;
 
 //User Zod Schema

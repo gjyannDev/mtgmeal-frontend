@@ -9,6 +9,7 @@ import { BikeIcon, CalendarIcon } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
+import { tabTriggerClass } from "@/constants/classNames";
 
 export default function DailyKitcheViewPage() {
   const form = useForm({
@@ -57,7 +58,7 @@ export default function DailyKitcheViewPage() {
             <TabsTrigger
               key="todayView"
               value="todayView"
-              className="p-0 border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-primary transition-colors rounded-none"
+              className={tabTriggerClass}
             >
               <CalendarIcon />
               Today View
@@ -65,7 +66,7 @@ export default function DailyKitcheViewPage() {
             <TabsTrigger
               key="deliveryBoard"
               value="deliveryBoard"
-              className="p-0 border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-primary transition-colors rounded-none"
+              className={tabTriggerClass}
             >
               <BikeIcon />
               Delivery Board

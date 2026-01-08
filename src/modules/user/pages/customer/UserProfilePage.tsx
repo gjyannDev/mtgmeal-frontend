@@ -1,9 +1,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Item } from "@/components/ui/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { tabTriggerClass } from "@/constants/classNames";
 import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
 import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
-import PreferencesDetaisPage from "@/modules/user/components/profile/PreferencesDetaisPage";
+import PreferencesDetailsPage from "@/modules/user/components/profile/PreferencesDetailsPage";
 import SecurityDetailsPage from "@/modules/user/components/profile/SecurityDetailsPage";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
@@ -33,10 +34,14 @@ export default function UserProfilePage() {
           </div>
         </Item>
       </div>
-      <Tabs className="my-24" defaultValue="profile">
-        <TabsList className="bg-transparent flex justify-between">
+      <Tabs className="my-12" defaultValue="profile">
+        <TabsList className="bg-transparent flex flex-row gap-24">
           {tab_props.map((tab) => (
-            <TabsTrigger key={tab.key} value={tab.value} className="text-black">
+            <TabsTrigger
+              key={tab.key}
+              value={tab.value}
+              className={tabTriggerClass}
+            >
               {tab.label}
             </TabsTrigger>
           ))}
@@ -46,7 +51,7 @@ export default function UserProfilePage() {
           {user && <CustomerDetailsPage data={user} />}
         </TabsContent>
         <TabsContent value="preferences">
-          <PreferencesDetaisPage />
+          <PreferencesDetailsPage />
         </TabsContent>
         <TabsContent value="security">
           <SecurityDetailsPage />
