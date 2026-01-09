@@ -9,7 +9,10 @@ import { Label } from "@/components/ui/label";
 import AddressCard from "@/modules/user/components/cards/AddressCard";
 import { useGetDefaultAddress } from "@/modules/user/queries/address.queries";
 import type { CustomerDetailsTypes } from "@/modules/user/types/user.types";
+import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
+import { MapPin } from "lucide-react";
 
+//TODO: add a button to set default address, it will open a sheet that contain address cards and in there you can set the default address
 export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
   const { data: defaultAddress } = useGetDefaultAddress();
 
@@ -33,7 +36,15 @@ export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
             <Label htmlFor="email" className="text-md text-muted-foreground">
               Address
             </Label>
-            {defaultAddress && <AddressCard address={defaultAddress} />}
+            {defaultAddress ? (
+              <AddressCard address={defaultAddress} />
+            ) : (
+              <EmptyStateSmallPage
+                icon={<MapPin size={24} />}
+                title="No Default Address"
+                description="Please set a default adddress. This is needed to ensure that billing information is filled."
+              />
+            )}
           </div>
         </div>
       </CardContent>
