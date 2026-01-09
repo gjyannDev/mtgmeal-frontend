@@ -19,7 +19,7 @@ import {
 } from "@/modules/user/queries/address.queries";
 import {
   DeliveryAreaSchema,
-  type AddressFormValues,
+  type AddressReturnedData,
   type DeliveryAreaValues,
 } from "@/modules/user/user.schema";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { formatDeliveryType } from "@/utils/utils";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -173,7 +174,7 @@ export default function CheckoutPage() {
                     <p className="text-xs text-black-secondary">
                       Delivery:{" "}
                       <span className="font-medium text-foreground">
-                        {meal.deliveryType}
+                        {formatDeliveryType(meal.deliveryType)}
                       </span>
                     </p>
                     <p className="text-xs text-black-secondary">
@@ -237,7 +238,7 @@ export default function CheckoutPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
-            {getAllAddress?.map((item: AddressFormValues, index: number) => (
+            {getAllAddress?.map((item: AddressReturnedData, index: number) => (
               <AddressCard key={index} address={item} />
             ))}
 
@@ -253,7 +254,10 @@ export default function CheckoutPage() {
                   Add new address
                 </Button>
               </SheetTrigger>
-              <AddressDetailsForm onClose={() => setOpen(false)} />
+              <AddressDetailsForm
+                onClose={() => setOpen(false)}
+                mode="create"
+              />
             </Sheet>
           </CardContent>
         </Card>

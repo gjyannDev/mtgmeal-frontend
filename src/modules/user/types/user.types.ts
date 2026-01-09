@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { AddressFormValues, UserReturnedSchema } from "../user.schema";
+import type { AddressReturnedData, UserReturnedSchema } from "../user.schema";
 
 export type UserRole = "customer" | "admin" | "rider";
 
@@ -29,7 +29,7 @@ export const UserRoleEnum = {
 } as const;
 
 export interface DefaultAddressCardProps {
-  address: AddressFormValues;
+  address: AddressReturnedData;
 }
 
 export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];

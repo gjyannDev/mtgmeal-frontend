@@ -12,27 +12,56 @@ import { CheckBoxFieldWithDescription } from "@/my-components/form/CheckBoxField
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { useCreateAddress } from "../../queries/address.queries";
-import { AddressSchema, type AddressFormValues } from "../../user.schema";
+import { useEffect } from "react";
+import {
+  useCreateAddress,
+  useUpdateAddress,
+} from "../../queries/address.queries";
+import {
+  AddressSchema,
+  UpdateAddressDtoSchema,
+  type AddressReturnedData,
+  type CreateAddressDto,
+  type UpdateAddressDto,
+} from "../../user.schema";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { formatAddress } from "@/utils/utils";
 
 export type AddressDetailsParams = {
   onClose: () => void;
+  mode: "create" | "edit";
+  initialData?: AddressReturnedData;
 };
 
-export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
-  const form = useForm({
-    resolver: zodResolver(AddressSchema),
+export default function AddressDetailsForm({
+  onClose,
+  mode,
+  initialData,
+}: AddressDetailsParams) {
+  const isEditMode = mode === "edit";
+  const sheetTitle = isEditMode ? "Edit Address" : "Add New Address";
+  const sheetDescription = isEditMode
+    ? "Input new details for the address"
+    : " Add a new address for the billing information";
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Address",
+    onClose,
+  });
+
+  const form = useForm<CreateAddressDto | UpdateAddressDto>({
+    resolver: zodResolver(isEditMode ? UpdateAddressDtoSchema : AddressSchema),
     defaultValues: {
-      fullName: "",
-      email: "",
-      phone: "",
-      line1: "",
-      city: "",
-      state: "",
-      postalCode: "",
-      country: "",
-      isDefault: false,
+      fullName: initialData?.fullName ?? "",
+      email: initialData?.email ?? "",
+      phone: initialData?.phone ?? "",
+      line1: initialData?.line1 ?? "",
+      line2: initialData?.line2 ?? "",
+      city: initialData?.city ?? "",
+      state: initialData?.state ?? "",
+      postalCode: initialData?.postalCode ?? "",
+      country: initialData?.country ?? "",
+      isDefault: initialData?.isDefault ?? false,
     },
   });
 
@@ -45,38 +74,45 @@ export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
   } = form;
 
   const { mutate: createAddress } = useCreateAddress();
+  const { mutate: updateAddress } = useUpdateAddress();
 
-  const handleOnSubmit = (data: AddressFormValues) => {
-    console.log(data);
-    createAddress(data, {
-      onSuccess: async () => {
-        toast.success("Address Created", {
-          description: `Address has been successfully created.`,
-        });
-        onClose();
-        reset();
-      },
-      onError: () => {
-        toast.error("Creation Failed", {
-          description:
-            "The address could not be created. Please try again or check the required fields.",
-        });
-      },
-    });
+  const handleOnSubmit = (data: CreateAddressDto | UpdateAddressDto) => {
+    if (isEditMode && initialData?._id) {
+      updateAddress(
+        { formValues: data as UpdateAddressDto, addressId: initialData._id },
+        buildCallbacks("update", formatAddress({ ...initialData, ...data }))
+      );
+      return;
+    }
+
+    createAddress(
+      data as CreateAddressDto,
+      buildCallbacks("create", formatAddress(data as CreateAddressDto))
+    );
   };
 
+  useEffect(() => {
+    if (!isEditMode || !initialData) return;
+    reset({
+      fullName: initialData.fullName ?? "",
+      email: initialData.email ?? "",
+      phone: initialData.phone ?? "",
+      line1: initialData.line1 ?? "",
+      line2: initialData.line2 ?? "",
+      city: initialData.city ?? "",
+      state: initialData.state ?? "",
+      postalCode: initialData.postalCode ?? "",
+      country: initialData.country ?? "",
+      isDefault: initialData.isDefault ?? false,
+    });
+  }, [isEditMode, initialData, reset]);
+
   return (
-    <SheetContent
-      className="
-        p-5
-        h-full w-full max-w-none rounded-none
-        md:h-auto md:w-auto md:max-w-sm
-      "
-    >
-      <SheetHeader className="items-start text-left">
-        <SheetTitle className="text-left text-xl">Add New Address</SheetTitle>
+    <SheetContent className="p-16 flex flex-col">
+      <SheetHeader className="flex flex-col gap-0">
+        <SheetTitle className="text-lg font-display">{sheetTitle}</SheetTitle>
         <SheetDescription className="text-sm">
-          Add a new address for the billing information
+          {sheetDescription}
         </SheetDescription>
       </SheetHeader>
 
@@ -84,7 +120,7 @@ export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
         <form onSubmit={handleSubmit(handleOnSubmit)}>
           <FieldSet>
             <FieldGroup className="flex gap-12">
-              <h2 className="text-base text-secondary-black">
+              <h2 className="font-display text-base text-secondary-black">
                 Contact Information
               </h2>
               {/* Full name */}
@@ -117,7 +153,7 @@ export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
               />
             </FieldGroup>
             <FieldGroup className="flex gap-12">
-              <h2 className="text-base text-secondary-black">
+              <h2 className="font-display text-base text-secondary-black">
                 Shipping Address
               </h2>
 

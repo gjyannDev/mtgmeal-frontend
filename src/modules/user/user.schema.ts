@@ -13,7 +13,7 @@ export const AddressSchema = z.object({
   postalCode: z.string().nonempty({ message: "Postal code is required" }),
   country: z.string().nonempty({ message: "Country is required" }),
   phone: z.string().optional(),
-  isDefault: z.boolean().optional().default(false),
+  isDefault: z.boolean(),
   email: z.string().email({ message: "Invalid email address" }),
 });
 
@@ -37,6 +37,7 @@ export type AddressRawData = z.infer<typeof AddressReturnedSchema>;
 export type AddressTableData = z.infer<typeof AddressReturnedSchema>;
 export type AddressFormValues = z.infer<typeof AddressReturnedSchema>;
 export type CreateAddressDto = z.output<typeof AddressSchema>;
+export type AddressFormValueType = z.output<typeof AddressSchema>;
 export type UpdateAddressDto = z.output<typeof UpdateAddressDtoSchema>;
 export type AddressReturnedData = z.infer<typeof AddressReturnedSchema>;
 

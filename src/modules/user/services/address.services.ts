@@ -3,6 +3,7 @@ import type {
   AddressReturnedData,
   CreateAddressDto,
   DeliveryAreaValues,
+  UpdateAddressDto,
 } from "../user.schema";
 
 class AddressService {
@@ -37,6 +38,16 @@ class AddressService {
 
   getAllDeliveryAreaService = async (): Promise<DeliveryAreaValues[]> => {
     return apiClient.get<DeliveryAreaValues[]>(`${this.basepath}/get-all-area`);
+  };
+
+  updateAddressService = async (
+    data: UpdateAddressDto,
+    addressId: string
+  ): Promise<AddressReturnedData> => {
+    return apiClient.patch<AddressReturnedData>(
+      `${this.basepath}/address/${addressId}`,
+      data
+    );
   };
 }
 
