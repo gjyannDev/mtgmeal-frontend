@@ -16,6 +16,9 @@ import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 
 type SelectionForm = Record<string, boolean>;
 
+//TODO: if payment is successfull clear the cart that been used
+//TODO: if customer try to add to order that have the same details then don't add it on the cart
+//TODO: add cart for guest, then sync when they signed in
 export default function YourCartPage() {
   const { cart, removeCart } = useUserCart();
   const setMealPlanSelection = useCheckoutSelectionStore(

@@ -16,6 +16,7 @@ import { Menu, ShoppingBag, User } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { useUserCart } from "@/modules/meal-plans/stores/use-user-cart";
 
 export default function HeaderNavigation() {
   const meal_plans = [
@@ -32,6 +33,8 @@ export default function HeaderNavigation() {
   ];
 
   const { user } = useAuthUserStore();
+  const { cart } = useUserCart();
+
   return (
     <SmartHeader>
       <header className="top-0 z-50 main-container py-16 md:sticky md:bg-background">
@@ -112,8 +115,16 @@ export default function HeaderNavigation() {
             </div>
             <div className="hidden lg:flex items-center gap-2">
               <div className="flex gap-2">
-                <Link to="/your-cart">
+                <Link to="/your-cart" className="relative">
                   <ShoppingBag />
+                  {cart.length > 0 && (
+                    <span
+                      aria-label={`${cart.length} items in cart`}
+                      className="absolute -top-2 -right-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-primary-foreground"
+                    >
+                      {cart.length}
+                    </span>
+                  )}
                 </Link>
                 {user?.role === UserRoleEnum.customer ? (
                   <UserHoverDropDown />
