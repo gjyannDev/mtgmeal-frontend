@@ -116,6 +116,14 @@ export const customerRoutes: RouteObject = {
             ).default,
           }),
         },
+        {
+          path: "/your-cart",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/meal-plans/pages/customer/YourCartPage")
+            ).default,
+          }),
+        },
       ],
     },
   ],

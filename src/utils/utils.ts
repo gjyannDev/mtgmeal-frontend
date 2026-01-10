@@ -1,3 +1,4 @@
+import type { MealPlanHashInput } from "@/modules/meal-plans/types/meal.plan.types";
 import type { AddressSchema } from "@/schema/common.schema";
 import type z from "zod";
 
@@ -37,4 +38,41 @@ export function formatAddress(address?: Partial<Address>): string {
   ]
     .filter(Boolean)
     .join(", ");
+}
+
+export const formatPeso = (amount: number) => {
+  return new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP",
+    minimumFractionDigits: 2,
+  }).format(amount);
+};
+
+export async function generateMealPlanHash(
+  input: MealPlanHashInput
+): Promise<string> {
+  const { mealPlanName, days, mealPlanStartDate } = input;
+
+  const normalizedDate =
+    mealPlanStartDate instanceof Date
+      ? mealPlanStartDate.toISOString().split("T")[0]
+      : mealPlanStartDate;
+
+  const rawData = [
+    mealPlanName.trim().toLowerCase(),
+    days.trim().toLowerCase(),
+    normalizedDate,
+  ].join("|");
+
+  const encoder = new TextEncoder();
+  const data = encoder.encode(rawData);
+
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+  return hashArray.map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function generateUUID(): string {
+  return crypto.randomUUID();
 }

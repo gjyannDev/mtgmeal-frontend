@@ -112,7 +112,9 @@ export default function HeaderNavigation() {
             </div>
             <div className="hidden lg:flex items-center gap-2">
               <div className="flex gap-2">
-                <ShoppingBag />
+                <Link to="/your-cart">
+                  <ShoppingBag />
+                </Link>
                 {user?.role === UserRoleEnum.customer ? (
                   <UserHoverDropDown />
                 ) : (

@@ -14,6 +14,8 @@ import {
 import { useGetAllMealPlanCategoryById } from "../../queries/meal.plan.queries";
 import { useCheckoutSelectionStore } from "../../stores/plan-selection.store";
 import type { MealPlanOption } from "../../types/meal.plan.types";
+import { useUserCart } from "@/modules/meal-plans/stores/use-user-cart";
+import { generateUUID } from "@/utils/utils";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
@@ -21,6 +23,7 @@ export default function MealPlanDetailsPage() {
   const setMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.setMealPlanSelection
   );
+  const { setCart } = useUserCart();
 
   const defaultOption = mealPlan?.options[0];
   const defaultDays = mealPlan?.dayBundles[0];
@@ -60,13 +63,13 @@ export default function MealPlanDetailsPage() {
 
   const handleOnSubmit = (values: MealPlanSelectionFormValues) => {
     if (!mealPlan) return;
-
     const option = mealPlan.options.find((o) => o.label === values.optionLabel);
     if (!option) return;
 
     const priceObj = option.pricesPerBundle.find(
       (pb) => pb.days === values.days
     );
+
     if (!priceObj) return;
 
     const payload = {
@@ -84,6 +87,41 @@ export default function MealPlanDetailsPage() {
 
     navigate("/payment/checkout");
   };
+
+  const onAddToCart = (values: MealPlanSelectionFormValues) => {
+    if (!mealPlan) return;
+
+    const option = mealPlan.options.find((o) => o.label === values.optionLabel);
+    if (!option) return;
+
+    const priceObj = option.pricesPerBundle.find(
+      (pb) => pb.days === values.days
+    );
+    if (!priceObj) return;
+
+    const hash = generateUUID();
+
+    const payload = {
+      id: hash,
+      mealPlanId: mealPlan._id,
+      mealPlanName: mealPlan.mealPlanName,
+      optionLabel: values.optionLabel,
+      days: values.days,
+      calories: option.calories,
+      mealsPerDay: option.mealsPerDay,
+      unitPrice: priceObj.price,
+      quantity: 1,
+      imageUrl: mealPlan.thumbnailImages[0].url,
+      deliveryWindow: values.deliveryWindow,
+      deliveryType: values.deliveryType,
+      label: values.label,
+      startDate: values.startDate,
+    };
+
+    setCart(payload);
+  };
+
+  const handleSetCart = handleSubmit(onAddToCart);
 
   //TODO: Add a condition when loading is still true and show skeleton if true
 
@@ -314,7 +352,12 @@ export default function MealPlanDetailsPage() {
 
             {/* Action Buttons */}
             <div className="flex gap-2 mt-40 mb-56">
-              <Button type="button" size="sm" className="flex-3">
+              <Button
+                type="button"
+                size="sm"
+                className="flex-3"
+                onClick={handleSetCart}
+              >
                 Add to Order
               </Button>
 
