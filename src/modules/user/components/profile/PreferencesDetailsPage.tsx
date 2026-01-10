@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default function PreferencesDetaisPage() {
+export default function PreferencesDetailsPage() {
   return (
     <Card className="border-sm">
       <CardHeader>

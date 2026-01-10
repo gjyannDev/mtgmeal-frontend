@@ -6,9 +6,9 @@ import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { useGetDKVOrdersTableData } from "../../hooks/orders.hooks";
-import type { DKVTableFilterValueTypes } from "../../orders.schema";
+import { useGetDKVOrdersTableData } from "../../queries/orders.queries";
 import { kitchenViewColumns } from "../table/kitchen-view.columns";
+import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 
 export default function TodayViewTab() {
   const {

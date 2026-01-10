@@ -8,3 +8,12 @@ export const DateSchema = z
 export const ObjectIdStringSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID");
+
+export const AddressSchema = z.object({
+  city: z.string(),
+country: z.string(),
+  line1: z.string(),
+  line2: z.string(),
+  postal_code: z.string(),
+  state: z.string(),
+});

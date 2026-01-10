@@ -10,7 +10,7 @@ export const emailSchema = z
   })
   .transform((v) => v.toLowerCase());
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "Password must be atleast 8 characters")
   .max(55, "Password is too long")
@@ -47,3 +47,8 @@ export const resetPasswordSchema = signUpSchema
   .extend({
     newPassword: passwordSchema,
   });
+
+export const ResetPasswordSelfServiceSchema = z.object({
+  currentPassword: passwordSchema,
+  newPassword: passwordSchema,
+});

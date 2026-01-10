@@ -1,20 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  createAddressService,
-  getAllAddressService,
-  getAllDeliveryArea,
-  getDefaultAddressService,
-  setDefaultAddressService,
-} from "../services/address.services";
-import type { AddressFormValues } from "../user.schema";
+import { addressService } from "../services/address.services";
+import type {
+  AddressReturnedData,
+  DeliveryAreaValues,
+  CreateAddressDto,
+  UpdateAddressDto,
+} from "../user.schema";
 
 export const useCreateAddress = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (formValues: AddressFormValues) => {
-      return createAddressService(formValues);
-    },
+  return useMutation<AddressReturnedData, Error, CreateAddressDto>({
+    mutationKey: ["create-address"],
+    mutationFn: async (formValues: CreateAddressDto) =>
+      addressService.createAddressService(formValues),
     onSuccess: (createdAddress) => {
       if (createdAddress?.isDefault) {
         queryClient.setQueryData(["default-address"], createdAddress);
@@ -31,18 +30,18 @@ export const useCreateAddress = () => {
 };
 
 export const useGetAllAddress = () => {
-  return useQuery({
+  return useQuery<AddressReturnedData[], Error>({
     queryKey: ["address"],
-    queryFn: getAllAddressService,
+    queryFn: addressService.getAllAddressService,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
   });
 };
 
 export const useGetDefaultAddress = () => {
-  return useQuery({
+  return useQuery<AddressReturnedData, Error>({
     queryKey: ["default-address"],
-    queryFn: getDefaultAddressService,
+    queryFn: addressService.getDefaultAddressService,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
   });
@@ -51,9 +50,10 @@ export const useGetDefaultAddress = () => {
 export const useSetDefaultAddress = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<AddressReturnedData, Error, string>({
+    mutationKey: ["set-default-address"],
     mutationFn: async (addressId: string) =>
-      setDefaultAddressService(addressId),
+      addressService.setDefaultAddressService(addressId),
     onSuccess: (updatedDefaultAddress) => {
       queryClient.setQueryData(["default-address"], updatedDefaultAddress);
 
@@ -64,10 +64,32 @@ export const useSetDefaultAddress = () => {
 };
 
 export const useGetAllDeliveryArea = () => {
-  return useQuery({
+  return useQuery<DeliveryAreaValues[], Error>({
     queryKey: ["delivery-area"],
-    queryFn: getAllDeliveryArea,
+    queryFn: addressService.getAllDeliveryAreaService,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
+  });
+};
+
+export const useUpdateAddress = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    AddressReturnedData,
+    Error,
+    { formValues: UpdateAddressDto; addressId: string }
+  >({
+    mutationKey: ["update-address"],
+    mutationFn: async ({ formValues, addressId }) =>
+      addressService.updateAddressService(formValues, addressId),
+    onSuccess: (updatedAddress) => {
+      if (updatedAddress?.isDefault) {
+        queryClient.setQueryData(["default-address"], updatedAddress);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["address"] });
+      queryClient.invalidateQueries({ queryKey: ["default-address"] });
+    },
   });
 };

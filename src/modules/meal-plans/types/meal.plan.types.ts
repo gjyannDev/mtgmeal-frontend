@@ -109,3 +109,9 @@ export type WeeklyMenuFormProps = {
   initialData?: WeeklyMenuFormValues;
   onSubmit: (data: WeeklyMenuFormValues) => void;
 };
+
+export interface MealPlanHashInput {
+  mealPlanName: string;
+  days: string;
+  mealPlanStartDate: string | Date;
+}

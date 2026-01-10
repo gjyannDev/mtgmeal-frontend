@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { navigate } from "@/lib/navigation";
 import WeeklyMenuDayCard from "@/modules/meal-plans/components/cards/admin/WeeklyMenuDayCard";
-import SelectWeekRangeEmptyPage from "@/modules/meal-plans/components/empty/SelectWeekRangeEmptyPage";
 import { SelectField } from "@/my-components/form/SelectField";
 import { FormProvider } from "react-hook-form";
 import {
@@ -20,6 +19,8 @@ import type { DateRange } from "react-day-picker";
 import { useFieldArray, useForm } from "react-hook-form";
 import { DateTime } from "luxon";
 import type { WeeklyMenuFormProps } from "@/modules/meal-plans/types/meal.plan.types";
+import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
+import { Calendar1 } from "lucide-react";
 
 export default function WeeklyMenuForm({
   mode,
@@ -189,7 +190,11 @@ export default function WeeklyMenuForm({
             </div>
 
             {!hasValidWeekRange ? (
-              <SelectWeekRangeEmptyPage />
+              <EmptyStateSmallPage
+                icon={<Calendar1 size={40} />}
+                title="Select a week to start"
+                description="Choose a start and end date to generate days and select meals."
+              />
             ) : (
               <div className="grid grid-cols-5 gap-16">
                 {dayFields.map((day, index) => (
