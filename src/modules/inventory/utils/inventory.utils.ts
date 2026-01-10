@@ -12,28 +12,11 @@ const NORMALIZE_MAP: Record<string, UnitValue> = {
   pc: UnitEnum.Piece,
   piece: UnitEnum.Piece,
 
-  pcs: UnitEnum.Pieces,
-  pieces: UnitEnum.Pieces,
-
-  mg: UnitEnum.Miligram,
-  miligram: UnitEnum.Miligram,
-  milligram: UnitEnum.Miligram,
-
-  lb: UnitEnum.Pound,
-  pound: UnitEnum.Pound,
-
-  oz: UnitEnum.Ounce,
-  ounce: UnitEnum.Ounce,
-
   l: UnitEnum.Liter,
   liter: UnitEnum.Liter,
 
-  gl: UnitEnum.Gallon,
-  gallon: UnitEnum.Gallon,
-
-  ml: UnitEnum.Milimiter,
-  mililiter: UnitEnum.Milimiter,
-  milliliter: UnitEnum.Milimiter,
+  ml: UnitEnum.Milliliter ,
+  mililiter: UnitEnum.Milliliter ,
 };
 
 function normalizeKey(input: string): string {

@@ -91,7 +91,6 @@ export const transformMealTableReturnedData = (data: MealRawData[]) => {
       ingredientEntry: Array.isArray(meal.ingredientEntry)
         ? meal.ingredientEntry.map((ing: IngredientValueType) => ({
             ingredientId: ing.ingredientId?.toString() ?? "",
-            ingredientName: ing.ingredientName,
             quantity: ing.quantity,
             unit: ing.unit,
           }))
@@ -158,7 +157,6 @@ export const transformCreateMealFormData = async (
 ): Promise<CreateMealDto> => {
   const ingredientEntry = data.ingredientEntry.map((ing) => ({
     ingredientId: ing.ingredientId,
-    ingredientName: ing.ingredientName,
     quantity: ing.quantity,
     unit: ing.unit,
   }));
@@ -175,7 +173,6 @@ export const transformUpdateMealFormData = async (
 ): Promise<UpdateMealDto> => {
   const ingredientEntry = data.ingredientEntry.map((ing) => ({
     ingredientId: ing.ingredientId,
-    ingredientName: ing.ingredientName,
     quantity: ing.quantity,
     unit: ing.unit,
   }));
