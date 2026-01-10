@@ -1,7 +1,7 @@
 import type {
   DKVOrdersTableFilterValue,
   GetCustomerSubscriptionReturnedRes,
-  OrdersSubscriptionReturnecRes,
+  OrdersSubscriptionReturnedRes,
   PaginatedOrderTableResponse,
 } from "../types/orders.types";
 import { apiClient } from "@/app/api/api.client";
@@ -39,8 +39,8 @@ export class OrderService {
 
   getOrderSubscriptionService = (
     subscriptionId: string
-  ): Promise<OrdersSubscriptionReturnecRes[]> => {
-    return apiClient.get<OrdersSubscriptionReturnecRes[]>(
+  ): Promise<OrdersSubscriptionReturnedRes[]> => {
+    return apiClient.get<OrdersSubscriptionReturnedRes[]>(
       `${this.orderBasePath}/get-orders/${subscriptionId}/list`
     );
   };

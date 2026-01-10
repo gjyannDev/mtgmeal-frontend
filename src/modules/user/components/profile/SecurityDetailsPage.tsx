@@ -21,6 +21,7 @@ import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 export default function SecurityDetailsPage() {
   const { buildCallbacks } = useMutationCallbacks({
@@ -46,6 +47,10 @@ export default function SecurityDetailsPage() {
   const { clearSubscription } = useSubscriptionStore();
 
   const handleOnSubmit = (data: ResetPasswordSerlfServiceFormValues) => {
+    if (!user?._id) {
+      toast.error("Missing ID.");
+    }
+
     changePassword(
       {
         userId: user?._id ?? "",

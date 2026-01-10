@@ -59,11 +59,15 @@ export const UserSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   verified: z.boolean().default(false),
-  role: z.enum(UserRoleEnum),
+  role: z.enum([
+    UserRoleEnum.admin,
+    UserRoleEnum.customer,
+    UserRoleEnum.rider,
+  ] as const),
 });
 
 export const UserReturnedSchema = UserSchema.extend({
   _id: ObjectIdStringSchema,
-  updateAt: DateSchema,
+  updatedAt: DateSchema,
   createdAt: DateSchema,
 });

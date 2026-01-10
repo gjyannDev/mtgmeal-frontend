@@ -65,7 +65,7 @@ export type CreateOrderDto = z.output<typeof OrderSchema>;
 export type UpdateOrderDto = z.output<typeof UpdateOrderDtoSchema>;
 export type OrderReturnedData = z.infer<typeof OrderReturnedSchema>;
 export type DKVTableFilterValueTypes = z.infer<typeof DKVTableFilterSchema>;
-export type OrdersSubscriptionReturnecRes = z.infer<
+export type OrdersSubscriptionReturnedRes = z.infer<
   typeof OrdersSubscriptionSchema
 >;
 

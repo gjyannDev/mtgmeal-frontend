@@ -71,7 +71,11 @@ export const OrderSchema = z.object({
   deliveryWindow: z.string(),
   deliveryType: z.string(),
   deliveryArea: z.string(),
-  orderStatus: z.enum(OrderStatusEnum),
+  orderStatus: z.enum([
+    OrderStatusEnum.Scheduled,
+    OrderStatusEnum.Delivered,
+    OrderStatusEnum.Cancelled,
+  ]),
   amount: z.number().nonnegative({ message: "Amount cannot be negative" }),
   paymentIntentId: z.string(),
   kitchenDate: z.string(),

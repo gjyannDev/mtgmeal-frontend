@@ -1,7 +1,7 @@
 import { formatDeliveryType } from "@/utils/utils";
 import type {
   DailyKitchenViewTableData,
-  OrdersSubscriptionReturnecRes,
+  OrdersSubscriptionReturnedRes,
   OrderTableData,
   TransformedOrder,
 } from "../types/orders.types";
@@ -26,7 +26,7 @@ export const transformedDKVOrdersTableData = (
 };
 
 export function transformOrdersSubscriptionData(
-  data: OrdersSubscriptionReturnecRes[]
+  data: OrdersSubscriptionReturnedRes[]
 ): TransformedOrder[] {
   return data.map((order, idx) => ({
     day: idx + 1,

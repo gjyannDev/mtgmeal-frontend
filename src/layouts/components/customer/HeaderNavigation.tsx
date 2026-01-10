@@ -115,26 +115,41 @@ export default function HeaderNavigation() {
             </div>
             <div className="hidden lg:flex items-center gap-2">
               <div className="flex gap-2">
-                <Link to="/your-cart" className="relative">
-                  <ShoppingBag />
+                <Link
+                  to="/your-cart"
+                  aria-label="View cart"
+                  className="relative inline-flex items-center"
+                >
+                  <ShoppingBag aria-hidden="true" />
+
+                  {/* Visual badge */}
                   {cart.length > 0 && (
                     <span
-                      aria-label={`${cart.length} items in cart`}
+                      aria-hidden="true"
                       className="absolute -top-2 -right-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-medium text-primary-foreground"
                     >
                       {cart.length}
                     </span>
                   )}
+
+                  {/* Screen reader live region */}
+                  <span className="sr-only" aria-live="polite">
+                    {cart.length > 0
+                      ? `${cart.length} items in cart`
+                      : "Cart is empty"}
+                  </span>
                 </Link>
+
                 {user?.role === UserRoleEnum.customer ? (
                   <UserHoverDropDown />
                 ) : (
-                  <Link to="/signin">
-                    <User />
+                  <Link to="/signin" aria-label="Sign in">
+                    <User aria-hidden="true" />
                   </Link>
                 )}
               </div>
-              <Button variant="default" size="md">
+
+              <Button asChild variant="default" size="md">
                 <Link to="/meal-plans">Order Now</Link>
               </Button>
             </div>

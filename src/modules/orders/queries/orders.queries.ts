@@ -3,7 +3,7 @@ import type {
   DailyKitchenViewTableData,
   DKVOrdersTableFilterValue,
   GetCustomerSubscriptionReturnedRes,
-  OrdersSubscriptionReturnecRes,
+  OrdersSubscriptionReturnedRes,
   PaginatedOrderTableResponse,
 } from "../types/orders.types";
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
@@ -45,7 +45,7 @@ export const useGetAllCustomerSubscription = (userId: string) => {
 };
 
 export const useGetOrderSubscription = (subscriptionId: string) => {
-  return useQuery<OrdersSubscriptionReturnecRes[], Error>({
+  return useQuery<OrdersSubscriptionReturnedRes[], Error>({
     queryKey: orderKeys.order.subscription(subscriptionId),
     queryFn: () => orderService.getOrderSubscriptionService(subscriptionId),
     enabled: !!subscriptionId,

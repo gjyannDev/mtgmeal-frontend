@@ -42,7 +42,7 @@ export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
               <EmptyStateSmallPage
                 icon={<MapPin size={24} />}
                 title="No Default Address"
-                description="Please set a default adddress. This is needed to ensure that billing information is filled."
+                description="Please set a default address. This is needed to ensure that billing information is filled."
               />
             )}
           </div>
