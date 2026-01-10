@@ -51,7 +51,7 @@ export default function AuthForm() {
     formState: { errors, isSubmitting },
   } = form;
 
-  const { setUser } = useAuthUserStore();
+  const { setUser, clearUser } = useAuthUserStore();
 
   const { mutate: customerSignIn, isPending: isSigningIn } =
     useCustomerSignIn();
@@ -78,6 +78,8 @@ export default function AuthForm() {
         adminSignIn(data as SignInParams, {
           onSuccess: async () => {
             toast.success("Welcome back, Admin!");
+
+            clearUser();
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/admin");
