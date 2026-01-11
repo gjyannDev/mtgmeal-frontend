@@ -28,15 +28,23 @@ export default function IngredientRow({
     name: `ingredientEntry.${index}.ingredientId`,
   }) as string | undefined;
 
+  // Watch current quantity to avoid overriding existing meal values
+  const currentQuantity = useWatch({
+    control,
+    name: `ingredientEntry.${index}.quantity`,
+  }) as number | undefined;
+
   const { data: itemById } = useGetItemById(selectedId || "");
 
   useEffect(() => {
-    if (itemById) {
+    if (!itemById) return;
+    // Always sync unit to the selected item's unit
+    setValue(`ingredientEntry.${index}.unit`, ensureUnit(itemById.unit));
+    // Only auto-fill quantity when it's at default (0)
+    if (currentQuantity === 0) {
       setValue(`ingredientEntry.${index}.quantity`, itemById.currentStock);
-      setValue(`ingredientEntry.${index}.ingredientName`, itemById.itemName);
-      setValue(`ingredientEntry.${index}.unit`, ensureUnit(itemById.unit));
     }
-  }, [itemById, index, setValue]);
+  }, [itemById, index, setValue, currentQuantity]);
 
   return (
     <Card key={fieldId} className="shadow-sm border-0">
