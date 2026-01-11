@@ -44,7 +44,7 @@ export default function Component() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-156">
+      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-148">
         <CarouselPrevious size="icon-sm" className="-mr-4"/>
         <CarouselNext size="icon-sm" className="mr-12"/>
       </div>

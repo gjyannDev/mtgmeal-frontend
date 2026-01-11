@@ -46,7 +46,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="py-28">
+      <section className="py-40 bg-hero-secondary">
         <div>
           <h1 className="font-display text-lg font-bold">What We Do</h1>
           <p className="font-body text-sm text-black-secondary font-semibold">
@@ -55,7 +55,7 @@ export default function AboutPage() {
         </div>
         <div>
           <div className="relative w-full h-[1.25px] bg-line-primary  mt-12">
-            <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
+            <span className="absolute -right-[0.25px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
           </div>
           <div className="flex items-baseline gap-2 ml-48">
             <h1 className="font-body text-4xl font-semibold">2</h1>
@@ -74,7 +74,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="relative w-full h-[1.25px] bg-line-primary">
-            <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
+            <span className="absolute -right-[0.25px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
           </div>
           <div className="flex items-baseline gap-2 ml-48">
             <h1 className="font-body text-4xl font-semibold">8</h1>
@@ -92,7 +92,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="relative w-full h-[1.25px] bg-line-primary">
-            <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
+            <span className="absolute -right-[0.25px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45"></span>
           </div>
           <div className="mt-12">
             <h1 className="font-display text-base max-w-3xs font-bold">
@@ -106,7 +106,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="py-28">
+      <section className="py-40">
         <div>
           <h1 className="font-display text-lg font-bold">Our Team Story</h1>
           <div className="py-12">
@@ -138,7 +138,7 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-        <div className="mt-20 mb-64">
+        <div className="mt-20 mb-40">
           <AboutImagesCard />
         </div>
       </section>
