@@ -105,7 +105,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="py-108 bg-background overflow-hidden">
+      <section className="py-108 bg-background overflow-visible">
         <div className="flex flex-col gap-8">
           <h1 className="font-display text-4xl">How It Works</h1>
           <p className="font-body text-lg max-w-xl text-black-secondary font-semibold xl:max-w-3xl">
@@ -114,11 +114,11 @@ export default function HomePage() {
           </p>
         </div>
         <div className="relative">
-          <div className="absolute -bottom-48 -left-16 lg:-left-12 lg:-bottom-44 hidden lg:block">
+          <div className="absolute -bottom-48 -left-16 -translate-x-4 xl:-left-10 lg:-left-12 lg:-bottom-44 hidden lg:block">
             <img
               src={ArrowOneImage}
               alt="Arrow One"
-              className="rotate-x-368 rotate-y-20 -rotate-z-10 lg:w-xs lg:h-172"
+              className="rotate-x-368 rotate-y-20 -rotate-z-10 xl:w-md xl:h-156 lg:w-xs lg:h-172 hidden lg:block"
             />
           </div>
           <div className="absolute bottom-148 right-[540px] xl:right-[620px] lg:right-[432px] lg:bottom-196 hidden lg:block">
@@ -128,14 +128,14 @@ export default function HomePage() {
               className="w-104 rotate-x-336 -rotate-z-8 xl:w-108 lg:w-76"
             />
           </div>
-          <div className="absolute top-32 right-156 lg:right-112 lg:top-36 hidden lg:block">
+          <div className="absolute top-32 right-156 xl:right-172 lg:right-112 lg:top-36 hidden lg:block">
             <img
               src={ArrowThreeImage}
               alt="Arrow Three"
-              className="w-[412px] h-132 rotate-x-356 rotate-y-25 rotate-z-5 lg:w-[324px] lg:rotate-z-6"
+              className="w-[412px] h-132 rotate-x-356 rotate-y-25 rotate-z-5 xl:w-[412px] lg:w-[324px] lg:rotate-z-6"
             />
           </div>
-          <div>
+          <div className="columns-4">
             <div className="pt-80">
               <HowItWorksCard />
             </div>
@@ -164,7 +164,7 @@ export default function HomePage() {
         </div>
       </section>
       <section className="py-108 overflow-hidden">
-        <div>
+        <div className="max-w-6xl mx-auto px-4">
           <div className="flex flex-col text-center items-center gap-8">
             <div className="flex flex-col text-center items-center mt-88 xl:gap-4">
               <h1 className="font-display text-3xl">
@@ -175,29 +175,32 @@ export default function HomePage() {
                 looked back. Be part of the MTG community.
               </p>
             </div>
+            <div className="flex justify-center mt-56 xl:mt-40">
+              <Link to="/meal-plans">
+                <Button data-testid="browse-meal-btn" size="md">
+                  Order Now
+                </Button>
+              </Link>
+            </div>
           </div>
-          <div className="flex justify-center mt-56 xl:mt-40">
-            <Link to="/meal-plans">
-              <Button data-testid="browse-meal-btn" size="md">
-                Order Now
-              </Button>
-            </Link>
-          </div>
-        </div>
-        <div>
-          <div className="flex justify-start">
-            <img
-              src={PhotoOneImg}
-              alt="Image One"
-              className="w-[254px] h-[360px] rounded-2xl rotate-352 -mt-[276px] md:ml-24 xl:ml-32 xl:w-[280px] xl:h-[396px]"
-            />
-          </div>
-          <div className="flex justify-end">
-            <img
-              src={PhotoTwoImg}
-              alt="Image Two"
-              className="w-[254px] h-[360px] rounded-2xl rotate-8 -mt-[360px] md:mr-24 xl:mr-32 xl:w-[280px] xl:h-[396px] xl:-mt-[396px]"
-            />
+
+          {/* Images area: use a responsive grid for alignment */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-20 min-h-[420px] md:min-h-[520px] items-center">
+            <div className="flex justify-start">
+              <img
+                src={PhotoOneImg}
+                alt="Image One"
+                className="w-[254px] h-[360px] rounded-2xl -rotate-8 transform md:w-[280px] md:h-[396px] md:-translate-y-24"
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <img
+                src={PhotoTwoImg}
+                alt="Image Two"
+                className="w-[254px] h-[360px] rounded-2xl rotate-2 transform md:w-[280px] md:h-[396px] md:translate-y-24"
+              />
+            </div>
           </div>
         </div>
       </section>
