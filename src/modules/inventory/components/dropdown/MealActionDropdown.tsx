@@ -24,6 +24,7 @@ import { useState } from "react";
 export default function MealActionDropdown({ meal }: MealDropDownProps) {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(false);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "meal",
@@ -43,75 +44,81 @@ export default function MealActionDropdown({ meal }: MealDropDownProps) {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
-          <span className="sr-only">Open menu</span>
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
+    <>
+      <DropdownMenu open={openDropdown} onOpenChange={setOpenDropdown}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">Open menu</span>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-        {/* UPDATE MEAL */}
-        <DropdownMenuItem
-          onSelect={(e) => {
-            e.preventDefault();
-            setUpdateOpen(true);
-          }}
-          className="flex items-center gap-2"
-        >
-          <Edit2 className="text-black" />
-          Update Meal
-        </DropdownMenuItem>
+          {/* UPDATE MEAL */}
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setUpdateOpen(true);
+              setOpenDropdown(false);
+            }}
+            className="flex items-center gap-2"
+          >
+            <Edit2 className="text-black" />
+            Update Meal
+          </DropdownMenuItem>
 
-        <Sheet open={updateOpen} onOpenChange={setUpdateOpen}>
-          <SheetContent className="p-0 flex flex-col">
-            <div className="p-4.5 border-b sticky top-0 bg-background z-10">
-              <SheetHeader className="flex flex-col gap-0">
-                <SheetTitle className="text-lg font-display">
-                  Update Meal
-                </SheetTitle>
-                <SheetDescription className="text-sm text-black-secondary font-body">
-                  Update meal by providing new details.
-                </SheetDescription>
-              </SheetHeader>
-            </div>
+          {/* DELETE MEAL */}
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setDeleteOpen(true);
+              setOpenDropdown(false);
+            }}
+            className="flex items-center gap-2"
+          >
+            <Trash2 className="text-black" />
+            Delete Meal
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-            <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
-              <MealSheet
-                mode="edit"
-                initialData={meal}
-                onClose={() => setUpdateOpen(false)}
-              />
-            </div>
-          </SheetContent>
-        </Sheet>
+      {/* Render Sheet outside DropdownMenu to avoid unmount on close */}
+      <Sheet open={updateOpen} onOpenChange={setUpdateOpen}>
+        <SheetContent className="p-0 flex flex-col">
+          <div className="p-4.5 border-b sticky top-0 bg-background z-10">
+            <SheetHeader className="flex flex-col gap-0">
+              <SheetTitle className="text-lg font-display">
+                Update Meal
+              </SheetTitle>
+              <SheetDescription className="text-sm text-black-secondary font-body">
+                Update meal by providing new details.
+              </SheetDescription>
+            </SheetHeader>
+          </div>
 
-        {/* DELETE MEAL */}
-        <DropdownMenuItem
-          onSelect={(e) => {
-            e.preventDefault();
-            setDeleteOpen(true);
-          }}
-          className="flex items-center gap-2"
-        >
-          <Trash2 className="text-black" />
-          Delete Meal
-        </DropdownMenuItem>
+          <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
+            <MealSheet
+              mode="edit"
+              initialData={meal}
+              onClose={() => setUpdateOpen(false)}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
 
-        <CustomDialog
-          open={deleteOpen}
-          onOpenChange={setDeleteOpen}
-          title="Delete Meal"
-          description={`Are you sure you want to delete ${meal.mealName}.?`}
-          confirmText="Delete"
-          cancelText="Cancel"
-          variant="default"
-          onConfirm={handleDelete}
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+      {/* Render Dialog outside DropdownMenu as well */}
+      <CustomDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete Meal"
+        description={`Are you sure you want to delete ${meal.mealName}.?`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleDelete}
+      />
+    </>
   );
 }
