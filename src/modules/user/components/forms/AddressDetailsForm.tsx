@@ -181,6 +181,7 @@ export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
             <SheetClose asChild>
               <Button
                 key="cancel-address-btn"
+                data-testid="cancel-address-btn"
                 variant="outline"
                 size="sm2"
                 onClick={() => reset()}
@@ -190,6 +191,7 @@ export default function AddressDetailsForm({ onClose }: AddressDetailsParams) {
             </SheetClose>
             <Button
               key="save-address-btn"
+              data-testid="save-address-btn"
               type="submit"
               size="sm2"
               disabled={isSubmitting}
