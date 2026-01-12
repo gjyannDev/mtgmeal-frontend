@@ -15,18 +15,49 @@ import {
 } from "@/components/ui/carousel";
 
 const images = [
-  { id: 1, src: ImageOne, alt: "Image 1", width: 165, height: 230 },
-  { id: 2, src: ImageTwo, alt: "Image 2", width: 150, height: 200 },
-  { id: 3, src: ImageThree, alt: "Image 3", width: 220, height: 230 },
-  { id: 4, src: ImageFour, alt: "Image 4", width: 160, height: 190 },
-  { id: 5, src: ImageFive, alt: "Image 5", width: 290, height: 240 },
-  { id: 6, src: ImageSix, alt: "Image 6", width: 170, height: 220 },
+  {
+    id: 1,
+    src: ImageOne,
+    alt: "Image 1",
+    sizeClass: "w-[170px] sm:w-[165px] md:w-[200px] lg:w-[220px] xl:w-[240px]",
+  },
+  {
+    id: 2,
+    src: ImageTwo,
+    alt: "Image 2",
+    sizeClass: "w-[130px] sm:w-[150px] md:w-[170px] lg:w-[190px] xl:w-[210px]",
+  },
+  {
+    id: 3,
+    src: ImageThree,
+    alt: "Image 3",
+    sizeClass: "w-[150px] sm:w-[200px] md:w-[240px] lg:w-[280px] xl:w-[320px]",
+  },
+  {
+    id: 4,
+    src: ImageFour,
+    alt: "Image 4",
+    sizeClass: "w-[130px] sm:w-[160px] md:w-[180px] lg:w-[200px] xl:w-[230px]",
+  },
+  {
+    id: 5,
+    src: ImageFive,
+    alt: "Image 5",
+    sizeClass: "w-[170px] sm:w-[240px] md:w-[280px] lg:w-[320px] xl:w-[360px]",
+  },
+  {
+    id: 6,
+    src: ImageSix,
+    alt: "Image 6",
+    sizeClass: "w-[130px] sm:w-[170px] md:w-[190px] lg:w-[210px] xl:w-[230px]",
+  },
 ];
 
 const verticalOffsets: Record<number, string> = {
-  2: "translate-y-16",
-  4: "translate-y-20",
-  6: "translate-y-12",
+  2: "translate-y-28",
+  3: "translate-y-12",
+  4: "translate-y-28",
+  6: "translate-y-28",
 };
 
 export default function Component() {
@@ -36,25 +67,22 @@ export default function Component() {
         {images.map((item) => (
           <CarouselItem
             key={item.id}
-            className={`mr-12 basis-156 md:basis-1/2 lg:basis-1/3 transition-transform duration-300 ${
+            className={`mr-12 shrink-0 transition-transform duration-300 ${
               verticalOffsets[item.id] || ""
             }`}
-            style={{
-              flex: "0 0 auto",
-              width: item.width ? `${item.width}px` : undefined,
-            }}
+            style={{ flex: "0 0 auto" }}
           >
             <Card className="border-none">
-              <CardContent className="p-0 overflow-hidden">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  className="rounded-2xl object-cover"
-                  style={{
-                    width: item.width ? `${item.width}px` : "100%",
-                    height: item.height ? `${item.height}px` : undefined,
-                  }}
-                />
+              <CardContent className="p-0">
+                <div
+                  className={`${item.sizeClass} aspect-3/4 overflow-hidden rounded-2xl`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </CardContent>
             </Card>
           </CarouselItem>
