@@ -133,7 +133,7 @@ export default function MealPlanDetailsPage() {
       </Link>
       <section className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 xl:gap-40">
         {/* left Content */}
-        <div className="flex flex-col md:sticky md:top-24 self-start md:mb-32 z2">
+        <div className="flex flex-col md:sticky md:top-24 self-start md:mb-32 z-20">
           <img
             src={mealPlan?.thumbnailImages[0].url}
             className="w-full max-w-[756px] h-[496px] rounded-2xl shadow-md object-cover"

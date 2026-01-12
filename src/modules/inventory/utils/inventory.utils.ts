@@ -16,7 +16,7 @@ const NORMALIZE_MAP: Record<string, UnitValue> = {
   liter: UnitEnum.Liter,
 
   ml: UnitEnum.Milliliter,
-  mililiter: UnitEnum.Milliliter,
+  milliliter: UnitEnum.Milliliter,
 };
 
 function normalizeKey(input: string): string {
