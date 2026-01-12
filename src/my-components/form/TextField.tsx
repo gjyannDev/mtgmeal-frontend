@@ -12,11 +12,14 @@ type TextFieldProps<TFieldValues extends FieldValues> = {
   label?: string;
   placeholder?: string;
   type?: string;
+  step?: number | "any";
+  min?: number;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   register: UseFormRegister<TFieldValues>;
   registerOptions?: RegisterOptions<TFieldValues, Path<TFieldValues>>;
   error?: string;
   autoComplete?: string;
-  disabled?: boolean
+  disabled?: boolean;
 };
 
 export function TextField<TFieldValues extends FieldValues>({
@@ -24,11 +27,14 @@ export function TextField<TFieldValues extends FieldValues>({
   label,
   placeholder,
   type = "text",
+  step,
+  min,
+  inputMode,
   register,
   registerOptions,
   error,
   autoComplete,
-  disabled
+  disabled,
 }: TextFieldProps<TFieldValues>) {
   return (
     <Field className="flex flex-col gap-1">
@@ -46,6 +52,9 @@ export function TextField<TFieldValues extends FieldValues>({
         placeholder={placeholder}
         autoComplete={autoComplete}
         className="placeholder:text-sm placeholder:text-placeholder"
+        step={type === "number" ? step ?? "any" : undefined}
+        min={type === "number" ? min : undefined}
+        inputMode={inputMode}
         {...register(name, registerOptions)}
         disabled={disabled}
       />

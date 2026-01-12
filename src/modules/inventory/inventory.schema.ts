@@ -7,13 +7,8 @@ export const ItemUnitSchema = z
     UnitEnum.Kilogram,
     UnitEnum.Gram,
     UnitEnum.Piece,
-    UnitEnum.Pieces,
-    UnitEnum.Miligram,
-    UnitEnum.Pound,
-    UnitEnum.Ounce,
     UnitEnum.Liter,
-    UnitEnum.Gallon,
-    UnitEnum.Milimiter,
+    UnitEnum.Milliliter,
   ] as const)
   .refine((val) => Object.values(UnitEnum).includes(val), {
     message: "Unit must be a valid option",
@@ -23,8 +18,8 @@ export const ItemUnitSchema = z
 export const ItemSchema = z.object({
   sku: z
     .string()
-    .min(1, { message: "SKU is required" })
-    .transform((val) => val.toUpperCase().trim()),
+    .transform((val) => val.toUpperCase().trim())
+    .optional(),
   itemName: z
     .string()
     .min(1, { message: "Item name is required" })
@@ -65,7 +60,6 @@ export type ItemReturnedData = z.infer<typeof ItemReturnedSchema>;
 // Meal Library Zod Schema
 export const MealIngredientSchema = z.object({
   ingredientId: ObjectIdStringSchema,
-  ingredientName: z.string().optional(),
   quantity: z.number().positive({
     message: "Quantity must be greater than 0",
   }),
@@ -88,10 +82,16 @@ export const PopulatedMealCategorySchema = z.object({
   name: z.string(),
 });
 export const UpdateMealDtoSchema = MealSchema.partial();
-export const MealReturnedSchema = MealSchema.extend({
+
+export const MealReturnedSchema = z.object({
   _id: z.string(),
   mealCategoryId: z.union([ObjectIdStringSchema, PopulatedMealCategorySchema]),
   mealCategoryName: z.string().optional(),
+  mealName: z
+    .string()
+    .min(1, { message: "Meal name is required" })
+    .transform((val) => val.trim()),
+  ingredientEntry: z.array(MealIngredientSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

@@ -144,7 +144,6 @@ export default function MealSheet({
   const handleAppendIngredients = () => {
     appendIngredients({
       ingredientId: "",
-      ingredientName: "",
       quantity: 0,
       unit: "g",
     });

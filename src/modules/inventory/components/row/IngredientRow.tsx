@@ -3,7 +3,11 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { MealWithPlanMacrosFormValues } from "@/modules/inventory/inventory.schema";
 import { useGetItemById } from "@/modules/inventory/queries/inventory.queries";
 import type { IngredientRowParams } from "@/modules/inventory/types/inventory.types";
-import { ensureUnit } from "@/modules/inventory/utils/inventory.utils";
+import {
+  ensureUnit,
+  getStepMinForUnit,
+  parseNumeric,
+} from "@/modules/inventory/utils/inventory.utils";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { Trash2Icon } from "lucide-react";
@@ -28,15 +32,25 @@ export default function IngredientRow({
     name: `ingredientEntry.${index}.ingredientId`,
   }) as string | undefined;
 
+  // Watch current quantity to avoid overriding existing meal values
+  const currentQuantity = useWatch({
+    control,
+    name: `ingredientEntry.${index}.quantity`,
+  }) as number | undefined;
+
+  const unit = useWatch({
+    control,
+    name: `ingredientEntry.${index}.unit`,
+  }) as string | undefined;
+
+  const { step, min } = getStepMinForUnit(unit);
   const { data: itemById } = useGetItemById(selectedId || "");
 
   useEffect(() => {
-    if (itemById) {
-      setValue(`ingredientEntry.${index}.quantity`, itemById.currentStock);
-      setValue(`ingredientEntry.${index}.ingredientName`, itemById.itemName);
-      setValue(`ingredientEntry.${index}.unit`, ensureUnit(itemById.unit));
-    }
-  }, [itemById, index, setValue]);
+    if (!itemById) return;
+    // Always sync unit to the selected item's unit
+    setValue(`ingredientEntry.${index}.unit`, ensureUnit(itemById.unit));
+  }, [itemById, index, setValue, currentQuantity]);
 
   return (
     <Card key={fieldId} className="shadow-sm border-0">
@@ -72,9 +86,34 @@ export default function IngredientRow({
               name={`ingredientEntry.${index}.quantity`}
               label="Quantity"
               type="number"
+              step={step}
+              min={min}
+              inputMode={step === 1 ? "numeric" : "decimal"}
               placeholder="0"
               register={register}
-              registerOptions={{ valueAsNumber: true }}
+              registerOptions={{
+                valueAsNumber: true,
+                validate: {
+                  requiredNumber: (v: unknown) => {
+                    const n = parseNumeric(v);
+                    return Number.isFinite(n) || "Quantity is required";
+                  },
+                  minCheck: (v: unknown) => {
+                    const n = parseNumeric(v);
+                    return (
+                      n >= min || `Minimum is ${min} for unit ${unit ?? ""}`
+                    );
+                  },
+                  wholeForPc: (v: unknown) => {
+                    const n = parseNumeric(v);
+                    return (
+                      unit !== "pc" ||
+                      Number.isInteger(n) ||
+                      "Pieces must be a whole number"
+                    );
+                  },
+                },
+              }}
               error={errors.ingredientEntry?.[index]?.quantity?.message}
             />
             <TextField
