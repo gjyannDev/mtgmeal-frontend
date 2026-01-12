@@ -179,7 +179,11 @@ function CarouselPrevious({
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
   const svgSizeClass =
-    size === "icon-sm" ? "size-20" : size === "icon-lg" ? "size-48" : "size-28";
+    size === "icon-sm"
+      ? "size-20 md:size-40 lg:size-64"
+      : size === "icon-lg"
+      ? "size-48 md:size-56"
+      : "size-28 md:size-32 lg:size-40";
 
   return (
     <Button
@@ -212,7 +216,11 @@ function CarouselNext({
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
   const svgSizeClass =
-    size === "icon-sm" ? "size-32" : size === "icon-lg" ? "size-48" : "size-28";
+    size === "icon-sm"
+      ? "size-32 md:size-56 lg:size-32"
+      : size === "icon-lg"
+      ? "size-48 md:size-56"
+      : "size-28 md:size-32 lg:size-40";
 
   return (
     <Button

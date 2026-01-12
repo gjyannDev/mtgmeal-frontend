@@ -19,37 +19,37 @@ const images = [
     id: 1,
     src: ImageOne,
     alt: "Image 1",
-    sizeClass: "w-[170px] sm:w-[165px] md:w-[200px] lg:w-[220px] xl:w-[240px]",
+    sizeClass: "w-[170px] md:w-[250px] lg:w-[220px] xl:w-[240px]",
   },
   {
     id: 2,
     src: ImageTwo,
     alt: "Image 2",
-    sizeClass: "w-[130px] sm:w-[150px] md:w-[170px] lg:w-[190px] xl:w-[210px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[190px] xl:w-[210px]",
   },
   {
     id: 3,
     src: ImageThree,
     alt: "Image 3",
-    sizeClass: "w-[150px] sm:w-[200px] md:w-[240px] lg:w-[280px] xl:w-[320px]",
+    sizeClass: "w-[150px] md:w-[230px] lg:w-[280px] xl:w-[320px]",
   },
   {
     id: 4,
     src: ImageFour,
     alt: "Image 4",
-    sizeClass: "w-[130px] sm:w-[160px] md:w-[180px] lg:w-[200px] xl:w-[230px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[200px] xl:w-[230px]",
   },
   {
     id: 5,
     src: ImageFive,
     alt: "Image 5",
-    sizeClass: "w-[170px] sm:w-[240px] md:w-[280px] lg:w-[320px] xl:w-[360px]",
+    sizeClass: "w-[170px] md:w-[250px] lg:w-[320px] xl:w-[360px]",
   },
   {
     id: 6,
     src: ImageSix,
     alt: "Image 6",
-    sizeClass: "w-[130px] sm:w-[170px] md:w-[190px] lg:w-[210px] xl:w-[230px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[210px] xl:w-[230px]",
   },
 ];
 
@@ -88,8 +88,8 @@ export default function Component() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-148">
-        <CarouselPrevious size="icon-sm" className="-mr-4" />
+      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-148 md:translate-y-164">
+        <CarouselPrevious size="icon-sm" className="-mr-4 md:mr-24" />
         <CarouselNext size="icon-sm" className="mr-12" />
       </div>
     </Carousel>
