@@ -75,3 +75,51 @@ export const parseNumeric = (v: unknown): number => {
   }
   return Number(v);
 };
+
+function normalizeUnit(unit: string) {
+  const u = unit.trim().toLowerCase();
+  if (["kg", "kilogram", "kilograms"].includes(u)) return "kg";
+  if (["g", "gram", "grams"].includes(u)) return "g";
+  if (["mg", "milligram", "milligrams"].includes(u)) return "mg";
+  if (["l", "liter", "litre", "liters", "litres"].includes(u)) return "L";
+  if (
+    ["ml", "milliliter", "millilitre", "milliliters", "millilitres"].includes(u)
+  )
+    return "mL";
+  if (["pc", "pcs", "piece", "pieces"].includes(u)) return "pcs";
+  return unit;
+}
+
+export function convertQuantityUnit(quantity: number, unit: string) {
+  const u = normalizeUnit(unit);
+
+  // Weights (base: grams)
+  if (u === "kg" || u === "g" || u === "mg") {
+    const grams =
+      u === "kg" ? quantity * 1000 : u === "g" ? quantity : quantity / 1000;
+
+    if (grams >= 1000) return { value: grams / 1000, unit: "kg" };
+    if (grams >= 1) return { value: grams, unit: "g" };
+    return { value: grams * 1000, unit: "mg" };
+  }
+
+  // Volumes (base: milliliters)
+  if (u === "L" || u === "mL") {
+    const ml = u === "L" ? quantity * 1000 : quantity;
+
+    if (ml >= 1000) return { value: ml / 1000, unit: "L" };
+    return { value: ml, unit: "mL" };
+  }
+
+  // Count or unknown units: leave as-is
+  return { value: quantity, unit };
+}
+
+export function formatQuantityUnit(quantity: number, unit: string) {
+  const { value, unit: outUnit } = convertQuantityUnit(quantity, unit);
+  const formatted = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+  }).format(value);
+  return `${formatted} ${outUnit}`;
+}

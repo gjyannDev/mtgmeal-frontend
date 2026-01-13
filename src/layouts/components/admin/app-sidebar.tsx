@@ -77,7 +77,7 @@ export function AppSidebar() {
                           <CollapsibleTrigger asChild>
                             <SidebarMenuButton
                               size="lg"
-                              className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium"
+                              className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium cursor-pointer"
                             >
                               <Icon className="h-5 w-5" />
                               <span className="truncate">{item.title}</span>
@@ -146,7 +146,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     size="lg"
-                    className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400"
+                    className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
                     onClick={handleSignOut}
                   >
                     <LogOut className="h-4 w-4" />

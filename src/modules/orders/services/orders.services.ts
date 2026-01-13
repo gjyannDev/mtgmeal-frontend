@@ -1,8 +1,8 @@
 import type {
   DKVOrdersTableFilterValue,
+  DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
   OrdersSubscriptionReturnedRes,
-  PaginatedOrderTableResponse,
 } from "../types/orders.types";
 import { apiClient } from "@/app/api/api.client";
 
@@ -24,7 +24,7 @@ export class OrderService {
     if (pageIndex) params.append("pageIndex", String(pageIndex));
     if (pageSize) params.append("pageSize", String(pageSize));
 
-    return apiClient.get<PaginatedOrderTableResponse>(
+    return apiClient.get<DKVOrdersTableResponse>(
       `${this.orderBasePath}/get-orders?${params.toString()}`
     );
   };

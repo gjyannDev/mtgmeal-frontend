@@ -6,15 +6,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import type { Table as RTTable } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
+import { List } from "lucide-react";
 
 interface DataTableProps<TData> {
   table: RTTable<TData>;
   noDataMessage?: string;
 }
 
-export function DataTable<TData>({ table, noDataMessage }: DataTableProps<TData>) {
+export function DataTable<TData>({
+  table,
+  noDataMessage,
+}: DataTableProps<TData>) {
   return (
     <div className="overflow-hidden rounded-md border">
       <Table>
@@ -54,7 +59,21 @@ export function DataTable<TData>({ table, noDataMessage }: DataTableProps<TData>
                 colSpan={table.getAllColumns().length}
                 className="h-24 text-center"
               >
-                {noDataMessage || "No results."}
+                {noDataMessage ? (
+                  <EmptyStateSmallPage
+                    icon={<List size={40} />}
+                    title="No Data Found"
+                    description={noDataMessage}
+                    className="border-none"
+                  />
+                ) : (
+                  <EmptyStateSmallPage
+                    icon={<List size={40} />}
+                    title="No Results Found"
+                    description="Try adjusting your filters or search criteria."
+                    className="border-none"
+                  />
+                )}
               </TableCell>
             </TableRow>
           )}

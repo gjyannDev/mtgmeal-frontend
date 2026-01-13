@@ -112,6 +112,23 @@ export const PaginatedOrderSchema = z.object({
   totalCount: z.number(),
 });
 
+export const AggregatedIngredientsSchema = z.object({
+  ingredientId: z.string(),
+  ingredientName: z.string(),
+  requiredQuantity: z.number(),
+  unit: z.string(),
+});
+
+export const PaginatedAggregatedIngredientsSchema = z.object({
+  rows: z.array(AggregatedIngredientsSchema),
+  totalCount: z.number(),
+});
+
+export const DKVOrdersTableResponseSchema = z.object({
+  ordersData: PaginatedOrderSchema,
+  aggregatedIngredientsData: PaginatedAggregatedIngredientsSchema,
+});
+
 export const OrdersSubscriptionSchema = OrderReturnedSchema.pick({
   _id: true,
   orderStatus: true,
