@@ -122,8 +122,8 @@ export default function TodayViewTab() {
                   Customer Orders
                 </TabsTrigger>
                 <TabsTrigger
-                  key="deliveryBoard"
-                  value="deliveryBoard"
+                  key="aggregatedIngredients"
+                  value="aggregatedIngredients"
                   className={tabTriggerClass}
                 >
                   <ChefHat />
@@ -144,7 +144,7 @@ export default function TodayViewTab() {
                 <DataTablePagination table={customerOrdersTable} />
               </TabsContent>
               <TabsContent
-                value="deliveryBoard"
+                value="aggregatedIngredients"
                 className="flex flex-col gap-12"
               >
                 <h3 className="font-display">Order Ingredient Totals Table</h3>

@@ -62,7 +62,7 @@ export function DataTable<TData>({
                 {noDataMessage ? (
                   <EmptyStateSmallPage
                     icon={<List size={40} />}
-                    title="No Orders Found"
+                    title="No Data Found"
                     description={noDataMessage}
                     className="border-none"
                   />
