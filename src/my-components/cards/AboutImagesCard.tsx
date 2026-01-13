@@ -19,50 +19,50 @@ const images = [
     id: 1,
     src: ImageOne,
     alt: "Image 1",
-    sizeClass: "w-[170px] md:w-[250px] lg:w-[220px] xl:w-[240px]",
+    sizeClass: "w-[170px] md:w-[250px] lg:w-[312px] xl:w-[240px]",
   },
   {
     id: 2,
     src: ImageTwo,
     alt: "Image 2",
-    sizeClass: "w-[130px] md:w-[210px] lg:w-[190px] xl:w-[210px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[272px] xl:w-[210px]",
   },
   {
     id: 3,
     src: ImageThree,
     alt: "Image 3",
-    sizeClass: "w-[150px] md:w-[230px] lg:w-[280px] xl:w-[320px]",
+    sizeClass: "w-[150px] md:w-[230px] lg:w-[308px] xl:w-[320px]",
   },
   {
     id: 4,
     src: ImageFour,
     alt: "Image 4",
-    sizeClass: "w-[130px] md:w-[210px] lg:w-[200px] xl:w-[230px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[280px] xl:w-[230px]",
   },
   {
     id: 5,
     src: ImageFive,
     alt: "Image 5",
-    sizeClass: "w-[170px] md:w-[250px] lg:w-[320px] xl:w-[360px]",
+    sizeClass: "w-[170px] md:w-[250px] lg:w-[316px] xl:w-[360px]",
   },
   {
     id: 6,
     src: ImageSix,
     alt: "Image 6",
-    sizeClass: "w-[130px] md:w-[210px] lg:w-[210px] xl:w-[230px]",
+    sizeClass: "w-[130px] md:w-[210px] lg:w-[288px] xl:w-[230px]",
   },
 ];
 
 const verticalOffsets: Record<number, string> = {
   2: "translate-y-28",
-  3: "translate-y-12",
+  3: "translate-y-12 lg:translate-y-4",
   4: "translate-y-28",
   6: "translate-y-28",
 };
 
 export default function Component() {
   return (
-    <Carousel opts={{ align: "start" }} className="w-full max-w-5xl">
+    <Carousel opts={{ align: "start" }} className="w-full max-w-5xl lg:max-w-7xl">
       <CarouselContent>
         {images.map((item) => (
           <CarouselItem
@@ -88,9 +88,9 @@ export default function Component() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-148 md:translate-y-164">
-        <CarouselPrevious size="icon-sm" className="-mr-4 md:mr-24" />
-        <CarouselNext size="icon-sm" className="mr-12" />
+      <div className="-bottom-48 left-1/2 -translate-x-12 translate-y-148 md:translate-y-164 lg:translate-y-196">
+        <CarouselPrevious size="icon-sm" className="-mr-4 md:mr-24 lg:mr-72" />
+        <CarouselNext size="icon-sm" className="mr-12 lg:mr-40" />
       </div>
     </Carousel>
   );
