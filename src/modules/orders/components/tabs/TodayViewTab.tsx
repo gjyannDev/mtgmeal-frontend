@@ -12,6 +12,7 @@ import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.typ
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
 import { ChefHat, CookingPot } from "lucide-react";
+import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
 
 export default function TodayViewTab() {
   const {
@@ -28,7 +29,7 @@ export default function TodayViewTab() {
   const [pageSize, setPageSize] = useState(10);
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: ordersData } = useGetDKVOrdersTableData({
+  const { data: DKVData } = useGetDKVOrdersTableData({
     kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -37,11 +38,30 @@ export default function TodayViewTab() {
   });
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
-  const table = useReactTable({
-    data: ordersData?.ordersData.rows ?? [],
+  const customerOrdersTable = useReactTable({
+    data: DKVData?.ordersData.rows ?? [],
     columns: kitchenViewColumns,
-    pageCount: ordersData
-      ? Math.ceil(ordersData.ordersData.totalCount / pageSize)
+    pageCount: DKVData
+      ? Math.ceil(DKVData.ordersData.totalCount / pageSize)
+      : 0,
+    state: { pagination: { pageIndex, pageSize } },
+    manualPagination: true,
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updater) => {
+      const newState =
+        typeof updater === "function"
+          ? updater({ pageIndex, pageSize })
+          : updater;
+      setPageIndex(newState.pageIndex);
+      setPageSize(newState.pageSize);
+    },
+  });
+
+  const aggregatedIngredientsTable = useReactTable({
+    data: DKVData?.aggregatedIngredientsData.rows ?? [],
+    columns: aggregatedIngredientsColumns,
+    pageCount: DKVData
+      ? Math.ceil(DKVData.aggregatedIngredientsData.totalCount / pageSize)
       : 0,
     state: { pagination: { pageIndex, pageSize } },
     manualPagination: true,
@@ -116,15 +136,25 @@ export default function TodayViewTab() {
               >
                 <h3 className="font-display">Today Customer Orders Table</h3>
                 <DataTable
-                  table={table}
+                  table={customerOrdersTable}
                   noDataMessage={
                     !kitchenDate ? "Please select a date." : undefined
                   }
                 />
-                <DataTablePagination table={table} />
+                <DataTablePagination table={customerOrdersTable} />
               </TabsContent>
-              <TabsContent value="deliveryBoard">
+              <TabsContent
+                value="deliveryBoard"
+                className="flex flex-col gap-12"
+              >
                 <h3 className="font-display">Order Ingredient Totals Table</h3>
+                <DataTable
+                  table={aggregatedIngredientsTable}
+                  noDataMessage={
+                    !kitchenDate ? "Please select a date." : undefined
+                  }
+                />
+                <DataTablePagination table={aggregatedIngredientsTable} />
               </TabsContent>
             </Tabs>
           </div>
