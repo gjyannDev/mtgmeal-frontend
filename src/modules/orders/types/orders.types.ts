@@ -1,4 +1,6 @@
 import type {
+  AggregatedIngredientsSchema,
+  DKVOrdersTableResponseSchema,
   DKVTableFilterSchema,
   GetCustomerSubscriptionSchema,
   OrderReturnedSchema,
@@ -58,6 +60,9 @@ export const OrderStatusEnum = {
 
 //Orders Types
 export type PaginatedOrderTableResponse = z.infer<typeof PaginatedOrderSchema>;
+export type DKVOrdersTableResponse = z.infer<
+  typeof DKVOrdersTableResponseSchema
+>;
 export type OrderRawData = z.infer<typeof OrderReturnedSchema>;
 export type OrderTableData = z.infer<typeof OrderReturnedSchema>;
 export type OrderFormValues = z.infer<typeof OrderSchema>;
@@ -67,6 +72,9 @@ export type OrderReturnedData = z.infer<typeof OrderReturnedSchema>;
 export type DKVTableFilterValueTypes = z.infer<typeof DKVTableFilterSchema>;
 export type OrdersSubscriptionReturnedRes = z.infer<
   typeof OrdersSubscriptionSchema
+>;
+export type AggregatedIngredientsResponse = z.infer<
+  typeof AggregatedIngredientsSchema
 >;
 
 //Subscription Types

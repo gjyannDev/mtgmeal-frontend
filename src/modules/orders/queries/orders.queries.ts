@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import type {
+  AggregatedIngredientsResponse,
   DailyKitchenViewTableData,
   DKVOrdersTableFilterValue,
+  DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
   OrdersSubscriptionReturnedRes,
-  PaginatedOrderTableResponse,
 } from "../types/orders.types";
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 import { orderService } from "@/modules/orders/services/orders.services";
@@ -14,9 +15,15 @@ export const useGetDKVOrdersTableData = (
   filters: DKVOrdersTableFilterValue
 ) => {
   return useQuery<
-    PaginatedOrderTableResponse,
+    DKVOrdersTableResponse,
     Error,
-    { rows: DailyKitchenViewTableData[]; totalCount: number }
+    {
+      ordersData: { rows: DailyKitchenViewTableData[]; totalCount: number };
+      aggregatedIngredientsData: {
+        rows: AggregatedIngredientsResponse[];
+        totalCount: number;
+      };
+    }
   >({
     queryKey: orderKeys.order.tableList(filters),
     queryFn: async () =>
@@ -28,8 +35,14 @@ export const useGetDKVOrdersTableData = (
         pageSize: filters.pageSize,
       }),
     select: (data) => ({
-      rows: transformedDKVOrdersTableData(data.rows),
-      totalCount: data.totalCount,
+      ordersData: {
+        rows: transformedDKVOrdersTableData(data.ordersData.rows),
+        totalCount: data.ordersData.totalCount,
+      },
+      aggregatedIngredientsData: {
+        rows: data.aggregatedIngredientsData.rows,
+        totalCount: data.aggregatedIngredientsData.totalCount,
+      },
     }),
     staleTime: 1000 * 60 * 3,
   });
