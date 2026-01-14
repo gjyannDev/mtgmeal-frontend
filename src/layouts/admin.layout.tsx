@@ -5,10 +5,12 @@ import {
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/layouts/components/admin/app-sidebar";
 import { HEADER_CONFIG } from "@/modules/dashboard/config/admin-navigation.config";
+import { useNotificationStream } from "@/modules/notifications/hooks/use-notification-stream";
 import { Outlet, useLocation } from "react-router-dom";
 
 export default function AdminLayout() {
   const location = useLocation();
+  const { isConnected } = useNotificationStream();
 
   const { title, description } =
     HEADER_CONFIG[location.pathname] ?? HEADER_CONFIG["/admin"];
@@ -27,6 +29,11 @@ export default function AdminLayout() {
         </header>
 
         <div className="isolate flex-1 p-6">
+          {!isConnected && (
+            <div className="bg-yellow-100 text-yellow-800 px-4 py-2 text-sm mb-12">
+              ⚠️ Real-time notifications disconnected. Reconnecting...
+            </div>
+          )}
           <Outlet />
         </div>
       </SidebarInset>

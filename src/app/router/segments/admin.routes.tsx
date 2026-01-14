@@ -99,6 +99,16 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "notifications",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/notifications/pages/admin/NotificationPage"
+                  )
+                ).default,
+              }),
+            },
           ],
         },
       ],

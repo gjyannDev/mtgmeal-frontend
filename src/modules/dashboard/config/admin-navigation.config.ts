@@ -46,6 +46,10 @@ export const HEADER_CONFIG: Record<
     title: "Meal Library",
     description: "Create and Manage inventory meals",
   },
+  "/admin/notifications": {
+    title: "Notifications",
+    description: "Manage notifications.",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -152,7 +156,7 @@ export const SECONDARY_ITEMS = [
     title: "Notifications",
     description: "Description",
     key: "notifications",
-    url: "#",
+    url: "/admin/notifications",
     icon: Bell,
   },
   {
