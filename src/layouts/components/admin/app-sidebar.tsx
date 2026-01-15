@@ -29,6 +29,7 @@ import {
   SECONDARY_ITEMS,
 } from "@/modules/dashboard/config/admin-navigation.config";
 import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import { useUnreadCount } from "@/modules/notifications/queries/notification.queries";
 import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { ChevronRight, LogOut } from "lucide-react";
@@ -40,6 +41,9 @@ export function AppSidebar() {
   const { clearUser, user } = useAuthUserStore();
   const { clearSelection } = useCheckoutSelectionStore();
   const { clearSubscription } = useSubscriptionStore();
+
+  const { data: unreadData } = useUnreadCount();
+  const unreadCount = unreadData?.count || 0;
 
   const handleSignOut = () => {
     signOut(undefined, {
@@ -132,11 +136,19 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         asChild
                         size="lg"
-                        className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px]"
+                        className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] relative"
                       >
                         <Link to={item.url}>
                           <Icon className="h-4 w-4" />
                           <span>{item.title}</span>
+                          {item.key === "notifications" && unreadCount > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+                            >
+                              {unreadCount > 99 ? "99+" : unreadCount}
+                            </span>
+                          )}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -26,10 +26,13 @@ import {
 } from "@/components/ui/pagination";
 import { EmptyPage } from "@/my-components/empty/EmptyPage";
 import NoDataImage from "@/assets/images/no_data.svg";
+import { useQueryClient } from "@tanstack/react-query";
+import { notificationKeys } from "@/modules/notifications/queries/notification.keys";
 
 export default function NotificationPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const queryClient = useQueryClient();
 
   const form = useForm<NotificationFiltlerFormValues>({
     resolver: zodResolver(NotificationFiltlerFormSchema),
@@ -61,7 +64,13 @@ export default function NotificationPage() {
 
   const handleNotificationClick = (notification: NotificationValueTypes) => {
     if (notification.status === "unread") {
-      markAsRead(notification._id);
+      markAsRead(notification._id, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: notificationKeys.notifications.unreadCount(),
+          });
+        },
+      });
     }
   };
 

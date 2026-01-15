@@ -4,7 +4,6 @@ import { notificationKeys } from "@/modules/notifications/queries/notification.k
 import type { NotificationValueTypes } from "@/modules/notifications/notification.schema";
 import {
   playNotificationSound,
-  showBrowserNotification,
   showNotificationToast,
 } from "@/modules/notifications/utils/notification.utils";
 
@@ -74,7 +73,7 @@ export function useNotificationStream() {
             }
 
             // Request browser notification permission and show
-            showBrowserNotification(notification);
+            // showBrowserNotification(notification);
           }
         } catch (error) {
           console.error("❌ Error parsing SSE message:", error);
