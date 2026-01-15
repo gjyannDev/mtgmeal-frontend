@@ -74,9 +74,16 @@ export function SelectField<TFieldValues extends FieldValues>({
         render={({ field }) => (
           <div className="flex flex-col">
             <Select
-              value={field.value ?? ""}
+              value={field.value?.toString() ?? ""}
               onValueChange={(val) => {
-                field.onChange(val === "__empty__" ? undefined : val);
+                const numVal = Number(val);
+                if (val === "__empty__") {
+                  field.onChange(undefined);
+                } else if (!isNaN(numVal) && val === numVal.toString()) {
+                  field.onChange(numVal);
+                } else {
+                  field.onChange(val);
+                }
               }}
             >
               <SelectTrigger

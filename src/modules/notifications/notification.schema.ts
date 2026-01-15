@@ -123,14 +123,15 @@ export const NotificationFiltersSchema = z.object({
   status: z.enum(NotificationStatusEnum).optional(),
   category: z.enum(NotificationCategoryEnum).optional(),
   priority: z.enum(NotificationPriorityEnum).optional(),
-  pageIndex: z.number().default(0),
-  pageSize: z.number().default(10),
+  pageIndex: z.number().default(0).optional(),
+  pageSize: z.number().default(10).optional(),
 });
 
 export const NotificationFiltlerFormSchema = NotificationFiltersSchema.pick({
   status: true,
   category: true,
   priority: true,
+  pageSize: true,
 });
 
 // Unread Count Response Schema

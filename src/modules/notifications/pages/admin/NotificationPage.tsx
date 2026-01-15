@@ -17,6 +17,15 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { EmptyPage } from "@/my-components/empty/EmptyPage";
+import NoDataImage from "@/assets/images/no_data.svg";
 
 export default function NotificationPage() {
   const [pageIndex, setPageIndex] = useState(0);
@@ -56,6 +65,22 @@ export default function NotificationPage() {
     }
   };
 
+  const totalPages = Math.ceil((notifications?.totalCount || 0) / pageSize);
+  const canGoBack = pageIndex > 0;
+  const canGoNext = pageIndex < totalPages - 1;
+
+  const handlePreviousPage = () => {
+    if (canGoBack) {
+      setPageIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (canGoNext) {
+      setPageIndex((prev) => prev + 1);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-24">
       <div className="flex items-start justify-between">
@@ -91,13 +116,78 @@ export default function NotificationPage() {
         <div></div>
       </div>
       <div className="flex flex-col gap-12">
-        {notifications?.rows.map((notification) => (
-          <NotificationItem
-            key={notification._id}
-            notification={notification}
-            onClick={() => handleNotificationClick(notification)}
-          />
-        ))}
+        {notifications?.rows && notifications.rows.length > 0 ? (
+          notifications.rows.map((notification) => (
+            <NotificationItem
+              key={notification._id}
+              notification={notification}
+              onClick={() => handleNotificationClick(notification)}
+            />
+          ))
+        ) : (
+          <div className="col-span-full flex justify-center">
+            <EmptyPage
+              imageSrc={NoDataImage}
+              imageAlt="No Notifications Found"
+              title="No Notifications Yet"
+              description="You haven't received any notifications. Once you do, they'll appear here."
+              className="max-w-3xl"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between mt-6 gap-4">
+        <div className="text-sm text-gray-600">
+          {notifications && notifications.totalCount > 0 ? (
+            <>
+              Showing {pageIndex * pageSize + 1} to{" "}
+              {Math.min((pageIndex + 1) * pageSize, notifications.totalCount)}{" "}
+              of {notifications.totalCount} notifications
+            </>
+          ) : (
+            "No notifications"
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePreviousPage();
+                  }}
+                  className={
+                    !canGoBack
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <span className="text-sm px-3 text-gray-700">
+                  Page {pageIndex + 1} of {totalPages || 1}
+                </span>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNextPage();
+                  }}
+                  className={
+                    !canGoNext
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
       </div>
     </div>
   );

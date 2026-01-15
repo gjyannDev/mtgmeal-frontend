@@ -97,3 +97,18 @@ export const notificationPriorityOptions = Object.entries(
   value,
   label: key,
 }));
+
+export const generatePageSizeOptions = (
+  min: number,
+  max: number,
+  step: number
+) => {
+  const options = [];
+  for (let size = min; size <= max; size += step) {
+    options.push({
+      value: size.toString(),
+      label: size.toString(),
+    });
+  }
+  return options;
+};
