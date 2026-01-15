@@ -25,7 +25,7 @@ type Option = {
 
 type SelectFieldProps<TFieldValues extends FieldValues> = {
   name: Path<TFieldValues>;
-  label: string;
+  label?: string;
   control: Control<TFieldValues>;
   placeholder?: string;
   description?: string;
@@ -81,7 +81,7 @@ export function SelectField<TFieldValues extends FieldValues>({
             >
               <SelectTrigger
                 id={id}
-                className={`${triggerCls} cursor-pointer`}
+                className={`${triggerCls} cursor-pointer [&>svg]:opacity-100 [&>svg]:text-gray-700`}
                 style={{ minWidth: 0 }}
               >
                 <SelectValue placeholder={placeholder} className="truncate" />

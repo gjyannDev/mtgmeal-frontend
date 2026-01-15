@@ -1,4 +1,8 @@
-import type { NotificationValueTypes } from "@/modules/notifications/notification.schema";
+import type {
+  NotificationFiltlerFormSchema,
+  NotificationValueTypes,
+} from "@/modules/notifications/notification.schema";
+import type z from "zod";
 
 export const NotificationCategory = {
   Stock: "stock",
@@ -7,9 +11,6 @@ export const NotificationCategory = {
   Payment: "payment",
   System: "system",
 };
-
-export type NotificationCategoryType =
-  (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
 export const NotificationPriority = {
   Critical: "critical", // Immediate action needed (0-2 days stock)
@@ -41,3 +42,10 @@ export type NotificationItemParams = {
   notification: NotificationValueTypes;
   onClick: () => void;
 };
+
+export type NotificationCategoryType =
+  (typeof NotificationCategory)[keyof typeof NotificationCategory];
+
+export type NotificationFiltlerFormValues = z.input<
+  typeof NotificationFiltlerFormSchema
+>;

@@ -9,6 +9,11 @@ import {
   type SelectOption,
 } from "@/modules/inventory/types/inventory.types";
 import type { MealPlanCategoryReturnedData } from "@/modules/meal-plans/meal-plans.schema";
+import {
+  NotificationCategory,
+  NotificationPriority,
+  NotificationStatus,
+} from "@/modules/notifications/types/notification.types";
 
 export function mapDeliveryAreasToOptions(
   data?: Array<{ areaName: string; deliveryFee?: number }>
@@ -71,3 +76,24 @@ export function mapMealOptions(
     default: item._id === defaultValue,
   }));
 }
+
+export const notificationStatusOptions = Object.entries(NotificationStatus).map(
+  ([key, value]) => ({
+    value,
+    label: key,
+  })
+);
+
+export const notificationCategoryOptions = Object.entries(
+  NotificationCategory
+).map(([key, value]) => ({
+  value,
+  label: key,
+}));
+
+export const notificationPriorityOptions = Object.entries(
+  NotificationPriority
+).map(([key, value]) => ({
+  value,
+  label: key,
+}));

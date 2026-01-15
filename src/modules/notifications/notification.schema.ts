@@ -127,6 +127,12 @@ export const NotificationFiltersSchema = z.object({
   pageSize: z.number().default(10),
 });
 
+export const NotificationFiltlerFormSchema = NotificationFiltersSchema.pick({
+  status: true,
+  category: true,
+  priority: true,
+});
+
 // Unread Count Response Schema
 export const UnreadCountSchema = z.object({
   count: z.number(),
