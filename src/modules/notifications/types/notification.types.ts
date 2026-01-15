@@ -1,3 +1,5 @@
+import type { NotificationValueTypes } from "@/modules/notifications/notification.schema";
+
 export const NotificationCategory = {
   Stock: "stock",
   Subscription: "subscription",
@@ -5,6 +7,9 @@ export const NotificationCategory = {
   Payment: "payment",
   System: "system",
 };
+
+export type NotificationCategoryType =
+  (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
 export const NotificationPriority = {
   Critical: "critical", // Immediate action needed (0-2 days stock)
@@ -30,4 +35,9 @@ export const NotificationRecipientType = {
 export const NotificationType = {
   TwoWeekForecast: "two_week_forecast", // Stock won't cover next 2 weeks
   Critical: "critical", // Stock critically low (can't fulfill current orders)
+};
+
+export type NotificationItemParams = {
+  notification: NotificationValueTypes;
+  onClick: () => void;
 };

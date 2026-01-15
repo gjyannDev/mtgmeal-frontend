@@ -1,6 +1,9 @@
 import NotificationItem from "@/modules/notifications/components/NotificationItem";
 import type { NotificationValueTypes } from "@/modules/notifications/notification.schema";
-import { useGetNotificationPageData } from "@/modules/notifications/queries/notification.queries";
+import {
+  useGetNotificationPageData,
+  useMarkAsRead,
+} from "@/modules/notifications/queries/notification.queries";
 import { useState } from "react";
 
 export default function NotificationPage() {
@@ -12,24 +15,25 @@ export default function NotificationPage() {
     pageSize,
   });
 
-  console.log(notifications);
-
-  const handleDismiss = (e: React.MouseEvent, notificationId: string) => {};
+  const { mutate: markAsRead } = useMarkAsRead();
 
   const handleNotificationClick = (notification: NotificationValueTypes) => {
-    console.log(notification);
+    if (notification.status === "unread") {
+      markAsRead(notification._id);
+    }
   };
 
   return (
     <div>
-      {notifications?.rows.map((notification) => (
-        <NotificationItem
-          key={notification._id}
-          notification={notification}
-          onClick={() => handleNotificationClick(notification)}
-          onDismiss={(e) => handleDismiss(e, notification._id)}
-        />
-      ))}
+      <div className="flex flex-col gap-12">
+        {notifications?.rows.map((notification) => (
+          <NotificationItem
+            key={notification._id}
+            notification={notification}
+            onClick={() => handleNotificationClick(notification)}
+          />
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,7 @@
+import { iconMap } from "@/modules/inventory/utils/inventory.utils";
 import type { NotificationValueTypes } from "@/modules/notifications/notification.schema";
+import type { NotificationCategoryType } from "@/modules/notifications/types/notification.types";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
 // Show toast notification with appropriate styling
@@ -112,4 +115,23 @@ export const formatRelativeTime = (dateString: string): string => {
   if (diffDays < 7) return `${diffDays}d ago`;
 
   return date.toLocaleDateString();
+};
+
+export const getPriorityClassNameIcon = (priority: string) => {
+  switch (priority) {
+    case "critical":
+      return "text-red-500";
+    case "high":
+      return "text-orange-500";
+    case "medium":
+      return "text-yellow-500";
+    default:
+      return "border-l-4 border-blue-500";
+  }
+};
+
+export const getNotificationIcon = (
+  priority: NotificationCategoryType
+): LucideIcon => {
+  return iconMap[priority];
 };
