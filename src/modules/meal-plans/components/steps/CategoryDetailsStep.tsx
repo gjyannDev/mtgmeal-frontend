@@ -7,7 +7,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import type { FileWithPreview } from "@/hooks/use-file-upload";
-import { SelectField } from "@/my-components/form/StatusSelectField";
+import { SelectField } from "@/my-components/form/SelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
 import { Controller, useFormContext } from "react-hook-form";
@@ -43,6 +43,7 @@ export default function CategoryDetailsStep() {
             { value: "inactive", label: "Inactive" },
           ]}
           error={errors.status?.message}
+          width="w-[172px]"
         />
       </FieldGroup>
 

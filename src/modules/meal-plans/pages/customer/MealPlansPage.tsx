@@ -1,7 +1,7 @@
 import MealPlanPageCard from "../../components/cards/customer/MealPlanPageCard";
 import { MealPlanSkeletonList } from "../../components/skeletons/MealPlanSkeletonList";
-import { useGetAllMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import type { MealPlanCategoryReturnedData } from "../../meal-plans.schema";
+import { useGetAllMealPlanCategory } from "../../queries/meal.plan.queries";
 
 export default function MealPansPage() {
   const { data: mealPlanCategory, isLoading: isMealPlanLoading } =

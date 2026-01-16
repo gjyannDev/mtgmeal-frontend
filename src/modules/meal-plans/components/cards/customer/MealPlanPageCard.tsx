@@ -1,6 +1,6 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { navigate } from "@/lib/navigation";
-import type { MealPlanCategoryCardProps } from "@/modules/meal-plans/types/meal-plan.category.types";
+import type { MealPlanCategoryCardProps } from "@/modules/meal-plans/types/meal.plan.types";
 import { ArrowRight } from "lucide-react";
 export default function MealPlanPageCard({
   planData,

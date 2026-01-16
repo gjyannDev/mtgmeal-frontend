@@ -1,0 +1,203 @@
+import NotificationItem from "@/modules/notifications/components/NotificationItem";
+import {
+  NotificationFiltlerFormSchema,
+  type NotificationValueTypes,
+} from "@/modules/notifications/notification.schema";
+import {
+  useGetNotificationPageData,
+  useMarkAsRead,
+} from "@/modules/notifications/queries/notification.queries";
+import type { NotificationFiltlerFormValues } from "@/modules/notifications/types/notification.types";
+import { SelectField } from "@/my-components/form/SelectField";
+import {
+  notificationCategoryOptions,
+  notificationPriorityOptions,
+  notificationStatusOptions,
+} from "@/utils/select-options.utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { EmptyPage } from "@/my-components/empty/EmptyPage";
+import NoDataImage from "@/assets/images/no_data.svg";
+import { useQueryClient } from "@tanstack/react-query";
+import { notificationKeys } from "@/modules/notifications/queries/notification.keys";
+
+export default function NotificationPage() {
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const queryClient = useQueryClient();
+
+  const form = useForm<NotificationFiltlerFormValues>({
+    resolver: zodResolver(NotificationFiltlerFormSchema),
+    defaultValues: {
+      status: "",
+      category: "",
+      priority: "",
+    },
+  });
+
+  const {
+    control,
+    watch,
+    formState: { errors },
+  } = form;
+
+  const status = watch("status");
+  const category = watch("category");
+  const priority = watch("priority");
+
+  const { data: notifications } = useGetNotificationPageData({
+    status,
+    category,
+    priority,
+    pageIndex,
+    pageSize,
+  });
+  const { mutate: markAsRead } = useMarkAsRead();
+
+  const handleNotificationClick = (notification: NotificationValueTypes) => {
+    if (notification.status === "unread") {
+      markAsRead(notification._id, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: notificationKeys.notifications.unreadCount(),
+          });
+        },
+      });
+    }
+  };
+
+  const totalPages = Math.ceil((notifications?.totalCount || 0) / pageSize);
+  const canGoBack = pageIndex > 0;
+  const canGoNext = pageIndex < totalPages - 1;
+
+  const handlePreviousPage = () => {
+    if (canGoBack) {
+      setPageIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (canGoNext) {
+      setPageIndex((prev) => prev + 1);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-24">
+      <div className="flex items-start justify-between">
+        <div className="flex gap-16">
+          <SelectField
+            name="status"
+            control={control}
+            placeholder="status"
+            options={notificationStatusOptions}
+            error={errors.status?.message}
+            width="w-[140px]"
+            isClearable
+          />
+          <SelectField
+            name="category"
+            control={control}
+            placeholder="category"
+            options={notificationCategoryOptions}
+            error={errors.category?.message}
+            width="w-[140px]"
+            isClearable
+          />
+          <SelectField
+            name="priority"
+            control={control}
+            placeholder="priority"
+            options={notificationPriorityOptions}
+            error={errors.priority?.message}
+            width="w-[140px]"
+            isClearable
+          />
+        </div>
+        <div></div>
+      </div>
+      <div className="flex flex-col gap-12">
+        {notifications?.rows && notifications.rows.length > 0 ? (
+          notifications.rows.map((notification) => (
+            <NotificationItem
+              key={notification._id}
+              notification={notification}
+              onClick={() => handleNotificationClick(notification)}
+            />
+          ))
+        ) : (
+          <div className="col-span-full flex justify-center">
+            <EmptyPage
+              imageSrc={NoDataImage}
+              imageAlt="No Notifications Found"
+              title="No Notifications Yet"
+              description="You haven't received any notifications. Once you do, they'll appear here."
+              className="max-w-3xl"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between mt-6 gap-4">
+        <div className="text-sm text-gray-600">
+          {notifications && notifications.totalCount > 0 ? (
+            <>
+              Showing {pageIndex * pageSize + 1} to{" "}
+              {Math.min((pageIndex + 1) * pageSize, notifications.totalCount)}{" "}
+              of {notifications.totalCount} notifications
+            </>
+          ) : (
+            "No notifications"
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePreviousPage();
+                  }}
+                  className={
+                    !canGoBack
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <span className="text-sm px-3 text-gray-700">
+                  Page {pageIndex + 1} of {totalPages || 1}
+                </span>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNextPage();
+                  }}
+                  className={
+                    !canGoNext
+                      ? "pointer-events-none opacity-50"
+                      : "cursor-pointer"
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+      </div>
+    </div>
+  );
+}

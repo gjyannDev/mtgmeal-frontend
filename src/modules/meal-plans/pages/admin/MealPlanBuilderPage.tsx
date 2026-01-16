@@ -11,8 +11,8 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import MealPlanCategoryCard from "../../components/cards/admin/MealPlanCategoryCard";
 import MealPlanCategorySheet from "../../components/sheets/MealPlanCategorySheet";
-import { useGetAllMealPlanCategory } from "../../hooks/meal-plans.hooks";
 import type { MealPlanCategoryReturnedData } from "../../meal-plans.schema";
+import { useGetAllMealPlanCategory } from "../../queries/meal.plan.queries";
 
 export default function MealPlanBuilderPage() {
   const [open, setOpen] = useState(false);

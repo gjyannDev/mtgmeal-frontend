@@ -2,16 +2,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminSignIn,
   customerSignUp,
+  changePasswordSelfService,
   resetPassword,
+  resetPasswordByUserId,
   sendPasswordResetEmail,
   signOut,
   userSignIn,
   verifyEmail,
 } from "../services/auth.services";
-import type { ResetPasswordParams } from "../types/auth.types";
+import type {
+  ChangePasswordSelfServiceParams,
+  ResetPasswordByUserIdParams,
+  ResetPasswordParams,
+  SignInParams,
+} from "../types/auth.types";
+import type { UserReturnedData } from "@/modules/user/types/user.types";
 
 export const useCustomerSignIn = () => {
-  return useMutation({
+  return useMutation<UserReturnedData, Error, SignInParams>({
     mutationFn: userSignIn,
     onError: (err) => {
       console.error(err);
@@ -20,7 +28,7 @@ export const useCustomerSignIn = () => {
 };
 
 export const useAdminSignIn = () => {
-  return useMutation({
+  return useMutation<UserReturnedData, Error, SignInParams>({
     mutationFn: adminSignIn,
     onError: (err) => {
       console.error(err);
@@ -57,6 +65,38 @@ export const useResetUserPassword = () => {
   return useMutation({
     mutationFn: ({ verificationCode, password }: ResetPasswordParams) =>
       resetPassword({ verificationCode, password }),
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useResetPasswordByUserId = () => {
+  return useMutation<{ reset: boolean }, Error, ResetPasswordByUserIdParams>({
+    mutationKey: ["password-reset-by-user-id"],
+    mutationFn: ({ userId, password }) =>
+      resetPasswordByUserId({ userId, password }),
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useChangePasswordSelfService = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    { reset: boolean },
+    Error,
+    ChangePasswordSelfServiceParams
+  >({
+    mutationKey: ["password-change-self"],
+    mutationFn: ({ userId, currentPassword, newPassword }) =>
+      changePasswordSelfService({ userId, currentPassword, newPassword }),
+    onSuccess: () => {
+      // Backend clears cookies; clearing client cache helps ensure clean state
+      queryClient.clear();
+    },
     onError: (err) => {
       console.error(err);
     },
