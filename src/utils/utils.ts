@@ -1,3 +1,4 @@
+import type { StockAlertCategoryKey } from "@/modules/inventory/types/inventory.types";
 import type { MealPlanHashInput } from "@/modules/meal-plans/types/meal.plan.types";
 import type { AddressSchema } from "@/schema/common.schema";
 import type z from "zod";
@@ -76,3 +77,34 @@ export async function generateMealPlanHash(
 export function generateUUID(): string {
   return crypto.randomUUID();
 }
+
+export interface StockRemarkConfig {
+  label: string;
+  colorClass: string;
+}
+
+export const STOCK_REMARK_CONFIG: Record<
+  StockAlertCategoryKey,
+  StockRemarkConfig
+> = {
+  OutOfStock: {
+    label: "Out of stock",
+    colorClass: "bg-red-500",
+  },
+  LowsStock: {
+    label: "Low stock",
+    colorClass: "bg-yellow-400",
+  },
+  ReorderNeeded: {
+    label: "Reorder",
+    colorClass: "bg-purple-500",
+  },
+  Critical: {
+    label: "Critical",
+    colorClass: "bg-orange-500",
+  },
+  Adequate: {
+    label: "Adequate stock",
+    colorClass: "bg-green-500",
+  },
+};

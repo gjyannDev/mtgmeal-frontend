@@ -1,6 +1,23 @@
 import { UnitEnum } from "@/modules/inventory/types/inventory.types";
+import type { NotificationCategoryType } from "@/modules/notifications/types/notification.types";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Bell,
+  Info,
+  CheckCircle,
+  type LucideIcon,
+} from "lucide-react";
 
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
+
+export const iconMap: Record<NotificationCategoryType, LucideIcon> = {
+  stock: AlertCircle,
+  subscription: AlertTriangle,
+  Order: Bell,
+  Payment: Info,
+  System: CheckCircle,
+};
 
 const NORMALIZE_MAP: Record<string, UnitValue> = {
   kg: UnitEnum.Kilogram,

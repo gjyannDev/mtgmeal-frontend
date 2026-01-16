@@ -25,7 +25,7 @@ type Option = {
 
 type SelectFieldProps<TFieldValues extends FieldValues> = {
   name: Path<TFieldValues>;
-  label: string;
+  label?: string;
   control: Control<TFieldValues>;
   placeholder?: string;
   description?: string;
@@ -74,14 +74,21 @@ export function SelectField<TFieldValues extends FieldValues>({
         render={({ field }) => (
           <div className="flex flex-col">
             <Select
-              value={field.value ?? ""}
+              value={field.value?.toString() ?? ""}
               onValueChange={(val) => {
-                field.onChange(val === "__empty__" ? undefined : val);
+                const numVal = Number(val);
+                if (val === "__empty__") {
+                  field.onChange(undefined);
+                } else if (!isNaN(numVal) && val === numVal.toString()) {
+                  field.onChange(numVal);
+                } else {
+                  field.onChange(val);
+                }
               }}
             >
               <SelectTrigger
                 id={id}
-                className={`${triggerCls} cursor-pointer`}
+                className={`${triggerCls} cursor-pointer [&>svg]:opacity-100 [&>svg]:text-gray-700`}
                 style={{ minWidth: 0 }}
               >
                 <SelectValue placeholder={placeholder} className="truncate" />

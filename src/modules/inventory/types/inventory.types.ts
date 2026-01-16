@@ -17,6 +17,16 @@ export const UnitEnum = {
   Milliliter: "ml",
 } as const;
 
+export const StockAlertCategoryEnum = {
+  OutOfStock: "Out of Stock",
+  LowsStock: "Low Stock",
+  ReorderNeeded: "Reorder Needed",
+  Critical: "Critical - Reorder Immediately",
+  Adequate: "Adequate Stock",
+};
+
+export type StockAlertCategoryKey = keyof typeof StockAlertCategoryEnum;
+
 export type UnitKey = keyof typeof UnitEnum;
 
 export type ItemSheetParams = {
