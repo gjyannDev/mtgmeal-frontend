@@ -48,6 +48,7 @@ import type {
   UpdateMealMutationParams,
 } from "../types/inventory.types";
 import { inventoryKeys } from "./inventory.keys";
+import { stockAlertKeys } from "@/modules/inventory/queries/stock.alert.keys";
 
 export const useCreateItem = () => {
   const queryClient = useQueryClient();
@@ -365,5 +366,25 @@ export const useGetMealOptions = () => {
     queryFn: inventoryService.getMealOptionsService,
     select: (data) => mapMealOptions(data),
     staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useStockAlertSummary = () => {
+  return useQuery({
+    queryKey: stockAlertKeys.summary(),
+    queryFn: inventoryService.getStockAlertSummary,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+};
+
+export const useStockAlertTable = (pageIndex: number, pageSize: number) => {
+  return useQuery({
+    queryKey: stockAlertKeys.table(pageIndex, pageSize),
+    queryFn: async () =>
+      inventoryService.getStockAlertTable(pageIndex, pageSize),
+    staleTime: 1 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
+    placeholderData: (prev) => prev,
   });
 };

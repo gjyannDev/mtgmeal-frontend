@@ -22,6 +22,11 @@ import type {
   MealCategoryTableFilterValue,
   MealTableFilterValue,
 } from "@/modules/inventory/types/inventory.types";
+import {
+  type StockAlertSummary,
+  type StockAlertSummaryResponse,
+  type StockAlertTableResponse,
+} from "@/modules/notifications/notification.schema";
 
 export class InventoryService {
   private readonly itemBasepath = "/inventory/inventory-items";
@@ -203,6 +208,28 @@ export class InventoryService {
   getMealOptionsService = async (): Promise<MealOptionsReturnedData[]> => {
     return apiClient.get<MealOptionsReturnedData[]>(
       `${this.mealBasepath}/get-options`
+    );
+  };
+
+  getStockAlertSummary = async (): Promise<StockAlertSummary> => {
+    return apiClient.get<StockAlertSummaryResponse>(
+      "/inventory/forecast/stock-summary"
+    );
+  };
+
+  getStockAlertTable = async (
+    pageIndex: number,
+    pageSize: number
+  ): Promise<StockAlertTableResponse> => {
+    return apiClient.get<StockAlertTableResponse>(
+      "/inventory/forecast/stock-summary",
+      {
+        params: {
+          includeItems: true,
+          pageIndex,
+          pageSize,
+        },
+      }
     );
   };
 }

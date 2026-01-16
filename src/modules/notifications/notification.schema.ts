@@ -161,6 +161,37 @@ export const SSEMessageSchema = z.union([
   SSENotificationMessageSchema,
 ]);
 
+export const StockAlertSummarySchema = z.object({
+  outOfStockCount: z.number(),
+  lowStockCount: z.number(),
+  reorderNeededCount: z.number(),
+  adequateCount: z.number(),
+  totalItems: z.number(),
+});
+
+export const StockAlertItemSchema = z.object({
+  itemId: z.string(),
+  itemName: z.string(),
+  unit: z.string(),
+  currentStock: z.number(),
+  twoWeekDemand: z.number(),
+  ordersAffected: z.number(),
+  safetyBuffer: z.number(),
+  totalNeeded: z.number(),
+  shortage: z.number(),
+  recommendedOrder: z.number(),
+  priority: z.enum(NotificationPriorityEnum),
+  daysUntilStockout: z.number(),
+  needsReorder: z.boolean(),
+  stockPercentage: z.number(),
+  remark: z.string(),
+});
+
+export const StockAlertTableResponseSchema = z.object({
+  rows: z.array(StockAlertItemSchema),
+  totalCount: z.number(),
+});
+
 // Type Exports
 export type NotificationFormValues = z.infer<typeof NotificationSchema>;
 export type NotificationValueTypes = z.infer<typeof NotificationReturnedSchema>;
@@ -201,6 +232,12 @@ export type OrderNotificationMetadata = z.infer<
 >;
 export type PaymentNotificationMetadata = z.infer<
   typeof PaymentNotificationMetadataSchema
+>;
+export type StockAlertSummary = z.infer<typeof StockAlertSummarySchema>;
+export type StockAlertItem = z.infer<typeof StockAlertItemSchema>;
+export type StockAlertSummaryResponse = z.infer<typeof StockAlertSummarySchema>;
+export type StockAlertTableResponse = z.infer<
+  typeof StockAlertTableResponseSchema
 >;
 
 // Type Guard Helpers
