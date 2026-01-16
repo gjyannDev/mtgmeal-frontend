@@ -81,6 +81,7 @@ export default function ForgotPasswordPage() {
               </FieldSet>
               <Button
                 type="submit"
+                data-testid="send-email-btn"
                 variant="default"
                 size="sm"
                 className="w-full mt-24"
