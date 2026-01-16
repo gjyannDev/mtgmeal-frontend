@@ -8,6 +8,7 @@ const mapRemarkToCategory = (remark: string): StockAlertCategoryKey => {
   if (remarkLower.includes("out of stock")) return "OutOfStock";
   if (remarkLower.includes("critical")) return "Critical";
   if (remarkLower.includes("reorder")) return "ReorderNeeded";
+  if (remarkLower.includes("adequate")) return "Adequate";
   return "LowsStock";
 };
 

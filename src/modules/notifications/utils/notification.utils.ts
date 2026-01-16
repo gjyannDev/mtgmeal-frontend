@@ -126,7 +126,7 @@ export const getPriorityClassNameIcon = (priority: string) => {
     case "medium":
       return "text-yellow-500";
     default:
-      return "border-l-4 border-blue-500";
+      return "text-blue-500";
   }
 };
 
