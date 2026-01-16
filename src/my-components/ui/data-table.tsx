@@ -21,13 +21,17 @@ export function DataTable<TData>({
   noDataMessage,
 }: DataTableProps<TData>) {
   return (
-    <div className="overflow-hidden rounded-md border">
+    <div className="rounded-xl border border-gray-200 overflow-hidden bg-background">
       <Table>
-        <TableHeader>
+        {/* ===== TABLE HEADER ===== */}
+        <TableHeader className="bg-[#f5f5f5]">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
+                <TableHead
+                  key={header.id}
+                  className="px-6 py-4.5 text-sm font-semibold text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+                >
                   {header.isPlaceholder
                     ? null
                     : flexRender(
@@ -39,15 +43,21 @@ export function DataTable<TData>({
             </TableRow>
           ))}
         </TableHeader>
+
+        {/* ===== TABLE BODY ===== */}
         <TableBody>
           {table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                className="hover:bg-gray-50 transition-colors"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <TableCell
+                    key={cell.id}
+                    className="px-6 py-4.5 text-sm text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -57,7 +67,7 @@ export function DataTable<TData>({
             <TableRow>
               <TableCell
                 colSpan={table.getAllColumns().length}
-                className="h-24 text-center"
+                className="h-32 text-center border-b border-gray-200"
               >
                 {noDataMessage ? (
                   <EmptyStateSmallPage

@@ -64,8 +64,8 @@ export default function AdminDashboardPage() {
                   : undefined
               }
             />
-            <div className="mt-4">
-              <DataTablePagination table={table} />
+            <div className="mt-4.5">
+              <DataTablePagination table={table} showSelected={false} />
             </div>
           </CardContent>
         </Card>
