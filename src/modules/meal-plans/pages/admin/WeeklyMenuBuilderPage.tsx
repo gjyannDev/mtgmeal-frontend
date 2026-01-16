@@ -1,0 +1,74 @@
+import { Button } from "@/components/ui/button";
+import { navigate } from "@/lib/navigation";
+import { weeklyMenuColumns } from "@/modules/meal-plans/components/table/weekly.menu.columns";
+import { useGetWeeklyMenuTableData } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { DataTable } from "@/my-components/ui/data-table";
+import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
+import {
+  getCoreRowModel,
+  getFilteredRowModel,
+  useReactTable,
+  type ColumnFiltersState,
+} from "@tanstack/react-table";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+
+export default function WeeklyMenuBuilderPage() {
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  const { data: weeklyMenuData } = useGetWeeklyMenuTableData({
+    pageIndex,
+    pageSize,
+  });
+
+  const table = useReactTable({
+    data: weeklyMenuData?.rows ?? [],
+    columns: weeklyMenuColumns,
+    pageCount: weeklyMenuData
+      ? Math.ceil(weeklyMenuData.totalCount / pageSize)
+      : 0,
+    state: { columnFilters, pagination: { pageIndex, pageSize } },
+    manualPagination: true,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: (updater) => {
+      const newState =
+        typeof updater === "function"
+          ? updater({ pageIndex, pageSize })
+          : updater;
+      setPageIndex(newState.pageIndex);
+      setPageSize(newState.pageSize);
+    },
+  });
+
+  return (
+    <section className="flex flex-col gap-24">
+      <div className="flex justify-between items-center">
+        <div></div>
+        <Button
+          variant="default"
+          size="sm"
+          onClick={() => navigate("/admin/weekly-menu-builder/create-menu")}
+        >
+          <PlusIcon className="mr-2 h-4 w-4" />
+          New Weekly Menu
+        </Button>
+      </div>
+
+      <div className="space-y-3">
+        <DataTable
+          table={table}
+          noDataMessage={
+            weeklyMenuData?.rows.length === 0
+              ? "No weekly menu found."
+              : undefined
+          }
+        />
+        <DataTablePagination table={table} />
+      </div>
+    </section>
+  );
+}

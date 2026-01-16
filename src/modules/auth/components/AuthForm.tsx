@@ -26,6 +26,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type z from "zod";
 import { signInSchema, signUpSchema } from "../auth.schema";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
@@ -50,6 +51,8 @@ export default function AuthForm() {
     formState: { errors, isSubmitting },
   } = form;
 
+  const { setUser, clearUser } = useAuthUserStore();
+
   const { mutate: customerSignIn, isPending: isSigningIn } =
     useCustomerSignIn();
   const { mutate: customerSignUp, isPending: isSigningUp } = useSignUp();
@@ -59,8 +62,10 @@ export default function AuthForm() {
     if (!formType) {
       if (role === UserRoleEnum.customer) {
         customerSignIn(data as SignInParams, {
-          onSuccess: async () => {
+          onSuccess: async (user) => {
             toast.success("Welcome back!");
+
+            setUser(user);
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/");
@@ -73,6 +78,8 @@ export default function AuthForm() {
         adminSignIn(data as SignInParams, {
           onSuccess: async () => {
             toast.success("Welcome back, Admin!");
+
+            clearUser();
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/admin");

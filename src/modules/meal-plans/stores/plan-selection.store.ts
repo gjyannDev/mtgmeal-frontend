@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { MealPlanSelection } from "../types/meal-plan.category.types";
+import type { MealPlanSelection } from "../types/meal.plan.types";
 
 type CheckoutSelectionState = {
   currentMealPlanSelection: MealPlanSelection[] | null;
