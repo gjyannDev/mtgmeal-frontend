@@ -216,6 +216,7 @@ export default function CheckoutPage() {
           <CardFooter className="py-32 pt-0 border-none">
             <Button
               key="cotinue-payment-btn"
+              data-testid="checkout-continue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
