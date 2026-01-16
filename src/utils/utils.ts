@@ -100,7 +100,11 @@ export const STOCK_REMARK_CONFIG: Record<
     colorClass: "bg-purple-500",
   },
   Critical: {
-    label: "Reorder",
-    colorClass: "bg-purple-500",
+    label: "Critical",
+    colorClass: "bg-orange-500",
+  },
+  Adequate: {
+    label: "Adequate stock",
+    colorClass: "bg-green-500",
   },
 };

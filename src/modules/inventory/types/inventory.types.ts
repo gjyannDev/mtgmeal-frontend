@@ -22,6 +22,7 @@ export const StockAlertCategoryEnum = {
   LowsStock: "Low Stock",
   ReorderNeeded: "Reorder Needed",
   Critical: "Critical - Reorder Immediately",
+  Adequate: "Adequate Stock",
 };
 
 export type StockAlertCategoryKey = keyof typeof StockAlertCategoryEnum;
