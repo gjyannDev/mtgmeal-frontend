@@ -29,9 +29,12 @@ export default function MealPlanCategoryCard({
         <p className="text-sm text-black-secondary">{planData.description}</p>
       </CardContent>
       <CardFooter className="flex gap-16 items-center justify-end">
-        <Button size="sm">Edit</Button>
         <Button
           size="sm"
+          data-testid="meal-plan-card-edit-btn">Edit</Button>
+        <Button
+          size="sm"
+          data-testid="meal-plan-card-delete-btn"
           variant="outline"
           className="hover:border-destructive hover:bg-transparent hover:text-black"
         >
