@@ -1,3 +1,4 @@
+import { StockAlertCategoryEnum } from "@/modules/inventory/types/inventory.types";
 import {
   NotificationCategory,
   NotificationPriority,
@@ -184,7 +185,7 @@ export const StockAlertItemSchema = z.object({
   daysUntilStockout: z.number(),
   needsReorder: z.boolean(),
   stockPercentage: z.number(),
-  remark: z.string(),
+  remark: z.enum(Object.values(StockAlertCategoryEnum)),
 });
 
 export const StockAlertTableResponseSchema = z.object({
@@ -234,9 +235,9 @@ export type PaymentNotificationMetadata = z.infer<
   typeof PaymentNotificationMetadataSchema
 >;
 export type StockAlertSummary = z.infer<typeof StockAlertSummarySchema>;
-export type StockAlertItem = z.infer<typeof StockAlertItemSchema>;
+export type StockAlertTableData = z.infer<typeof StockAlertItemSchema>;
 export type StockAlertSummaryResponse = z.infer<typeof StockAlertSummarySchema>;
-export type StockAlertTableResponse = z.infer<
+export type PaginatedAlertStockTableResponse = z.infer<
   typeof StockAlertTableResponseSchema
 >;
 

@@ -25,7 +25,7 @@ import type {
 import {
   type StockAlertSummary,
   type StockAlertSummaryResponse,
-  type StockAlertTableResponse,
+  type PaginatedAlertStockTableResponse,
 } from "@/modules/notifications/notification.schema";
 
 export class InventoryService {
@@ -220,8 +220,8 @@ export class InventoryService {
   getStockAlertTable = async (
     pageIndex: number,
     pageSize: number
-  ): Promise<StockAlertTableResponse> => {
-    return apiClient.get<StockAlertTableResponse>(
+  ): Promise<PaginatedAlertStockTableResponse> => {
+    return apiClient.get<PaginatedAlertStockTableResponse>(
       "/inventory/forecast/stock-summary",
       {
         params: {
