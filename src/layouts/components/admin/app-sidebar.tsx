@@ -28,19 +28,30 @@ import {
   MAIN_ITEMS,
   SECONDARY_ITEMS,
 } from "@/modules/dashboard/config/admin-navigation.config";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import { useUnreadCount } from "@/modules/notifications/queries/notification.queries";
+import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { ChevronRight, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 export function AppSidebar() {
-  const { data: user } = useAuthUser();
   const { mutate: signOut } = useSignout();
+  const { clearUser, user } = useAuthUserStore();
+  const { clearSelection } = useCheckoutSelectionStore();
+  const { clearSubscription } = useSubscriptionStore();
+
+  const { data: unreadData } = useUnreadCount();
+  const unreadCount = unreadData?.count || 0;
 
   const handleSignOut = () => {
     signOut(undefined, {
       onSuccess: () => {
         toast.success("Signed out successfully");
+        clearUser();
+        clearSelection();
+        clearSubscription();
         navigate("/admin/signin");
       },
       onError: () => {
@@ -48,7 +59,7 @@ export function AppSidebar() {
       },
     });
   };
-  
+
   return (
     <Sidebar>
       <SidebarContent className="flex h-full flex-col overflow-hidden bg-[#07171F] text-white">
@@ -70,7 +81,7 @@ export function AppSidebar() {
                           <CollapsibleTrigger asChild>
                             <SidebarMenuButton
                               size="lg"
-                              className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium"
+                              className="flex h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium cursor-pointer"
                             >
                               <Icon className="h-5 w-5" />
                               <span className="truncate">{item.title}</span>
@@ -125,11 +136,19 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         asChild
                         size="lg"
-                        className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px]"
+                        className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] relative"
                       >
                         <Link to={item.url}>
                           <Icon className="h-4 w-4" />
                           <span>{item.title}</span>
+                          {item.key === "notifications" && unreadCount > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+                            >
+                              {unreadCount > 99 ? "99+" : unreadCount}
+                            </span>
+                          )}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -139,7 +158,7 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     size="lg"
-                    className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400"
+                    className="flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] text-red-400/80 hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
                     onClick={handleSignOut}
                   >
                     <LogOut className="h-4 w-4" />

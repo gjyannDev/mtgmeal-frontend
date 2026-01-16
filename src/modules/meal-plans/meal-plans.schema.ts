@@ -1,8 +1,10 @@
 import z from "zod";
 import {
   MealPlanStatusEnum,
-  type ThumbnailImage,
-} from "./types/meal-plan.category.types";
+  MenuSlots,
+  WeeklyMenuStatus,
+} from "./types/meal.plan.types";
+import { DateSchema, ObjectIdStringSchema } from "@/schema/common.schema";
 
 const pipedUrlSchema = z.string().trim().pipe(z.string().url());
 
@@ -26,13 +28,19 @@ export const PricePerBundleSchema = z.object({
   price: z.number().nonnegative(),
 });
 
-export const DayBundleSchema = z.object({
+export const DayBundleFormSchema = z.object({
   days: z
     .number()
     .int()
     .min(5, "Days must be at least 5.")
     .max(99, "Maximum 2 digits allowed."),
 });
+
+const DayBundleValueSchema = z
+  .number()
+  .int()
+  .min(1, "Minimum is 1")
+  .max(99, "Maximum 2 digits allowed.");
 
 export const MealPlanOptionSchema = z.object({
   label: z.string().min(1, "Label is required"),
@@ -45,17 +53,84 @@ export const MealPlanOptionSchema = z.object({
   pricesPerBundle: z.array(PricePerBundleSchema),
 });
 
-export const MealPlanCategorySchema = z.object({
+// Form schema (uses File objects for uploads)
+export const MealPlanCategoryFormSchema = z.object({
   mealPlanName: z.string().trim().min(1, "Meal Plan Name is Required."),
   status: z.enum(MealPlanStatusEnum),
   description: z.string().min(1, "Description is Required."),
   thumbnailImages: z
     .array(FileWithPreviewSchema)
     .min(1, "Upload at least one thumbnail image."),
-  dayBundles: z.array(DayBundleSchema).min(1, "Add atleast one day bundle."),
+  dayBundles: z
+    .array(DayBundleFormSchema)
+    .min(1, "Add atleast one day bundle."),
   options: z.array(MealPlanOptionSchema).min(1, "Add atleast one option."),
 });
 
+// API schema (matches backend payload/response)
+export const MealPlanCategoryApiSchema = z.object({
+  mealPlanName: z.string().trim().min(1, "Meal Plan Name is Required."),
+  status: z.enum(MealPlanStatusEnum),
+  description: z.string().min(1, "Description is Required."),
+  thumbnailImages: z.array(ThumbnailImageSchema),
+  dayBundles: z.array(DayBundleValueSchema),
+  options: z.array(MealPlanOptionSchema),
+});
+
+// Preserve existing imports name for the form
+export const MealPlanCategorySchema = MealPlanCategoryFormSchema;
+
+export const UpdateMealPlanCategoryDtoSchema =
+  MealPlanCategoryApiSchema.partial();
+
+export const MealPlanCategoryReturnedDataSchema =
+  MealPlanCategoryApiSchema.extend({
+    _id: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  });
+
+export const PaginatedMealPlanCategorySchema = z.object({
+  rows: z.array(MealPlanCategoryReturnedDataSchema),
+  totalCount: z.number(),
+});
+
+export const MealPlanCategoryOptionsSchema =
+  MealPlanCategoryReturnedDataSchema.pick({
+    _id: true,
+    mealPlanName: true,
+    createdAt: true,
+  });
+
+export type MealPlanCategoryOptionsReturnedData = z.infer<
+  typeof MealPlanCategoryOptionsSchema
+>;
+
+export type MealPlanCategoryReturnedData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type UpdateMealPlanCategoryDto = z.output<
+  typeof UpdateMealPlanCategoryDtoSchema
+>;
+export type MealPlanCategoryTableData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type MealPlanCategoryRawData = z.infer<
+  typeof MealPlanCategoryReturnedDataSchema
+>;
+export type PaginatedMealPlanCategoryTableResponse = z.infer<
+  typeof PaginatedMealPlanCategorySchema
+>;
+
+export type MealPlanCategoryType = z.infer<typeof MealPlanCategoryApiSchema>;
+export type MealPlanCategoryFormValues = z.infer<
+  typeof MealPlanCategoryFormSchema
+>;
+export type CreateMealPlanCategoryDto = z.infer<
+  typeof MealPlanCategoryApiSchema
+>;
+
+// Meal Plan Selection Schema stays unchanged below…
 export const MealPlanSelectionSchema = z.object({
   optionLabel: z.string().min(1, "Please choose a calorie option."),
   days: z.number().int().min(1, "Please choose number of days."),
@@ -98,23 +173,63 @@ export const MealPlanSelectionSchema = z.object({
     ),
 });
 
-export type MealPlanCategoryType = z.infer<typeof MealPlanCategorySchema>;
-
-export type MealPlanCategoryFormValues = z.infer<typeof MealPlanCategorySchema>;
-
-export type CreateMealPlanCategoryDto = Omit<
-  MealPlanCategoryFormValues,
-  "thumbnailImages" | "dayBundles"
-> & {
-  thumbnailImages: ThumbnailImage[];
-  dayBundles: number[];
-};
-
-export interface MealPlanCategoryReturnedData
-  extends CreateMealPlanCategoryDto {
-  _id: string;
-}
-
 export type MealPlanSelectionFormValues = z.infer<
   typeof MealPlanSelectionSchema
+>;
+
+//Weekly Menu Zod Schema
+export const WeeklyMenuSlotSchema = z.object({
+  slot: z.enum([
+    MenuSlots.Breakfast,
+    MenuSlots.Snack,
+    MenuSlots.MealOne,
+    MenuSlots.MealTwo,
+    MenuSlots.MealThree,
+  ]),
+  mealId: ObjectIdStringSchema,
+});
+
+export const WeeklyMenuDaySchema = z.object({
+  date: DateSchema,
+  slots: z.array(WeeklyMenuSlotSchema).default([]),
+});
+
+export const WeeklyMenuSchema = z.object({
+  mealPlanId: ObjectIdStringSchema,
+  weekStart: DateSchema,
+  weekEnd: DateSchema,
+  status: z.enum([WeeklyMenuStatus.Published, WeeklyMenuStatus.Draft]),
+  days: z
+    .array(WeeklyMenuDaySchema)
+    .length(5, "Weekly menu must have 5 weekdays (Mon-Fri)."),
+});
+
+export const CreateWeeklyMenuDtoSchema = WeeklyMenuSchema;
+export const UpdateWeeklyMenuDtoSchema = WeeklyMenuSchema.partial();
+export const WeeklyMenuReturnedSchema = WeeklyMenuSchema.extend({
+  _id: z.string(),
+  mealPlanId: {
+    _id: z.string(),
+    mealPlanName: z.string(),
+  },
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const WeeklyMenuReturnedTableSchema = WeeklyMenuReturnedSchema.extend({
+  mealPlanName: z.string(),
+});
+
+export const PaginatedWeeklyMenuSchema = z.object({
+  rows: z.array(WeeklyMenuReturnedSchema),
+  totalCount: z.number(),
+});
+export type WeeklyMenuFormValues = z.input<typeof WeeklyMenuSchema>;
+export type CreateWeeklyMenuDto = z.output<typeof CreateWeeklyMenuDtoSchema>;
+export type UpdateWeeklyMenuDto = z.output<typeof UpdateWeeklyMenuDtoSchema>;
+export type WeeklyMenuReturnedData = z.infer<typeof WeeklyMenuReturnedSchema>;
+export type WeeklyMenuRawData = z.infer<typeof WeeklyMenuReturnedSchema>;
+export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedTableSchema>;
+export type PaginatedWeeklyMenuResponse = z.infer<
+  typeof PaginatedWeeklyMenuSchema
 >;
