@@ -19,8 +19,8 @@ export default function AboutPage() {
           </p>
         </div>
       </section>
-      <section className="py-64 xl:py-112">
-        <div className="flex flex-col lg:gap-8">
+      <section className="py-56 md:py-68 lg:py-80 xl:py-112">
+        <div className="flex flex-col gap-4 lg:gap-8">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             Who We Are
           </h1>
@@ -30,14 +30,14 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="md:flex md:items-center md:gap-20 md:mt-16 lg:mt-24 lg:gap-32 xl:mt-32 xl:gap-40">
-          <div className="flex justify-center md:justify-start">
+          <div className="flex justify-center my-12 md:justify-start">
             <img
               src={AboutImageTwo}
               alt="AboutImageTwo"
               className="w-full md:w-[340px] lg:w-[544px] xl:w-[700px] object-cover"
             />
           </div>
-          <div className="flex flex-col lg:gap-8">
+          <div className="flex flex-col gap-4 lg:gap-8">
             <h2 className="font-display text-base max-w-3xs font-bold md:text-lg md:max-w-xs lg:text-3xl lg:max-w-lg xl:text-4xl xl:max-w-xl">
               Fueling your journey with fresh, tasty meals made just for you.
             </h2>
@@ -50,8 +50,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="py-64 bg-hero-secondary xl:py-112">
-        <div className="flex flex-col lg:gap-8">
+      <section className="py-56 bg-hero-secondary md:py-68 lg:py-88 xl:py-112">
+        <div className="flex flex-col gap-4 lg:gap-8">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             What We Do
           </h1>
@@ -61,7 +61,7 @@ export default function AboutPage() {
         </div>
         <div className="lg:mt-48 lg:flex lg:flex-row lg:gap-64 lg:items-center xl:gap-96">
           <div>
-            <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.25px] bg-line-primary mt-12 md:mt-16 lg:h-[2.5px] xl:mt-20 xl:w-[712px] xl:h-[3px]">
+            <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.25px] bg-line-primary mt-20 md:mt-16 lg:h-[2.5px] xl:mt-20 xl:w-[712px] xl:h-[3px]">
               <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45 lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
             </div>
             <div className="flex items-baseline gap-2 ml-48 md:justify-center md:gap-20 md:translate-y-12 lg:ml-108 lg:justify-start xl:ml-172">
@@ -109,11 +109,11 @@ export default function AboutPage() {
               <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45 lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
             </div>
           </div>
-          <div className="mt-12 md:mt-20 lg:text-right lg:flex lg:flex-col lg:items-end lg:gap-8">
+          <div className="mt-16 md:mt-20 lg:text-right lg:flex lg:flex-col lg:items-end lg:gap-8">
             <h1 className="font-display text-base max-w-3xs font-bold md:text-lg lg:text-3xl lg:max-w-2xl xl:text-4xl xl:max-w-md">
               How We Help You Eat Better
             </h1>
-            <p className="font-body text-sm text-black-secondary font-medium md:text-base lg:text-2xl xl:text-3xl xl:max-w-lg">
+            <p className="font-body text-sm text-black-secondary font-medium mt-4 md:text-base lg:text-2xl xl:text-3xl xl:max-w-lg">
               We create fresh, portioned meals tailored to your health goals and
               deliver them straight to your door. Eating better has never been
               easier or more convenient.
@@ -121,7 +121,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="py-88 xl:py-136">
+      <section className="py-56 md:py-68 lg:py-88 xl:py-136">
         <div>
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl xl:mb-20">
             Our Team Story
@@ -157,7 +157,7 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-        <div className="mt-20 mb-40 md:mt-32 xl:mt-48 xl:mb-104">
+        <div className="mt-20 mb-40 md:mt-32 md:mb-60 lg:mb-80 xl:mt-48 xl:mb-104">
           <AboutImagesCard />
         </div>
       </section>
