@@ -80,7 +80,7 @@ export default function TodayViewTab() {
     <div>
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
-      <div className="flex flex-col gap-24 pt-32">
+      <div className="flex flex-col gap-24 pt-12">
         <div className="flex items-start justify-between">
           <div className="flex gap-32">
             <SelectField

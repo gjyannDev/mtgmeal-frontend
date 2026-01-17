@@ -53,11 +53,11 @@ export default function OrderSubcriptionDetailsPage() {
   const address =
     typeof tx === "string"
       ? "Not populated"
-      : formatAddress(tx?.metadata?.address) ?? "No Address";
+      : (formatAddress(tx?.metadata?.address) ?? "No Address");
   const label =
     typeof tx === "string"
       ? "Not populated"
-      : tx?.metadata?.label ?? "No label";
+      : (tx?.metadata?.label ?? "No label");
 
   if (!subscription) return null;
 
@@ -212,8 +212,12 @@ export default function OrderSubcriptionDetailsPage() {
                     />
                   ) : (
                     orders.map((order) => {
-                      const config =
-                        statusConfig[order.status as keyof typeof statusConfig];
+                      const config = statusConfig[
+                        order.status as keyof typeof statusConfig
+                      ] || {
+                        label: capitalizeFirstLetter(order.status),
+                        className: "text-muted-foreground",
+                      };
 
                       return (
                         <div

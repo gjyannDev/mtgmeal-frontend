@@ -8,6 +8,7 @@ import {
   type OptionType,
   type SelectOption,
 } from "@/modules/inventory/types/inventory.types";
+import type { RiderOptionsReturnedData } from "@/modules/orders/types/delivery-board.types";
 import type { MealPlanCategoryReturnedData } from "@/modules/meal-plans/meal-plans.schema";
 import {
   NotificationCategory,
@@ -112,3 +113,16 @@ export const generatePageSizeOptions = (
   }
   return options;
 };
+
+export function mapRidersToOptions(
+  riders?: RiderOptionsReturnedData[]
+): SelectOption[] {
+  if (!riders) return [];
+
+  return riders.map((rider) => {
+    return {
+      value: rider._id,
+      label: rider.riderName,
+    };
+  });
+}

@@ -1,0 +1,240 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { deliveryBoardKeys } from "./delivery-board.keys";
+import { deliveryBoardService } from "../services/delivery-board.services";
+import type {
+  AssignRiderBody,
+  CreateDeliveryTaskBody,
+  CreateDeliveryTasksFromGroupingBody,
+  DeliveryBoardFilterValue,
+  DeliveryTask,
+  DeliveryTasksFilterValue,
+  DeliveryTasksResponse,
+  GroupedUnassignedOrdersResponse,
+  RiderFilterTypes,
+  RiderOptionsReturnedData,
+  RidersResponse,
+  UpdateTaskStatusBody,
+} from "../types/delivery-board.types";
+import { mapRidersToOptions } from "@/utils/select-options.utils";
+import type { SelectOption } from "@/modules/inventory/types/inventory.types";
+
+// ============ Unassigned Orders Queries ============
+
+/**
+ * Get grouped unassigned delivery orders ready for task creation
+ */
+export const useGetGroupedUnassignedOrders = (
+  filters: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">
+) => {
+  return useQuery<GroupedUnassignedOrdersResponse, Error>({
+    queryKey: deliveryBoardKeys.unassignedOrders.grouped(filters),
+    queryFn: () => deliveryBoardService.getGroupedUnassignedOrders(filters),
+    enabled: !!filters.deliveryDate,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+/**
+ * Get individual unassigned delivery orders (paginated)
+ */
+export const useGetUnassignedOrdersList = (
+  filters: DeliveryBoardFilterValue
+) => {
+  return useQuery({
+    queryKey: deliveryBoardKeys.unassignedOrders.list(filters),
+    queryFn: () => deliveryBoardService.getUnassignedOrdersList(filters),
+    enabled: !!filters.deliveryDate,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+// ============ Delivery Tasks Queries ============
+
+/**
+ * Get delivery tasks with filters
+ */
+export const useGetDeliveryTasks = (filters: DeliveryTasksFilterValue) => {
+  return useQuery<DeliveryTasksResponse, Error>({
+    queryKey: deliveryBoardKeys.tasks.list(filters),
+    queryFn: () => deliveryBoardService.getDeliveryTasks(filters),
+    enabled: !!filters.deliveryDate,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+/**
+ * Get single delivery task by ID
+ */
+export const useGetDeliveryTaskById = (taskId: string) => {
+  return useQuery<DeliveryTask, Error>({
+    queryKey: deliveryBoardKeys.tasks.detail(taskId),
+    queryFn: () => deliveryBoardService.getDeliveryTaskById(taskId),
+    enabled: !!taskId,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+// ============ Riders Queries ============
+export const useGetAvailableRiders = ({
+  deliveryArea,
+  deliveryWindow,
+  isActive,
+}: RiderFilterTypes) => {
+  return useQuery<RidersResponse, Error>({
+    queryKey: deliveryBoardKeys.riders.available({
+      deliveryArea,
+      deliveryWindow,
+      isActive,
+    }),
+    queryFn: () =>
+      deliveryBoardService.getAvailableRiders({
+        deliveryArea,
+        deliveryWindow,
+        isActive,
+      }),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useGetAvailableRidersOptions = ({
+  deliveryArea,
+  deliveryWindow,
+  isActive,
+}: RiderFilterTypes) => {
+  return useQuery<RiderOptionsReturnedData[], Error, SelectOption[]>({
+    queryKey: deliveryBoardKeys.riders.available({
+      deliveryArea,
+      deliveryWindow,
+      isActive,
+    }),
+    queryFn: () =>
+      deliveryBoardService.getAvailableRidersOptions({
+        deliveryArea,
+        deliveryWindow,
+        isActive,
+      }),
+    select: (data) => mapRidersToOptions(data),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+// ============ Mutations ============
+
+/**
+ * Create a single delivery task from specific order IDs
+ */
+export const useCreateDeliveryTask = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateDeliveryTaskBody) =>
+      deliveryBoardService.createDeliveryTask(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+/**
+ * Auto-create delivery tasks from all grouped eligible orders
+ */
+export const useCreateDeliveryTasksFromGrouping = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateDeliveryTasksFromGroupingBody) =>
+      deliveryBoardService.createDeliveryTasksFromGrouping(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+/**
+ * Assign a rider to a delivery task
+ */
+export const useAssignRider = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      taskId,
+      body,
+      skipValidation,
+    }: {
+      taskId: string;
+      body: AssignRiderBody;
+      skipValidation?: boolean;
+    }) => deliveryBoardService.assignRider(taskId, body, skipValidation),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+/**
+ * Unassign rider from a delivery task
+ */
+export const useUnassignRider = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (taskId: string) => deliveryBoardService.unassignRider(taskId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+/**
+ * Update delivery task status
+ */
+export const useUpdateTaskStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      taskId,
+      body,
+    }: {
+      taskId: string;
+      body: UpdateTaskStatusBody;
+    }) => deliveryBoardService.updateTaskStatus(taskId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+/**
+ * Mark a pickup order as picked up
+ */
+export const useMarkOrderPickedUp = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (orderId: string) =>
+      deliveryBoardService.markOrderPickedUp(orderId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+      });
+    },
+  });
+};

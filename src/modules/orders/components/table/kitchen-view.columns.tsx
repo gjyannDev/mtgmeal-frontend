@@ -1,5 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { DailyKitchenViewTableData } from "../../types/orders.types";
+import { capitalizeFirstLetter } from "@/utils/utils";
 
 export const kitchenViewColumns: ColumnDef<DailyKitchenViewTableData>[] = [
   {
@@ -13,6 +14,7 @@ export const kitchenViewColumns: ColumnDef<DailyKitchenViewTableData>[] = [
   {
     accessorKey: "orderStatus",
     header: "Status",
+    cell: ({ row }) => capitalizeFirstLetter(row.original.orderStatus),
   },
   {
     accessorKey: "deliveryType",
