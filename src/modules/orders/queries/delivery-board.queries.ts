@@ -12,6 +12,7 @@ import type {
   GroupedUnassignedOrdersResponse,
   RiderFilterTypes,
   RiderOptionsReturnedData,
+  RiderProfileByIdResponse,
   RidersResponse,
   UpdateTaskStatusBody,
 } from "../types/delivery-board.types";
@@ -19,10 +20,6 @@ import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
 
 // ============ Unassigned Orders Queries ============
-
-/**
- * Get grouped unassigned delivery orders ready for task creation
- */
 export const useGetGroupedUnassignedOrders = (
   filters: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">
 ) => {
@@ -34,9 +31,6 @@ export const useGetGroupedUnassignedOrders = (
   });
 };
 
-/**
- * Get individual unassigned delivery orders (paginated)
- */
 export const useGetUnassignedOrdersList = (
   filters: DeliveryBoardFilterValue
 ) => {
@@ -49,10 +43,6 @@ export const useGetUnassignedOrdersList = (
 };
 
 // ============ Delivery Tasks Queries ============
-
-/**
- * Get delivery tasks with filters
- */
 export const useGetDeliveryTasks = (filters: DeliveryTasksFilterValue) => {
   return useQuery<DeliveryTasksResponse, Error>({
     queryKey: deliveryBoardKeys.tasks.list(filters),
@@ -62,9 +52,6 @@ export const useGetDeliveryTasks = (filters: DeliveryTasksFilterValue) => {
   });
 };
 
-/**
- * Get single delivery task by ID
- */
 export const useGetDeliveryTaskById = (taskId: string) => {
   return useQuery<DeliveryTask, Error>({
     queryKey: deliveryBoardKeys.tasks.detail(taskId),
@@ -118,11 +105,16 @@ export const useGetAvailableRidersOptions = ({
   });
 };
 
+export const useGetRiderProfileById = (id: string) => {
+  return useQuery<RiderProfileByIdResponse>({
+    queryKey: deliveryBoardKeys.riders.detail(id),
+    queryFn: () => deliveryBoardService.getRiderProfileById(id),
+    enabled: !!id,
+  });
+};
+
 // ============ Mutations ============
 
-/**
- * Create a single delivery task from specific order IDs
- */
 export const useCreateDeliveryTask = () => {
   const queryClient = useQueryClient();
 
@@ -140,9 +132,6 @@ export const useCreateDeliveryTask = () => {
   });
 };
 
-/**
- * Auto-create delivery tasks from all grouped eligible orders
- */
 export const useCreateDeliveryTasksFromGrouping = () => {
   const queryClient = useQueryClient();
 
@@ -160,9 +149,6 @@ export const useCreateDeliveryTasksFromGrouping = () => {
   });
 };
 
-/**
- * Assign a rider to a delivery task
- */
 export const useAssignRider = () => {
   const queryClient = useQueryClient();
 
@@ -184,9 +170,6 @@ export const useAssignRider = () => {
   });
 };
 
-/**
- * Unassign rider from a delivery task
- */
 export const useUnassignRider = () => {
   const queryClient = useQueryClient();
 
@@ -200,9 +183,6 @@ export const useUnassignRider = () => {
   });
 };
 
-/**
- * Update delivery task status
- */
 export const useUpdateTaskStatus = () => {
   const queryClient = useQueryClient();
 
@@ -222,9 +202,6 @@ export const useUpdateTaskStatus = () => {
   });
 };
 
-/**
- * Mark a pickup order as picked up
- */
 export const useMarkOrderPickedUp = () => {
   const queryClient = useQueryClient();
 

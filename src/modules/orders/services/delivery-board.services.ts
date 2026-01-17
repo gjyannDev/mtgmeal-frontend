@@ -12,6 +12,7 @@ import type {
   GroupedUnassignedOrdersResponse,
   RiderFilterTypes,
   RiderOptionsReturnedData,
+  RiderProfileByIdResponse,
   RidersResponse,
   UnassignedOrdersListResponse,
   UpdateTaskStatusBody,
@@ -202,6 +203,14 @@ export class DeliveryBoardService {
     const queryString = searchParams.toString();
     return apiClient.get<RiderOptionsReturnedData[]>(
       `${this.basePath}/riders/options${queryString ? `?${queryString}` : ""}`
+    );
+  };
+
+  getRiderProfileById = async (
+    id: string
+  ): Promise<RiderProfileByIdResponse> => {
+    return apiClient.get<RiderProfileByIdResponse>(
+      `${this.basePath}/rider/${id}`
     );
   };
 }

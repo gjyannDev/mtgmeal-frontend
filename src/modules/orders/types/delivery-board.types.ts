@@ -1,3 +1,4 @@
+import type { SelectOption } from "@/modules/inventory/types/inventory.types";
 import { z } from "zod";
 
 // ============ Enums ============
@@ -81,7 +82,6 @@ export const DeliveryTaskSchema = z.object({
 
 // Rider Profile Schema
 export const RiderProfileSchema = z.object({
-  _id: z.string(),
   userId: z.union([
     z.string(),
     z.object({
@@ -96,8 +96,17 @@ export const RiderProfileSchema = z.object({
   vehiclePlateNumber: z.string(),
   isActive: z.boolean(),
   phoneNumber: z.string(),
+});
+
+export const RiderProfileReturnedSchema = RiderProfileSchema.extend({
+  _id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
+});
+
+export const RiderProfileByIdSchema = RiderProfileReturnedSchema.omit({
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Unassigned Order Schema
@@ -157,6 +166,10 @@ export type GroupedOrderKey = z.infer<typeof GroupedOrderKeySchema>;
 export type GroupedOrderData = z.infer<typeof GroupedOrderDataSchema>;
 export type DeliveryTask = z.infer<typeof DeliveryTaskSchema>;
 export type RiderProfile = z.infer<typeof RiderProfileSchema>;
+export type RiderProfileReturnedData = z.infer<
+  typeof RiderProfileReturnedSchema
+>;
+export type RiderProfileByIdResponse = z.infer<typeof RiderProfileByIdSchema>;
 export type UnassignedOrder = z.infer<typeof UnassignedOrderSchema>;
 
 export type GroupedUnassignedOrdersResponse = z.infer<
@@ -233,4 +246,13 @@ export type DeliveryTaskSSEEvent = {
     deliveryWindow: string;
     deliveryDate: string;
   };
+};
+
+// ================== RFC Types ===========
+export type AssignRiderModalParams = {
+  riders: SelectOption[];
+};
+
+export type AssignModalFormValues = {
+  riderId?: string;
 };

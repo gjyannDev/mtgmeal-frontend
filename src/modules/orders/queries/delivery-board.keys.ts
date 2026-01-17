@@ -51,5 +51,9 @@ export const deliveryBoardKeys = {
         deliveryWindow,
         isActive,
       ] as const,
+    details: () => [...deliveryBoardKeys.riders.all(), "detail"] as const,
+
+    detail: (id: string) =>
+      [...deliveryBoardKeys.riders.details(), id] as const,
   },
 };
