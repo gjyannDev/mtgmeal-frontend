@@ -3,21 +3,29 @@ import CardFour from "@/assets/images/cardFour.png";
 
 export default function ChooseUsCardsFour() {
   return (
-    <div className="py-48 flex items-right justify-end xl:mt-64 lg:pb-8">
-      <Card className="py-36 px-32 bg-card-one border-none shadow-md ">
-        <CardContent className="p-0 m-0 flex flex-col items-center text-center">
-          <img src={CardFour} alt="CardFour" className="w-128 lg:w-88 xl:w-156" />
-          <h2 className="font-display text-2xl max-w-xs mt-24 xl:max-w-md lg:max-w-xs">
-            Hassle-Free and Convenient
-          </h2>
-          <p className="font-body text-lg max-w-sm text-black-secondary mt-8 xl:max-w-md lg:max-w-xs">
-            Forget about meal prep and grocery shopping. We’ve got you covered
-            with delicious meals delivered straight to your door. All you have
-            to do is eat!
-          </p>
+    <div className="flex">
+      <Card className="py-20 px-8 bg-card-one border-none shadow-md w-full">
+        <CardContent className="p-0 m-0 flex items-center gap-4">
+          <div className="flex-1">
+            <h2 className="font-display text-[11.5px] font-bold mb-2">
+              Hassle-Free and Convenient
+            </h2>
+            <p className="font-body text-[9.5px] text-black-secondary font-medium">
+              Forget about meal prep and grocery shopping. We’ve got you covered
+              with delicious meals delivered straight to your door. All you have
+              to do is eat!
+            </p>
+          </div>
+
+          <div className="">
+            <img
+              src={CardFour}
+              alt="CardFour"
+              className="w-68 h-68 object-contain"
+            />
+          </div>
         </CardContent>
       </Card>
     </div>
-    
   );
 }

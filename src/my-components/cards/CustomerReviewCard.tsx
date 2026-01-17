@@ -36,36 +36,33 @@ export default function CustomerReviewCard() {
   ];
 
   return (
-    <div className="pt-124 xl:pt-104">
-      <Card className="py-40 px-48 bg-background-rev border-none rounded-none">
-        <CardContent>
+    <div className="pt-124">
+      <Card className="py-32 bg-background-rev border-none rounded-none">
+        <CardContent className="">
           <Carousel className="w-full">
-            <CarouselContent className="-ml-1 gap-[268px] xl:gap-232">
+            <CarouselContent className="flex flex-row gap-2">
               {reviews.map((value) => (
-                <CarouselItem
-                  key={value.id}
-                  className="pl-1 md:basis-1/2 lg:basis-1/3"
-                >
-                  <div className="flex gap-32 items-start">
-                    <Avatar className="size-220">
+                <CarouselItem key={value.id} className="pl-1">
+                  <div className="py-24 flex flex-col gap-4 items-center justify-between text-center">
+                    <Avatar className="size-112">
                       <AvatarImage src={value.avatarIcon} />
                       <AvatarFallback>CN</AvatarFallback>
                     </Avatar>
-
-                    <div className="flex-col grid grid-rows-[12rem_auto]">
-                      <p className="font-body text-base w-2xs text-black-secondary">
-                        {value.description}
-                      </p>
-                      <h2 className="font-display text-lg">
+                    <div className="flex flex-col gap-24">
+                      <h2 className="font-display text-lg mt-12">
                         {value.name}
                       </h2>
+
+                      <p className="font-body text-base text-black-secondary max-w-xs">
+                        {value.description}
+                      </p>
                     </div>
                   </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
+            <CarouselPrevious size="icon-sm" className="-mr-16" />
+            <CarouselNext size="icon-sm" className="mr-[1.5px]" />
           </Carousel>
         </CardContent>
       </Card>
