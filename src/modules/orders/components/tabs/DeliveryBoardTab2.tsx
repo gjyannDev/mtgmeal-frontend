@@ -93,7 +93,7 @@ export default function DeliveryBoardTab2() {
   });
 
   const handleAssignRiderOpenModal = async (
-    e: React.MouseEvent<HTMLButtonElement>
+    e: React.MouseEvent<HTMLButtonElement>,
   ) => {
     e.preventDefault();
 
@@ -149,7 +149,13 @@ export default function DeliveryBoardTab2() {
             <DialogContent className="max-w-4xl">
               <DialogHeader>
                 <DialogTitle>Assign Rider to Tasks</DialogTitle>
-                <AssignRiderModal riders={riderOptions ?? []} />
+                <AssignRiderModal
+                  riders={riderOptions ?? []}
+                  deliveryDate={kitchenDate}
+                  deliveryArea={deliveryArea}
+                  deliveryWindow={deliveryWindow}
+                  onClose={() => setIsDialogOpen(false)}
+                />
               </DialogHeader>
             </DialogContent>
           </Dialog>

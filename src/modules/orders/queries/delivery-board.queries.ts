@@ -15,13 +15,14 @@ import type {
   RiderProfileByIdResponse,
   RidersResponse,
   UpdateTaskStatusBody,
+  CreateAssignedMultipleTaskBody,
 } from "../types/delivery-board.types";
 import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
 
 // ============ Unassigned Orders Queries ============
 export const useGetGroupedUnassignedOrders = (
-  filters: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">
+  filters: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">,
 ) => {
   return useQuery<GroupedUnassignedOrdersResponse, Error>({
     queryKey: deliveryBoardKeys.unassignedOrders.grouped(filters),
@@ -32,7 +33,7 @@ export const useGetGroupedUnassignedOrders = (
 };
 
 export const useGetUnassignedOrdersList = (
-  filters: DeliveryBoardFilterValue
+  filters: DeliveryBoardFilterValue,
 ) => {
   return useQuery({
     queryKey: deliveryBoardKeys.unassignedOrders.list(filters),
@@ -138,6 +139,23 @@ export const useCreateDeliveryTasksFromGrouping = () => {
   return useMutation({
     mutationFn: (body: CreateDeliveryTasksFromGroupingBody) =>
       deliveryBoardService.createDeliveryTasksFromGrouping(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+export const useCreateAndAssignTasks = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateAssignedMultipleTaskBody) =>
+      deliveryBoardService.createAndAssignTasks(body),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: deliveryBoardKeys.unassignedOrders.all(),

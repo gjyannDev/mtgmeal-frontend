@@ -16,6 +16,7 @@ import type {
   RidersResponse,
   UnassignedOrdersListResponse,
   UpdateTaskStatusBody,
+  CreateAssignedMultipleTaskBody,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
@@ -38,7 +39,7 @@ export class DeliveryBoardService {
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
 
     return apiClient.get<GroupedUnassignedOrdersResponse>(
-      `${this.basePath}/unassigned-orders?${params.toString()}`
+      `${this.basePath}/unassigned-orders?${params.toString()}`,
     );
   };
 
@@ -60,7 +61,7 @@ export class DeliveryBoardService {
     params.append("pageSize", String(pageSize));
 
     return apiClient.get<UnassignedOrdersListResponse>(
-      `${this.basePath}/unassigned-orders/list?${params.toString()}`
+      `${this.basePath}/unassigned-orders/list?${params.toString()}`,
     );
   };
 
@@ -88,7 +89,7 @@ export class DeliveryBoardService {
     params.append("pageSize", String(pageSize));
 
     return apiClient.get<DeliveryTasksResponse>(
-      `${this.basePath}/tasks?${params.toString()}`
+      `${this.basePath}/tasks?${params.toString()}`,
     );
   };
 
@@ -99,52 +100,49 @@ export class DeliveryBoardService {
     return apiClient.get<DeliveryTask>(`${this.basePath}/tasks/${taskId}`);
   };
 
-  /**
-   * Create a single delivery task from specific order IDs
-   */
   createDeliveryTask = async (body: CreateDeliveryTaskBody) => {
     return apiClient.post<DeliveryTask>(`${this.basePath}/tasks`, body);
   };
 
-  /**
-   * Auto-create delivery tasks from all grouped eligible orders
-   */
   createDeliveryTasksFromGrouping = async (
-    body: CreateDeliveryTasksFromGroupingBody
+    body: CreateDeliveryTasksFromGroupingBody,
   ) => {
     return apiClient.post<CreateDeliveryTasksFromGroupingResponse>(
       `${this.basePath}/tasks/auto-create`,
       {
         ...body,
         deliveryDate: toISODate(body.deliveryDate),
-      }
+      },
     );
   };
 
   // ============ Rider Assignment ============
-
-  /**
-   * Assign a rider to a delivery task
-   */
   assignRider = async (
     taskId: string,
     body: AssignRiderBody,
-    skipValidation = false
+    skipValidation = false,
   ) => {
     const params = skipValidation ? "?skipValidation=true" : "";
     return apiClient.patch<DeliveryTask>(
       `${this.basePath}/tasks/${taskId}/assign${params}`,
-      body
+      body,
     );
   };
 
-  /**
-   * Unassign rider from a delivery task
-   */
+  createAndAssignTasks = async (body: CreateAssignedMultipleTaskBody) => {
+    return apiClient.post<CreateDeliveryTasksFromGroupingResponse>(
+      `${this.basePath}/tasks/create-assign`,
+      {
+        ...body,
+        deliveryDate: toISODate(body.deliveryDate),
+      },
+    );
+  };
+
   unassignRider = async (taskId: string) => {
     return apiClient.patch<DeliveryTask>(
       `${this.basePath}/tasks/${taskId}/unassign`,
-      {}
+      {},
     );
   };
 
@@ -156,7 +154,7 @@ export class DeliveryBoardService {
   updateTaskStatus = async (taskId: string, body: UpdateTaskStatusBody) => {
     return apiClient.patch<DeliveryTask>(
       `${this.basePath}/tasks/${taskId}/status`,
-      body
+      body,
     );
   };
 
@@ -166,7 +164,7 @@ export class DeliveryBoardService {
   markOrderPickedUp = async (orderId: string) => {
     return apiClient.patch<unknown>(
       `${this.basePath}/orders/${orderId}/pickup`,
-      {}
+      {},
     );
   };
 
@@ -184,7 +182,7 @@ export class DeliveryBoardService {
 
     const queryString = searchParams.toString();
     return apiClient.get<RidersResponse>(
-      `${this.basePath}/riders${queryString ? `?${queryString}` : ""}`
+      `${this.basePath}/riders${queryString ? `?${queryString}` : ""}`,
     );
   };
 
@@ -202,15 +200,15 @@ export class DeliveryBoardService {
 
     const queryString = searchParams.toString();
     return apiClient.get<RiderOptionsReturnedData[]>(
-      `${this.basePath}/riders/options${queryString ? `?${queryString}` : ""}`
+      `${this.basePath}/riders/options${queryString ? `?${queryString}` : ""}`,
     );
   };
 
   getRiderProfileById = async (
-    id: string
+    id: string,
   ): Promise<RiderProfileByIdResponse> => {
     return apiClient.get<RiderProfileByIdResponse>(
-      `${this.basePath}/rider/${id}`
+      `${this.basePath}/rider/${id}`,
     );
   };
 }

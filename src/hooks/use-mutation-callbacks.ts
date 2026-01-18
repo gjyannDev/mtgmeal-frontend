@@ -1,6 +1,12 @@
 import { toast } from "sonner";
 
-type ActionMode = "create" | "update" | "delete" | "change" | string;
+type ActionMode =
+  | "create"
+  | "update"
+  | "delete"
+  | "change"
+  | "assigned"
+  | string;
 
 interface UseCrudCallbacksParams {
   entityName: string;
@@ -41,7 +47,7 @@ export const useMutationCallbacks = ({
   const buildCallbacks = (
     mode: ActionMode,
     subject: string,
-    effects?: BuildCallbackEffects
+    effects?: BuildCallbackEffects,
   ) => ({
     onSuccess: () => {
       toast.success(`${entityName} ${mode}d`, {
@@ -49,8 +55,8 @@ export const useMutationCallbacks = ({
           mode === "delete"
             ? "deleted"
             : mode === "update"
-            ? "updated"
-            : "created"
+              ? "updated"
+              : "created"
         } successfully.`,
       });
       runEffects(effects?.onSuccess);

@@ -8,10 +8,26 @@ import type {
   AssignRiderModalParams,
   AssignModalFormValues,
 } from "@/modules/orders/types/delivery-board.types";
-import { useGetRiderProfileById } from "@/modules/orders/queries/delivery-board.queries";
+import {
+  useCreateAndAssignTasks,
+  useGetRiderProfileById,
+} from "@/modules/orders/queries/delivery-board.queries";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { toast } from "sonner";
 
-export default function AssignRiderModal({ riders }: AssignRiderModalParams) {
+export default function AssignRiderModal({
+  riders,
+  deliveryDate,
+  deliveryArea,
+  deliveryWindow,
+  onClose,
+}: AssignRiderModalParams) {
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Assigned Task",
+    onClose,
+  });
+
   const form = useForm<AssignModalFormValues>({
     defaultValues: { riderId: undefined },
   });
@@ -26,9 +42,30 @@ export default function AssignRiderModal({ riders }: AssignRiderModalParams) {
   const riderId = watch("riderId") ?? "";
 
   const { data: riderData } = useGetRiderProfileById(riderId);
+  const { mutateAsync: createAndAssignRider } = useCreateAndAssignTasks();
 
-  const onSubmit = (data: AssignModalFormValues) => {
-    console.log("selected rider", data);
+  const onSubmit = async (data: AssignModalFormValues) => {
+    const riderIdStr = data.riderId ?? riderId ?? "";
+
+    const callbacks = buildCallbacks("Assigned", riderIdStr);
+
+    try {
+      const res = await createAndAssignRider({
+        ...data,
+        deliveryDate,
+        deliveryArea,
+        deliveryWindow,
+        riderId: riderIdStr,
+      });
+
+      if (res && (res.createdTasks ?? 0) > 0) {
+        callbacks.onSuccess?.();
+      } else {
+        toast.error("No tasks were created for the selected filters.");
+      }
+    } catch (e) {
+      callbacks.onError?.();
+    }
   };
 
   return (
@@ -138,7 +175,7 @@ export default function AssignRiderModal({ riders }: AssignRiderModalParams) {
         <div className="flex gap-2 justify-between">
           <div></div>
           <Button type="submit" size="sm">
-            Assign
+            Assign Rider
           </Button>
         </div>
       </div>

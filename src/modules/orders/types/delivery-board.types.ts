@@ -225,6 +225,10 @@ export type AssignRiderBody = {
   riderId: string;
 };
 
+// Combined body used by POST /delivery-board/tasks/create-assign
+export type CreateAssignedMultipleTaskBody =
+  CreateDeliveryTasksFromGroupingBody & AssignRiderBody;
+
 export type UpdateTaskStatusBody = {
   status: DeliveryTaskStatus;
 };
@@ -249,8 +253,9 @@ export type DeliveryTaskSSEEvent = {
 };
 
 // ================== RFC Types ===========
-export type AssignRiderModalParams = {
+export type AssignRiderModalParams = CreateDeliveryTasksFromGroupingBody & {
   riders: SelectOption[];
+  onClose: () => void;
 };
 
 export type AssignModalFormValues = {
