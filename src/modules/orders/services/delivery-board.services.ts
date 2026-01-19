@@ -170,6 +170,12 @@ export class DeliveryBoardService {
     );
   };
 
+  markMultipleOrdersAsPickedUp = async (orderIds: string[]) => {
+    return apiClient.patch<unknown>(`${this.basePath}/orders/multiple-pickup`, {
+      orderIds,
+    });
+  };
+
   getUnassignedPickUpOrdersTable = async ({
     deliveryDate,
     deliveryArea,

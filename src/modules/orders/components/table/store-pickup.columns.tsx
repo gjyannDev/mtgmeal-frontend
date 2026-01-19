@@ -1,8 +1,29 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { PickUpOrderTableData } from "@/modules/orders/types/delivery-board.types";
 import { capitalizeFirstLetter, formatDeliveryType } from "@/utils/utils";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const storePickUpColumns: ColumnDef<PickUpOrderTableData>[] = [
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+      />
+    ),
+  },
   {
     accessorKey: "saleTransactionId",
     header: "Customer",
@@ -32,7 +53,7 @@ export const storePickUpColumns: ColumnDef<PickUpOrderTableData>[] = [
   },
   {
     accessorKey: "deliveryDate",
-    header: "Delivery Date",
+    header: "Pickup Date",
   },
   {
     accessorKey: "deliveryArea",

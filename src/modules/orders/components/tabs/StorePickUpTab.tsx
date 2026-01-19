@@ -1,9 +1,14 @@
 import { Button } from "@/components/ui/button";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { storePickUpColumns } from "@/modules/orders/components/table/store-pickup.columns";
-import { useGetUnassignedPickUpOrdersTable } from "@/modules/orders/queries/delivery-board.queries";
+import {
+  useGetUnassignedPickUpOrdersTable,
+  useMarkMultipleOrdersAsPickedUp,
+} from "@/modules/orders/queries/delivery-board.queries";
 import { PickUpFilterSchema } from "@/modules/orders/types/delivery-board.types";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { SelectField } from "@/my-components/form/SelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
@@ -17,6 +22,11 @@ export default function StorePickUpTab() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Orders",
+    onClose: () => setIsDialogOpen(false),
+  });
 
   const form = useForm({
     resolver: zodResolver(PickUpFilterSchema),
@@ -48,6 +58,7 @@ export default function StorePickUpTab() {
       pageSize,
     });
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
+  const { mutate: markAsPickup } = useMarkMultipleOrdersAsPickedUp();
 
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
@@ -70,8 +81,33 @@ export default function StorePickUpTab() {
     },
   });
 
+  const selectedRows = pickUpOrdersTable.getSelectedRowModel().rows;
+  const count = selectedRows.length;
+
+  const handleMarkAsPickUp = () => {
+    const selectedPayments = selectedRows.map((r) => r.original);
+    const selectedOrdersId = selectedPayments.map((r) => r._id);
+
+    console.log("Selected payments:", selectedOrdersId);
+
+    markAsPickup(
+      selectedOrdersId,
+      buildCallbacks("Update", selectedPayments.length.toString()),
+    );
+  };
+
   return (
     <div>
+      <CustomDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title="Marking Order As Pickup"
+        description={`Are you sure you want to mark ${count} order${count > 1 ? "s" : ""} as picked up?`}
+        confirmText="Confirm"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleMarkAsPickUp}
+      />
       <div className="flex flex-col gap-24">
         <div className="flex justify-between pt-12 items-end">
           <div className="flex gap-32">
@@ -99,8 +135,13 @@ export default function StorePickUpTab() {
               isClearable
             />
           </div>
-          <Button size="sm2" type="submit">
-            Mark us Pickup
+          <Button
+            size="sm2"
+            type="submit"
+            onClick={() => setIsDialogOpen(true)}
+            disabled={count === 0}
+          >
+            Mark as Pickup
           </Button>
         </div>
         <div className="space-y-3">

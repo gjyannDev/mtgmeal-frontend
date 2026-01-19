@@ -279,7 +279,21 @@ export const useMarkOrderPickedUp = () => {
       deliveryBoardService.markOrderPickedUp(orderId),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+        queryKey: deliveryBoardKeys.pickUpOrders.all(),
+      });
+    },
+  });
+};
+
+export const useMarkMultipleOrdersAsPickedUp = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (orderIds: string[]) =>
+      deliveryBoardService.markMultipleOrdersAsPickedUp(orderIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.pickUpOrders.all(),
       });
     },
   });
