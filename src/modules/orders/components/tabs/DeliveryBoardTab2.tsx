@@ -1,5 +1,6 @@
 import {
   useGetAvailableRidersOptions,
+  useGetDeliveryTasks,
   useGetUnassignedOrdersList,
 } from "@/modules/orders/queries/delivery-board.queries";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
@@ -26,6 +27,7 @@ import {
 import AssignRiderModal from "@/modules/orders/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AssignedRiderFilterSchema } from "@/modules/orders/types/delivery-board.types";
+import { deliveryTaskColumns } from "@/modules/orders/components/table/delivery-task.columns";
 
 export default function DeliveryBoardTab2() {
   const [pageIndex, setPageIndex] = useState(0);
@@ -58,7 +60,7 @@ export default function DeliveryBoardTab2() {
   const { data: unassignedOrdersData, isLoading: isLoadingGrouped } =
     useGetUnassignedOrdersList({
       deliveryDate: kitchenDate,
-      deliveryArea: deliveryArea,
+      deliveryArea,
       deliveryWindow,
       pageIndex,
       pageSize,
@@ -68,8 +70,13 @@ export default function DeliveryBoardTab2() {
     deliveryWindow,
     isActive: true,
   });
-
-  console.log(riderOptions);
+  const { data: deliveryTaskData } = useGetDeliveryTasks({
+    deliveryDate: kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
 
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
@@ -78,6 +85,25 @@ export default function DeliveryBoardTab2() {
     columns: unAssignedOrdersColumns,
     pageCount: unassignedOrdersData
       ? Math.ceil(unassignedOrdersData.totalCount / pageSize)
+      : 0,
+    state: { pagination: { pageIndex, pageSize } },
+    manualPagination: true,
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updater) => {
+      const newState =
+        typeof updater === "function"
+          ? updater({ pageIndex, pageSize })
+          : updater;
+      setPageIndex(newState.pageIndex);
+      setPageSize(newState.pageSize);
+    },
+  });
+
+  const deliveryTaskTable = useReactTable({
+    data: deliveryTaskData?.rows ?? [],
+    columns: deliveryTaskColumns,
+    pageCount: deliveryTaskData
+      ? Math.ceil(deliveryTaskData.totalCount / pageSize)
       : 0,
     state: { pagination: { pageIndex, pageSize } },
     manualPagination: true,
@@ -190,7 +216,12 @@ export default function DeliveryBoardTab2() {
             <DataTablePagination table={unAssignedOrdersTable} />
           </TabsContent>
           <TabsContent value="deliveryTask" className="flex flex-col gap-12">
-            <h1>Testing</h1>
+            <h3 className="font-display">Delivery Task Table</h3>
+            <DataTable
+              table={deliveryTaskTable}
+              noDataMessage={!kitchenDate ? "Please select a date." : undefined}
+            />
+            <DataTablePagination table={deliveryTaskTable} />
           </TabsContent>
         </Tabs>
       </div>

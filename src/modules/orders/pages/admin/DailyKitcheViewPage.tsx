@@ -11,6 +11,7 @@ import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
 import { tabTriggerClass } from "@/constants/classNames";
 import DeliveryBoardTab2 from "@/modules/orders/components/tabs/DeliveryBoardTab2";
+import StorePickUpTab from "@/modules/orders/components/tabs/StorePickUpTab";
 
 export default function DailyKitcheViewPage() {
   const form = useForm({
@@ -88,7 +89,7 @@ export default function DailyKitcheViewPage() {
             <DeliveryBoardTab2 />
           </TabsContent>
           <TabsContent value="storePickupBoard">
-            <h1>Store Pickup Board</h1>
+            <StorePickUpTab />
           </TabsContent>
         </Tabs>
       </div>

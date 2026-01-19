@@ -17,6 +17,8 @@ import type {
   UnassignedOrdersListResponse,
   UpdateTaskStatusBody,
   CreateAssignedMultipleTaskBody,
+  StorePickUpFilterValue,
+  PickUpListResponse,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
@@ -165,6 +167,28 @@ export class DeliveryBoardService {
     return apiClient.patch<unknown>(
       `${this.basePath}/orders/${orderId}/pickup`,
       {},
+    );
+  };
+
+  getUnassignedPickUpOrdersTable = async ({
+    deliveryDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  }: StorePickUpFilterValue) => {
+    const params = new URLSearchParams();
+
+    params.append("deliveryDate", toISODate(deliveryDate));
+
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+
+    params.append("pageIndex", String(pageIndex));
+    params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PickUpListResponse>(
+      `${this.basePath}/pickup/list?${params.toString()}`,
     );
   };
 

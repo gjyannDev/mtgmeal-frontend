@@ -9,6 +9,7 @@ import type {
   DeliveryTask,
   DeliveryTasksFilterValue,
   DeliveryTasksResponse,
+  UnassignedOrdersListResponse,
   GroupedUnassignedOrdersResponse,
   RiderFilterTypes,
   RiderOptionsReturnedData,
@@ -16,6 +17,8 @@ import type {
   RidersResponse,
   UpdateTaskStatusBody,
   CreateAssignedMultipleTaskBody,
+  StorePickUpFilterValue,
+  PickUpListResponse,
 } from "../types/delivery-board.types";
 import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
@@ -32,23 +35,71 @@ export const useGetGroupedUnassignedOrders = (
   });
 };
 
-export const useGetUnassignedOrdersList = (
-  filters: DeliveryBoardFilterValue,
-) => {
-  return useQuery({
-    queryKey: deliveryBoardKeys.unassignedOrders.list(filters),
-    queryFn: () => deliveryBoardService.getUnassignedOrdersList(filters),
-    enabled: !!filters.deliveryDate,
+export const useGetUnassignedOrdersList = ({
+  deliveryDate,
+  deliveryArea,
+  deliveryWindow,
+  pageIndex,
+  pageSize,
+}: DeliveryBoardFilterValue) => {
+  return useQuery<
+    UnassignedOrdersListResponse,
+    Error,
+    UnassignedOrdersListResponse
+  >({
+    queryKey: deliveryBoardKeys.unassignedOrders.list({
+      deliveryDate,
+      deliveryArea,
+      deliveryWindow,
+      pageIndex,
+      pageSize,
+    }),
+    queryFn: async () =>
+      await deliveryBoardService.getUnassignedOrdersList({
+        deliveryDate,
+        deliveryArea,
+        deliveryWindow,
+        pageIndex,
+        pageSize,
+      }),
+    enabled: !!deliveryDate,
+    select: (data) => data,
     staleTime: 1000 * 60 * 2,
   });
 };
 
 // ============ Delivery Tasks Queries ============
-export const useGetDeliveryTasks = (filters: DeliveryTasksFilterValue) => {
-  return useQuery<DeliveryTasksResponse, Error>({
-    queryKey: deliveryBoardKeys.tasks.list(filters),
-    queryFn: () => deliveryBoardService.getDeliveryTasks(filters),
-    enabled: !!filters.deliveryDate,
+export const useGetDeliveryTasks = ({
+  deliveryDate,
+  deliveryArea,
+  deliveryWindow,
+  taskStatus,
+  assignedRiderId,
+  pageIndex,
+  pageSize,
+}: DeliveryTasksFilterValue) => {
+  return useQuery<DeliveryTasksResponse, Error, DeliveryTasksResponse>({
+    queryKey: deliveryBoardKeys.tasks.list({
+      deliveryDate,
+      deliveryArea,
+      deliveryWindow,
+      taskStatus,
+      assignedRiderId,
+      pageIndex,
+      pageSize,
+    }),
+    queryFn: async () =>
+      await deliveryBoardService.getDeliveryTasks({
+        deliveryDate,
+        deliveryArea,
+        deliveryWindow,
+        taskStatus,
+        assignedRiderId,
+        pageIndex,
+        pageSize,
+      }),
+    enabled: !!deliveryDate,
+    select: (data) => data,
     staleTime: 1000 * 60 * 2,
   });
 };
@@ -231,5 +282,34 @@ export const useMarkOrderPickedUp = () => {
         queryKey: deliveryBoardKeys.unassignedOrders.all(),
       });
     },
+  });
+};
+
+export const useGetUnassignedPickUpOrdersTable = ({
+  deliveryDate,
+  deliveryArea,
+  deliveryWindow,
+  pageIndex,
+  pageSize,
+}: StorePickUpFilterValue) => {
+  return useQuery<PickUpListResponse, Error, PickUpListResponse>({
+    queryKey: deliveryBoardKeys.pickUpOrders.list({
+      deliveryDate,
+      deliveryArea,
+      deliveryWindow,
+      pageIndex,
+      pageSize,
+    }),
+    queryFn: async () =>
+      await deliveryBoardService.getUnassignedPickUpOrdersTable({
+        deliveryDate,
+        deliveryArea,
+        deliveryWindow,
+        pageIndex,
+        pageSize,
+      }),
+    enabled: !!deliveryDate,
+    select: (data) => data,
+    staleTime: 1000 * 60 * 2,
   });
 };

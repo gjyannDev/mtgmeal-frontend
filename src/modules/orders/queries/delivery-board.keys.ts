@@ -12,7 +12,7 @@ export const deliveryBoardKeys = {
     all: () => [...deliveryBoardKeys.all, "unassigned-orders"] as const,
 
     grouped: (
-      filters?: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">
+      filters?: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">,
     ) =>
       [
         ...deliveryBoardKeys.unassignedOrders.all(),
@@ -22,6 +22,18 @@ export const deliveryBoardKeys = {
 
     list: (filters?: DeliveryBoardFilterValue) =>
       [...deliveryBoardKeys.unassignedOrders.all(), "list", filters] as const,
+  },
+
+  // PickUp Orders
+  pickUpOrders: {
+    all: () => [...deliveryBoardKeys.all, "pickUpOrders"] as const,
+
+    grouped: (
+      filters?: Omit<DeliveryBoardFilterValue, "pageIndex" | "pageSize">,
+    ) => [...deliveryBoardKeys.pickUpOrders.all(), "grouped", filters] as const,
+
+    list: (filters?: DeliveryBoardFilterValue) =>
+      [...deliveryBoardKeys.pickUpOrders.all(), "list", filters] as const,
   },
 
   // Delivery Tasks

@@ -80,6 +80,32 @@ export const DeliveryTaskSchema = z.object({
   riderPhone: z.string().nullable().optional(),
 });
 
+// Populated Address and Rider schemas (for responses where _id fields are populated)
+export const AddressPopulatedSchema = z.object({
+  _id: z.string(),
+  fullName: z.string(),
+  line1: z.string(),
+  city: z.string(),
+});
+
+export const AssignedRiderPopulatedSchema = z.object({
+  _id: z.string(),
+  phoneNumber: z.string().nullable(),
+  riderName: z.string(),
+});
+
+const AddressOrIdSchema = z
+  .union([z.string(), AddressPopulatedSchema])
+  .nullable();
+const RiderOrIdSchema = z
+  .union([z.string(), AssignedRiderPopulatedSchema])
+  .nullable();
+
+export const DeliveryTaskPopulatedSchema = DeliveryTaskSchema.extend({
+  addressId: AddressOrIdSchema,
+  assignedRiderId: RiderOrIdSchema,
+});
+
 // Rider Profile Schema
 export const RiderProfileSchema = z.object({
   userId: z.union([
@@ -142,6 +168,10 @@ export const UnassignedOrdersListResponseSchema = z.object({
   totalCount: z.number(),
 });
 
+// Pickup list uses the same shape as unassigned orders list; reuse schema
+export const PickUpOrdersListResponseSchema =
+  UnassignedOrdersListResponseSchema;
+
 export const DeliveryTasksResponseSchema = z.object({
   rows: z.array(DeliveryTaskSchema),
   totalCount: z.number(),
@@ -189,6 +219,11 @@ export type UnassignedOrderTableData = z.infer<
 export type RiderOptionsReturnedData = z.infer<
   typeof RiderOptionsReturnedSchema
 >;
+export type DeliveryTaskTableData = z.infer<typeof DeliveryTaskSchema>;
+export type PickUpListResponse = z.infer<typeof PickUpOrdersListResponseSchema>;
+export type PickUpOrderTableData = z.infer<
+  typeof UnassignedOrderReturnedSchema
+>;
 
 // ============ Filter Types ============
 export type DeliveryBoardFilterValue = {
@@ -208,6 +243,14 @@ export type RiderFilterTypes = {
   deliveryArea?: string;
   deliveryWindow?: string;
   isActive?: boolean;
+};
+
+export type StorePickUpFilterValue = {
+  deliveryDate: string;
+  deliveryArea?: string;
+  deliveryWindow?: string;
+  pageIndex: number;
+  pageSize: number;
 };
 
 // ============ Request Body Types ============
@@ -234,6 +277,11 @@ export type UpdateTaskStatusBody = {
 };
 
 export const AssignedRiderFilterSchema = z.object({
+  deliveryWindow: z.string().min(1, "Delivery window is required"),
+  deliveryArea: z.string().min(1, "Delivery area is required"),
+});
+
+export const PickUpFilterSchema = z.object({
   deliveryWindow: z.string().min(1, "Delivery window is required"),
   deliveryArea: z.string().min(1, "Delivery area is required"),
 });
