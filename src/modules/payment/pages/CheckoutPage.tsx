@@ -42,7 +42,7 @@ export default function CheckoutPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const currentMealPlanSelection = useCheckoutSelectionStore(
-    (s) => s.currentMealPlanSelection
+    (s) => s.currentMealPlanSelection,
   );
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
@@ -72,14 +72,17 @@ export default function CheckoutPage() {
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
-      0
+      0,
     ) ?? 0;
-  const totalDeliveryFee =
-    selectedDeliveryFee *
-    (currentMealPlanSelection?.reduce(
-      (acc, meal) => acc + (meal.days ?? 0),
-      0
-    ) ?? 0);
+  const totalDeliveryFee = currentMealPlanSelection?.every(
+    (meal) => meal.deliveryType === "store_pickup",
+  )
+    ? 0
+    : selectedDeliveryFee *
+      (currentMealPlanSelection?.reduce(
+        (acc, meal) => acc + (meal.days ?? 0),
+        0,
+      ) ?? 0);
   const totalPayment = subtotal + totalDeliveryFee;
 
   const handleContinuePayment = () => {
@@ -118,10 +121,10 @@ export default function CheckoutPage() {
     field: ControllerRenderProps<DeliveryAreaValues, "deliveryFee">,
     value: string,
     areas: DeliveryAreaValues[],
-    setValue: (name: keyof DeliveryAreaValues, value: string | number) => void
+    setValue: (name: keyof DeliveryAreaValues, value: string | number) => void,
   ) => {
     const selectedArea = areas.find(
-      (area) => area.deliveryFee === Number(value)
+      (area) => area.deliveryFee === Number(value),
     );
     if (!selectedArea) return;
 
@@ -282,7 +285,7 @@ export default function CheckoutPage() {
                       field,
                       val,
                       getAllDeliveryArea ?? [],
-                      form.setValue
+                      form.setValue,
                     )
                   }
                   className="space-y-2"
