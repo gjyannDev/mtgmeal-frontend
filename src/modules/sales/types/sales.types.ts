@@ -2,15 +2,15 @@ export type SalesTransactionTableData = {
   id: string;
   mealPlanName: string;
   paymentMethod: string;
-  transactionDate: Date | string;
+  transactionDate: string;
   customerName: string;
   customerEmail: string;
   status: string;
   amount: number;
-}
+};
 
 export type SalesTransactionsRawData = {
-  _id: string,
+  _id: string;
   amount: number;
   transactionDate: Date;
   currency: string;
