@@ -5,11 +5,13 @@ import {
   getCurrentFormattedDate,
 } from "@/utils/date.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BikeIcon, CalendarIcon } from "lucide-react";
+import { BikeIcon, CalendarIcon, StoreIcon } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
 import { tabTriggerClass } from "@/constants/classNames";
+import DeliveryBoardTab2 from "@/modules/orders/components/tabs/DeliveryBoardTab2";
+import StorePickUpTab from "@/modules/orders/components/tabs/StorePickUpTab";
 
 export default function DailyKitcheViewPage() {
   const form = useForm({
@@ -71,12 +73,23 @@ export default function DailyKitcheViewPage() {
               <BikeIcon />
               Delivery Board
             </TabsTrigger>
+            <TabsTrigger
+              key="storePickupBoard"
+              value="storePickupBoard"
+              className={tabTriggerClass}
+            >
+              <StoreIcon />
+              Store Pickup Board
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="todayView">
             <TodayViewTab />
           </TabsContent>
           <TabsContent value="deliveryBoard">
-            <h1>Delivery Board</h1>
+            <DeliveryBoardTab2 />
+          </TabsContent>
+          <TabsContent value="storePickupBoard">
+            <StorePickUpTab />
           </TabsContent>
         </Tabs>
       </div>

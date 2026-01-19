@@ -1,6 +1,13 @@
+import axios from "axios";
 import { toast } from "sonner";
 
-type ActionMode = "create" | "update" | "delete" | "change" | string;
+type ActionMode =
+  | "create"
+  | "update"
+  | "delete"
+  | "change"
+  | "assigned"
+  | string;
 
 interface UseCrudCallbacksParams {
   entityName: string;
@@ -14,6 +21,22 @@ interface BuildCallbackEffects {
   onSuccess?: SideEffects;
   onError?: SideEffects;
 }
+
+interface CustomAPIError {
+  status: number;
+  message?: string | string[];
+  data?: unknown;
+  errorCode?: string;
+}
+
+const isCustomAPIError = (err: unknown): err is CustomAPIError => {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "status" in err &&
+    typeof err.status === "number"
+  );
+};
 
 const runEffects = (effects?: SideEffects) => {
   if (!effects) return;
@@ -34,6 +57,59 @@ const runEffects = (effects?: SideEffects) => {
   }
 };
 
+const getErrorMessage = (err?: unknown) => {
+  // Handle your custom error format from interceptor
+  if (isCustomAPIError(err)) {
+    if (typeof err.message === "string") return err.message;
+    if (Array.isArray(err.message)) return err.message.join(", ");
+
+    // Try to get error from data field
+    if (err.data) {
+      if (typeof err.data === "string") return err.data;
+
+      // Type guard for data.message
+      if (
+        typeof err.data === "object" &&
+        err.data !== null &&
+        "message" in err.data
+      ) {
+        const dataMessage = err.data.message;
+        if (typeof dataMessage === "string") return dataMessage;
+        if (Array.isArray(dataMessage)) return dataMessage.join(", ");
+      }
+    }
+  }
+
+  // Handle standard Axios errors
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data;
+
+    if (!data) return err.message;
+
+    if (typeof data === "string") return data;
+
+    if (data?.message) {
+      if (typeof data.message === "string") return data.message;
+      if (Array.isArray(data.message)) return data.message.join(", ");
+      try {
+        return JSON.stringify(data.message);
+      } catch {
+        return err.message;
+      }
+    }
+
+    try {
+      return JSON.stringify(data);
+    } catch {
+      return err.message;
+    }
+  }
+
+  if (err instanceof Error) return err.message;
+
+  return "Please try again.";
+};
+
 export const useMutationCallbacks = ({
   entityName,
   onClose,
@@ -41,7 +117,7 @@ export const useMutationCallbacks = ({
   const buildCallbacks = (
     mode: ActionMode,
     subject: string,
-    effects?: BuildCallbackEffects
+    effects?: BuildCallbackEffects,
   ) => ({
     onSuccess: () => {
       toast.success(`${entityName} ${mode}d`, {
@@ -49,16 +125,16 @@ export const useMutationCallbacks = ({
           mode === "delete"
             ? "deleted"
             : mode === "update"
-            ? "updated"
-            : "created"
+              ? "updated"
+              : "created"
         } successfully.`,
       });
       runEffects(effects?.onSuccess);
       onClose?.();
     },
-    onError: () => {
+    onError: (error?: unknown) => {
       toast.error(`${entityName} ${mode} failed`, {
-        description: "Please try again.",
+        description: getErrorMessage(error),
       });
       runEffects(effects?.onError);
     },

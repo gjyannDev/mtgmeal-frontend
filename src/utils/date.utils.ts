@@ -28,17 +28,25 @@ export const formatDateMMDDYYYY = (value: string): string => {
 
 export const toISODate = (dateStr?: string): string => {
   if (!dateStr) {
-    // fallback to today
-    return new Date().toISOString().slice(0, 10);
+    const today = DateTime.now().setZone("Asia/Manila").toISODate();
+    if (!today) return new Date().toISOString().slice(0, 10);
+    return today;
   }
 
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {
-    throw new Error(`Invalid date format: ${dateStr}`);
+  // Try parsing as ISO in Manila zone first (handles YYYY-MM-DD and ISO strings)
+  let dt = DateTime.fromISO(dateStr, { zone: "Asia/Manila" });
+  if (!dt.isValid) {
+    // Fallback: try parsing as JS Date then convert to Manila zone
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) {
+      throw new Error(`Invalid date format: ${dateStr}`);
+    }
+    dt = DateTime.fromJSDate(d).setZone("Asia/Manila");
   }
 
-  // return YYYY-MM-DD
-  return d.toISOString().split("T")[0];
+  const iso = dt.toISODate();
+  if (!iso) throw new Error(`Invalid date format: ${dateStr}`);
+  return iso;
 };
 
 export function formatToShortDateLuxon(input: string, addDays = 0): string {
