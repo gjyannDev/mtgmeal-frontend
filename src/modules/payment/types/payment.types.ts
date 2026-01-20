@@ -10,6 +10,7 @@ export type CreateCheckoutSessionParams = {
     deliveryFee: number;
     areaName: string;
   };
+  customerNotes?: string;
 };
 
 export type CheckoutSessionResponse = {

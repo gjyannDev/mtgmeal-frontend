@@ -60,6 +60,7 @@ export const transformCheckoutSessionData = (
       startDate,
       address: addressData,
       deliveryArea: params.selectedDeliveryAreaInfo.areaName,
+      customerNotes: params.customerNotes || "",
     },
   };
 };

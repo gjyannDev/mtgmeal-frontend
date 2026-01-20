@@ -22,6 +22,15 @@ import {
   type AddressReturnedData,
   type DeliveryAreaValues,
 } from "@/modules/user/user.schema";
+
+const CheckoutFormSchema = DeliveryAreaSchema.extend({
+  customerNotes: z
+    .string()
+    .max(500, "Notes must be 500 characters or less")
+    .optional(),
+});
+
+type CheckoutFormValues = z.infer<typeof CheckoutFormSchema>;
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
@@ -32,10 +41,12 @@ import {
   type ControllerRenderProps,
 } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { formatDeliveryType } from "@/utils/utils";
+import { TextAreaField } from "@/my-components/form/TextAreaField";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -56,19 +67,26 @@ export default function CheckoutPage() {
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
 
-  const form = useForm({
-    resolver: zodResolver(DeliveryAreaSchema),
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(CheckoutFormSchema),
     defaultValues: {
       deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
       areaName: getAllDeliveryArea?.[0]?.areaName ?? "",
       _id: getAllDeliveryArea?.[0]?._id ?? "",
+      customerNotes: "",
     },
   });
 
-  const { control, watch } = form;
+  const {
+    control,
+    watch,
+    register,
+    formState: { errors },
+  } = form;
 
   const selectedDeliveryFee = watch("deliveryFee") ?? 0;
   const selectedAreaName = watch("areaName") ?? "";
+  const customerNotes = watch("customerNotes") ?? "";
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
@@ -114,6 +132,7 @@ export default function CheckoutPage() {
       totalDeliveryFee,
       userId: user?._id,
       selectedDeliveryAreaInfo: selectedDeliveryAreaDetails,
+      customerNotes,
     });
   };
 
@@ -310,6 +329,26 @@ export default function CheckoutPage() {
                   ))}
                 </RadioGroup>
               )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Customer Notes */}
+        <Card className="shadow-md border-none">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">
+              Special Instructions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <TextAreaField
+              name="customerNotes"
+              label="Notes (Optional)"
+              placeholder="E.g., Allergic to shrimp, no spicy food, extra sauce on the side..."
+              description="Let us know about any allergies, dietary restrictions, or special requests."
+              rows={3}
+              register={register}
+              error={errors.customerNotes?.message}
             />
           </CardContent>
         </Card>
