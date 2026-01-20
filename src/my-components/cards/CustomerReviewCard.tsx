@@ -43,17 +43,17 @@ export default function CustomerReviewCard() {
             <CarouselContent className="flex flex-row gap-2">
               {reviews.map((value) => (
                 <CarouselItem key={value.id} className="pl-1">
-                  <div className="py-24 flex flex-col gap-4 items-center justify-between text-center">
-                    <Avatar className="size-112">
+                  <div className="py-24 flex flex-col gap-4 items-center justify-between text-center md:py-32">
+                    <Avatar className="size-112 md:size-156">
                       <AvatarImage src={value.avatarIcon} />
                       <AvatarFallback>CN</AvatarFallback>
                     </Avatar>
-                    <div className="flex flex-col gap-24">
-                      <h2 className="font-display text-lg mt-12">
+                    <div className="flex flex-col gap-24 md:gap-8">
+                      <h2 className="font-display text-lg mt-12 md:mt-16">
                         {value.name}
                       </h2>
 
-                      <p className="font-body text-base text-black-secondary max-w-xs">
+                      <p className="font-body text-base text-black-secondary max-w-xs md:max-w-md">
                         {value.description}
                       </p>
                     </div>
@@ -61,8 +61,8 @@ export default function CustomerReviewCard() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious size="icon-sm" className="-mr-16" />
-            <CarouselNext size="icon-sm" className="mr-[1.5px]" />
+            <CarouselPrevious size="icon-sm" className="-mr-16 md:mr-24" />
+            <CarouselNext size="icon-sm" className="mr-[1.5px] md:mr-12" />
           </Carousel>
         </CardContent>
       </Card>
