@@ -63,6 +63,7 @@ export default function AssignRiderModal({
       } else {
         toast.error("No tasks were created for the selected filters.");
       }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
       callbacks.onError?.();
     }

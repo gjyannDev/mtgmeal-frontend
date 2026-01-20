@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import type { CreateCheckoutSessionParams } from "../types/payment.types";
 
 export const transformCheckoutSessionData = (
-  params: CreateCheckoutSessionParams
+  params: CreateCheckoutSessionParams,
 ) => {
   const lineItems = [
     ...params.mealPlanValue.map((meal) => ({
@@ -33,7 +33,7 @@ export const transformCheckoutSessionData = (
   const startDate = DateTime.fromFormat(
     params.mealPlanValue[0]?.startDate, // e.g. "December 15, 2025"
     "MMMM d, yyyy", // format of your input
-    { zone: "Asia/Manila" } // set Manila timezone
+    { zone: "Asia/Manila" }, // set Manila timezone
   ).toISODate(); // returns "2025-12-15"
 
   return {
@@ -45,6 +45,7 @@ export const transformCheckoutSessionData = (
     },
     lineItems: lineItems,
     metaData: {
+      addressId: params.defaultAddressValue._id,
       userId: params.userId,
       mealPlanId: params.mealPlanValue[0]?.mealPlanId,
       mealPlanName: params.mealPlanValue[0]?.mealPlanName,

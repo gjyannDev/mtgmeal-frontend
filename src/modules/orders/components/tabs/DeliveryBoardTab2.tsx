@@ -33,6 +33,7 @@ export default function DeliveryBoardTab2() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("unassignedOrders");
 
   const form = useForm({
     resolver: zodResolver(AssignedRiderFilterSchema),
@@ -160,21 +161,25 @@ export default function DeliveryBoardTab2() {
             isClearable
           />
         </div>
-        <div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger>
-              <Button
-                type="button"
-                size="sm2"
-                onClick={(e) => handleAssignRiderOpenModal(e)}
-              >
-                <PlusIcon />
-                Assign Rider
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-4xl">
-              <DialogHeader>
-                <DialogTitle>Assign Rider to Tasks</DialogTitle>
+        {activeTab !== "deliveryTask" ? (
+          <div>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm2"
+                  onClick={(e) => handleAssignRiderOpenModal(e)}
+                >
+                  <PlusIcon />
+                  Assign Rider
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent className="max-w-4xl">
+                <DialogHeader>
+                  <DialogTitle>Assign Rider to Tasks</DialogTitle>
+                </DialogHeader>
+
                 <AssignRiderModal
                   riders={riderOptions ?? []}
                   deliveryDate={kitchenDate}
@@ -182,17 +187,21 @@ export default function DeliveryBoardTab2() {
                   deliveryWindow={deliveryWindow}
                   onClose={() => setIsDialogOpen(false)}
                 />
-              </DialogHeader>
-            </DialogContent>
-          </Dialog>
-        </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        ) : null}
       </div>
       <div className="space-y-3">
-        <Tabs defaultValue="customerOrders">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          defaultValue="unassignedOrders"
+        >
           <TabsList className="flex gap-24 bg-transparent justify-between border-none shadow-none p-0 ">
             <TabsTrigger
-              key="customerOrders"
-              value="customerOrders"
+              key="unassignedOrders"
+              value="unassignedOrders"
               className={tabTriggerClass}
             >
               <Scroll />
@@ -207,7 +216,10 @@ export default function DeliveryBoardTab2() {
               Delivery Task
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="customerOrders" className="flex flex-col gap-12">
+          <TabsContent
+            value="unassignedOrders"
+            className="flex flex-col gap-12"
+          >
             <h3 className="font-display">Unassigned Orders Table</h3>
             <DataTable
               table={unAssignedOrdersTable}
