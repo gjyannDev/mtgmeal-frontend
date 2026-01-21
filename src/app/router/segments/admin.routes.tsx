@@ -45,6 +45,70 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "weekly-menu-builder",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/meal-plans/pages/admin/WeeklyMenuBuilderPage"
+                  )
+                ).default,
+              }),
+            },
+            {
+              path: "weekly-menu-builder/create-menu",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/meal-plans/pages/admin/WeeklyMenuCreatePage"
+                  )
+                ).default,
+              }),
+            },
+            {
+              path: "sale-transactions",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/sales/pages/SalesTransactionsPage")
+                ).default,
+              }),
+            },
+            {
+              path: "daily-kitchen-view",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/orders/pages/admin/DailyKitcheViewPage"
+                  )
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/item-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/ItemLibraryPage")
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/meal-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/MealLibraryPage")
+                ).default,
+              }),
+            },
+            {
+              path: "notifications",
+              lazy: async () => ({
+                Component: (
+                  await import(
+                    "@/modules/notifications/pages/admin/NotificationPage"
+                  )
+                ).default,
+              }),
+            },
           ],
         },
       ],

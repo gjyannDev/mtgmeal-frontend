@@ -30,13 +30,17 @@ export function TextAreaField<TFormValues extends FieldValues>({
 }: TextAreaFieldProps<TFormValues>) {
   return (
     <Field className="flex gap-1.5">
-      {label && <FieldLabel>{label}</FieldLabel>}
+      {label && (
+        <FieldLabel className="text-sm font-display font-bold text-black-secondary">
+          {label}
+        </FieldLabel>
+      )}
 
       <Textarea
         rows={rows}
         placeholder={placeholder}
         disabled={disabled}
-        className="h-88"
+        className="placeholder:text-sm placeholder:text-placeholder h-88"
         {...register(name)}
       />
 

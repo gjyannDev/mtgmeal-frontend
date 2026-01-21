@@ -9,11 +9,17 @@ export const useCreateCheckoutSession = () => {
       mealPlanValue,
       defaultAddressValue,
       totalDeliveryFee,
+      userId,
+      selectedDeliveryAreaInfo,
+      customerNotes,
     }: CreateCheckoutSessionParams) => {
       const payload = transformCheckoutSessionData({
         mealPlanValue,
         defaultAddressValue,
         totalDeliveryFee,
+        userId,
+        selectedDeliveryAreaInfo,
+        customerNotes,
       });
 
       return createCheckoutSessionService(payload);

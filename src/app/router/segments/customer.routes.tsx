@@ -78,8 +78,49 @@ export const customerRoutes: RouteObject = {
         {
           path: "payment/checkout",
           lazy: async () => ({
+            Component: (await import("@/modules/payment/pages/CheckoutPage"))
+              .default,
+          }),
+        },
+        {
+          path: "checkout/success",
+          lazy: async () => ({
             Component: (
-              await import("@/modules/payment/pages/CheckoutPage")
+              await import("@/modules/payment/pages/SuccessPaymentPage")
+            ).default,
+          }),
+        },
+        {
+          path: "checkout/cancel",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/payment/pages/CancelPaymentPage")
+            ).default,
+          }),
+        },
+        {
+          path: "my-orders",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/orders/pages/customer/MyOrdersPage")
+            ).default,
+          }),
+        },
+        {
+          path: "/my-orders/:id",
+          lazy: async () => ({
+            Component: (
+              await import(
+                "@/modules/orders/pages/customer/OrderSubcriptionDetailsPage"
+              )
+            ).default,
+          }),
+        },
+        {
+          path: "/your-cart",
+          lazy: async () => ({
+            Component: (
+              await import("@/modules/meal-plans/pages/customer/YourCartPage")
             ).default,
           }),
         },

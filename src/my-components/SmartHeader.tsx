@@ -7,18 +7,23 @@ export function SmartHeader({ children }: { children: React.ReactNode }) {
   const [shadow, setShadow] = useState(false);
 
   useEffect(() => {
-    const scrollY = window.scrollY;
+    const onScroll = () => {
+      const scrollY = window.scrollY;
+      const isSticky = scrollY > 0;
+      setShadow(isSticky);
 
-    // hide when scrolling down past 80px
-    if (direction === "down" && scrollY > 80) {
-      setShow(false);
-      setShadow(false); // NO SHADOW when hiding
-    } else {
-      setShow(true);
+      const hideThreshold = 80;
+      if (direction === "up" && scrollY > hideThreshold) {
+        setShow(false);
+      } else {
+        setShow(true);
+      }
+    };
 
-      // Shadow only when scrolling UP AND not at top
-      setShadow(scrollY > 20 && direction === "up");
-    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Run once on mount to set initial state correctly at top
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, [direction]);
 
   return (
@@ -26,7 +31,7 @@ export function SmartHeader({ children }: { children: React.ReactNode }) {
       className={`
         sticky top-0 z-50 bg-background transition-all duration-300
         ${show ? "translate-y-0" : "-translate-y-full"}
-        ${!shadow ? "shadow-xs" : "shadow-none"}
+        ${shadow ? "shadow-xs" : "shadow-none"}
       `}
     >
       {children}

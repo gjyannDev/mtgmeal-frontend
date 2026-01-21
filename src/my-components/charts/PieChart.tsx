@@ -1,0 +1,99 @@
+import { TrendingUp } from "lucide-react";
+import { Pie, PieChart } from "recharts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+
+export type PieChartData = {
+  name: string;
+  value: number | string;
+  fill?: string;
+};
+
+export type ChartPieLabelProps = {
+  chartData: PieChartData[];
+  chartConfig: ChartConfig;
+  title?: string;
+  description?: string;
+  dataKey?: string;
+  nameKey?: string;
+  showFooter?: boolean;
+  footerTrend?: {
+    percentage: number;
+    isPositive: boolean;
+  };
+  footerDescription?: string;
+  className?: string;
+  showLegend?: boolean;
+};
+
+export function ChartPieLabel({
+  chartData,
+  chartConfig,
+  title,
+  description,
+  dataKey = "value",
+  nameKey = "name",
+  showFooter = false,
+  footerTrend,
+  footerDescription,
+  className,
+  showLegend,
+}: ChartPieLabelProps) {
+  return (
+    <Card className={`flex flex-col ${className || ""}`}>
+      {(title || description) && (
+        <CardHeader className="items-center pb-0">
+          {title && <CardTitle>{title}</CardTitle>}
+          {description && <CardDescription>{description}</CardDescription>}
+        </CardHeader>
+      )}
+      <CardContent className="flex-1 pb-0">
+        <ChartContainer
+          config={chartConfig}
+          className="[&_.recharts-pie-label-text]:fill-foreground mx-auto aspect-square max-h-[250px] pb-0"
+        >
+          <PieChart>
+            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+            <Pie data={chartData} dataKey={dataKey} label nameKey={nameKey} />
+            {showLegend && (
+              <ChartLegend
+                content={<ChartLegendContent nameKey={nameKey} />}
+                className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
+              />
+            )}
+          </PieChart>
+        </ChartContainer>
+      </CardContent>
+      {showFooter && (footerTrend || footerDescription) && (
+        <CardFooter className="flex-col gap-2 text-sm border-none">
+          {footerTrend && (
+            <div className="flex items-center gap-2 leading-none font-medium">
+              {footerTrend.isPositive ? "Trending up" : "Trending down"} by{" "}
+              {footerTrend.percentage}% this month{" "}
+              <TrendingUp className="h-4 w-4" />
+            </div>
+          )}
+          {footerDescription && (
+            <div className="text-muted-foreground leading-none">
+              {footerDescription}
+            </div>
+          )}
+        </CardFooter>
+      )}
+    </Card>
+  );
+}

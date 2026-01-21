@@ -16,27 +16,44 @@ import {
   useGetAllAddress,
   useGetAllDeliveryArea,
   useGetDefaultAddress,
-} from "@/modules/user/hooks/address.hooks";
+} from "@/modules/user/queries/address.queries";
 import {
   DeliveryAreaSchema,
-  type AddressFormValues,
+  type AddressReturnedData,
   type DeliveryAreaValues,
 } from "@/modules/user/user.schema";
+
+const CheckoutFormSchema = DeliveryAreaSchema.extend({
+  customerNotes: z
+    .string()
+    .max(500, "Notes must be 500 characters or less")
+    .optional(),
+});
+
+type CheckoutFormValues = z.infer<typeof CheckoutFormSchema>;
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  type ControllerRenderProps,
+} from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import AddressCard from "../../user/components/cards/AddressCard";
 import { useCreateCheckoutSession } from "../hooks/payment.hooks";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { formatDeliveryType } from "@/utils/utils";
+import { TextAreaField } from "@/my-components/form/TextAreaField";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const currentMealPlanSelection = useCheckoutSelectionStore(
-    (s) => s.currentMealPlanSelection
+    (s) => s.currentMealPlanSelection,
   );
   const { data: getAllAddress } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
@@ -45,31 +62,45 @@ export default function CheckoutPage() {
     mutate: createCheckoutSession,
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
+  const { user } = useAuthUserStore();
 
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
 
-  const form = useForm({
-    resolver: zodResolver(DeliveryAreaSchema),
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(CheckoutFormSchema),
     defaultValues: {
       deliveryFee: getAllDeliveryArea?.[0]?.deliveryFee ?? 0,
+      areaName: getAllDeliveryArea?.[0]?.areaName ?? "",
+      _id: getAllDeliveryArea?.[0]?._id ?? "",
+      customerNotes: "",
     },
   });
 
-  const { control, watch } = form;
+  const {
+    control,
+    watch,
+    register,
+    formState: { errors },
+  } = form;
 
   const selectedDeliveryFee = watch("deliveryFee") ?? 0;
+  const selectedAreaName = watch("areaName") ?? "";
+  const customerNotes = watch("customerNotes") ?? "";
   const subtotal =
     currentMealPlanSelection?.reduce(
       (acc, meal) => acc + (meal.unitPrice ?? 0) * (meal.quantity ?? 0),
-      0
+      0,
     ) ?? 0;
-  const totalDeliveryFee =
-    selectedDeliveryFee *
-    (currentMealPlanSelection?.reduce(
-      (acc, meal) => acc + (meal.days ?? 0),
-      0
-    ) ?? 0);
+  const totalDeliveryFee = currentMealPlanSelection?.every(
+    (meal) => meal.deliveryType === "store_pickup",
+  )
+    ? 0
+    : selectedDeliveryFee *
+      (currentMealPlanSelection?.reduce(
+        (acc, meal) => acc + (meal.days ?? 0),
+        0,
+      ) ?? 0);
   const totalPayment = subtotal + totalDeliveryFee;
 
   const handleContinuePayment = () => {
@@ -88,12 +119,37 @@ export default function CheckoutPage() {
 
   const handleConfirmPayment = () => {
     if (isMealPlanEmpty) return;
+    if (!getDefaultAddress) return;
+
+    const selectedDeliveryAreaDetails = {
+      deliveryFee: selectedDeliveryFee,
+      areaName: selectedAreaName,
+    };
 
     createCheckoutSession({
       mealPlanValue: currentMealPlanSelection,
       defaultAddressValue: getDefaultAddress,
       totalDeliveryFee,
+      userId: user?._id,
+      selectedDeliveryAreaInfo: selectedDeliveryAreaDetails,
+      customerNotes,
     });
+  };
+
+  const handleDeliveryChange = (
+    field: ControllerRenderProps<DeliveryAreaValues, "deliveryFee">,
+    value: string,
+    areas: DeliveryAreaValues[],
+    setValue: (name: keyof DeliveryAreaValues, value: string | number) => void,
+  ) => {
+    const selectedArea = areas.find(
+      (area) => area.deliveryFee === Number(value),
+    );
+    if (!selectedArea) return;
+
+    field.onChange(Number(value));
+
+    setValue("areaName", selectedArea.areaName);
   };
 
   return (
@@ -140,7 +196,7 @@ export default function CheckoutPage() {
                     <p className="text-xs text-black-secondary">
                       Delivery:{" "}
                       <span className="font-medium text-foreground">
-                        {meal.deliveryType}
+                        {formatDeliveryType(meal.deliveryType)}
                       </span>
                     </p>
                     <p className="text-xs text-black-secondary">
@@ -182,6 +238,7 @@ export default function CheckoutPage() {
           <CardFooter className="py-32 pt-0 border-none">
             <Button
               key="cotinue-payment-btn"
+              data-testid="checkout-continue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
@@ -204,7 +261,7 @@ export default function CheckoutPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
-            {getAllAddress?.map((item: AddressFormValues, index: number) => (
+            {getAllAddress?.map((item: AddressReturnedData, index: number) => (
               <AddressCard key={index} address={item} />
             ))}
 
@@ -220,7 +277,10 @@ export default function CheckoutPage() {
                   Add new address
                 </Button>
               </SheetTrigger>
-              <AddressDetailsForm onClose={() => setOpen(false)} />
+              <AddressDetailsForm
+                onClose={() => setOpen(false)}
+                mode="create"
+              />
             </Sheet>
           </CardContent>
         </Card>
@@ -239,7 +299,14 @@ export default function CheckoutPage() {
               render={({ field }) => (
                 <RadioGroup
                   value={String(field.value)}
-                  onValueChange={(val) => field.onChange(Number(val))}
+                  onValueChange={(val) =>
+                    handleDeliveryChange(
+                      field,
+                      val,
+                      getAllDeliveryArea ?? [],
+                      form.setValue,
+                    )
+                  }
                   className="space-y-2"
                 >
                   {getAllDeliveryArea?.map((area: DeliveryAreaValues) => (
@@ -262,6 +329,26 @@ export default function CheckoutPage() {
                   ))}
                 </RadioGroup>
               )}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Customer Notes */}
+        <Card className="shadow-md border-none">
+          <CardHeader className="border-none">
+            <CardTitle className="text-lg font-display">
+              Special Instructions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <TextAreaField
+              name="customerNotes"
+              label="Notes (Optional)"
+              placeholder="E.g., Allergic to shrimp, no spicy food, extra sauce on the side..."
+              description="Let us know about any allergies, dietary restrictions, or special requests."
+              rows={3}
+              register={register}
+              error={errors.customerNotes?.message}
             />
           </CardContent>
         </Card>

@@ -3,16 +3,32 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import queryClient from "./app/config/query.client.ts";
-import { mainRouter } from "./app/router/main.routes.tsx";
+import queryClient from "./app/config/query.client";
+import { mainRouter } from "./app/router/main.routes";
 import "./styles/index.css";
 import { Toaster } from "sonner";
+import { setNavigate } from "@/lib/navigation";
+
+type ToastPosition =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right";
+
+const TOAST_POSITION: ToastPosition =
+  (import.meta.env.VITE_TOAST_POSITION as ToastPosition) ?? "top-right";
+
+const TOAST_OFFSET = Number(import.meta.env.VITE_TOAST_OFFSET ?? 64);
+
+setNavigate(mainRouter.navigate);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={mainRouter} />
-      <Toaster />
+      <Toaster position={TOAST_POSITION} offset={TOAST_OFFSET} richColors />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </StrictMode>
