@@ -3,7 +3,7 @@ import {
   useGetAvailableRidersOptions,
   useGetDeliveryTasks,
   useGetUnassignedOrdersList,
-} from "@/modules/orders/queries/delivery-board.queries";
+} from "@/modules/delivery/queries/delivery-board.queries";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { SelectField } from "@/my-components/form/SelectField";
@@ -16,7 +16,7 @@ import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { tabTriggerClass } from "@/constants/classNames";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { unAssignedOrdersColumns } from "@/modules/orders/components/table/unassigned-orders.columns";
+import { unAssignedOrdersColumns } from "@/modules/delivery/components/table/unassigned-orders.columns";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,10 +25,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import AssignRiderModal from "@/modules/orders/components/modals/AssignRiderModal";
+import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AssignedRiderFilterSchema } from "@/modules/orders/types/delivery-board.types";
-import { deliveryTaskColumns } from "@/modules/orders/components/table/delivery-task.columns";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 

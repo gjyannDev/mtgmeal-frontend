@@ -10,8 +10,8 @@ import { FormProvider, useForm } from "react-hook-form";
 import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
 import { tabTriggerClass } from "@/constants/classNames";
-import DeliveryBoardTab2 from "@/modules/orders/components/tabs/DeliveryBoardTab2";
-import StorePickUpTab from "@/modules/orders/components/tabs/StorePickUpTab";
+import DeliveryBoardTab2 from "@/modules/delivery/components/tabs/DeliveryBoardTab2";
+import StorePickUpTab from "@/modules/delivery/components/tabs/StorePickUpTab";
 
 export default function DailyKitcheViewPage() {
   const form = useForm({
