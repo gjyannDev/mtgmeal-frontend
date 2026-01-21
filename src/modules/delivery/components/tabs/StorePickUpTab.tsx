@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
-import { storePickUpColumns } from "@/modules/orders/components/table/store-pickup.columns";
+import { storePickUpColumns } from "@/modules/delivery/components/table/store-pickup.columns";
 import {
   useGetUnassignedPickUpOrdersTable,
   useMarkMultipleOrdersAsPickedUp,
-} from "@/modules/orders/queries/delivery-board.queries";
-import { PickUpFilterSchema } from "@/modules/orders/types/delivery-board.types";
+} from "@/modules/delivery/queries/delivery-board.queries";
+import { PickUpFilterSchema } from "@/modules/delivery/types/delivery-board.types";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";

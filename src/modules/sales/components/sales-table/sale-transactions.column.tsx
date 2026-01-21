@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { formatDateMMDDYYYY } from "@/utils/date.utils";
+import { toISODate } from "@/utils/date.utils";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 import type { SalesTransactionTableData } from "../../types/sales.types";
 import SalesTransActionDropdown from "../SalesTransActionDropdown";
+import { formatCurrencyAmount } from "@/utils/utils";
 
 export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
   {
@@ -35,7 +36,7 @@ export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
     id: "transactionDate",
     accessorKey: "transactionDate",
     header: "Transaction Date",
-    cell: (info) => formatDateMMDDYYYY(info.getValue() as Date | string),
+    cell: (info) => toISODate(info.getValue() as string),
     sortingFn: (rowA, rowB, columnId) => {
       const a = new Date(rowA.getValue(columnId) as string).getTime();
       const b = new Date(rowB.getValue(columnId) as string).getTime();
@@ -51,6 +52,7 @@ export const salesColumns: ColumnDef<SalesTransactionTableData>[] = [
     id: "amount",
     accessorKey: "amount",
     header: "Amount",
+    cell: ({ row }) => `₱${formatCurrencyAmount(row.original.amount)}`,
   },
   {
     id: "actions",

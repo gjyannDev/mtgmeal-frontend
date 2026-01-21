@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import type { UnassignedOrderTableData } from "@/modules/orders/types/delivery-board.types";
+import type { UnassignedOrderTableData } from "@/modules/delivery/types/delivery-board.types";
 import { capitalizeFirstLetter, formatDeliveryType } from "@/utils/utils";
 
 export const unAssignedOrdersColumns: ColumnDef<UnassignedOrderTableData>[] = [

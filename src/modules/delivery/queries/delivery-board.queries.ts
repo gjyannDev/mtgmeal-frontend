@@ -19,6 +19,9 @@ import type {
   CreateAssignedMultipleTaskBody,
   StorePickUpFilterValue,
   PickUpListResponse,
+  GenerateLabelsParams,
+  DeliveryByTokenResponse,
+  UpdateStatusViaQrBody,
 } from "../types/delivery-board.types";
 import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
@@ -325,5 +328,49 @@ export const useGetUnassignedPickUpOrdersTable = ({
     enabled: !!deliveryDate,
     select: (data) => data,
     staleTime: 1000 * 60 * 2,
+  });
+};
+
+// ============ Delivery Labels Queries & Mutations ============
+
+export const useGenerateLabels = () => {
+  return useMutation({
+    mutationFn: (params: GenerateLabelsParams) =>
+      deliveryBoardService.generateLabels(params),
+  });
+};
+
+export const useDownloadLabelsPdf = () => {
+  return useMutation({
+    mutationFn: (params: GenerateLabelsParams) =>
+      deliveryBoardService.downloadLabelsPdf(params),
+  });
+};
+
+export const useGetDeliveryByToken = (token: string) => {
+  return useQuery<DeliveryByTokenResponse, Error>({
+    queryKey: ["delivery-label", "token", token],
+    queryFn: () => deliveryBoardService.getDeliveryByToken(token),
+    enabled: !!token,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useUpdateStatusViaQr = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      token,
+      body,
+    }: {
+      token: string;
+      body: UpdateStatusViaQrBody;
+    }) => deliveryBoardService.updateStatusViaQr(token, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
   });
 };

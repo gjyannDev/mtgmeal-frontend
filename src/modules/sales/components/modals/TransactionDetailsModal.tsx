@@ -14,6 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { formatCurrencyAmount } from "@/utils/utils";
 import type { SalesTransactionTableData } from "../../types/sales.types";
+import { toISODate } from "@/utils/date.utils";
 
 export type TransactionDetailsModalProps = {
   modalData: SalesTransactionTableData;
@@ -60,11 +61,7 @@ export default function TransactionDetailsModal({
               <h3 className="font-dispaly text-card-foreground">
                 Transaction Date
               </h3>
-              <p>
-                {modalData.dateCreated instanceof Date
-                  ? modalData.dateCreated.toLocaleDateString()
-                  : modalData.dateCreated}
-              </p>
+              <p>{toISODate(modalData.transactionDate)}</p>
             </div>
           </div>
         </div>
@@ -78,7 +75,7 @@ export default function TransactionDetailsModal({
               <div className="flex flex-row justify-between">
                 <ItemTitle>{modalData.mealPlanName}</ItemTitle>
                 <ItemActions>{`₱ ${formatCurrencyAmount(
-                  modalData.amount
+                  modalData.amount,
                 )}`}</ItemActions>
               </div>
             </ItemContent>

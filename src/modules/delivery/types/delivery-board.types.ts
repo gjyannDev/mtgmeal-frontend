@@ -309,3 +309,48 @@ export type AssignRiderModalParams = CreateDeliveryTasksFromGroupingBody & {
 export type AssignModalFormValues = {
   riderId?: string;
 };
+
+// ================== Delivery Label Types ===========
+export type GenerateLabelsParams = {
+  deliveryDate: string;
+  deliveryArea?: string;
+  deliveryWindow?: string;
+};
+
+export type DeliveryLabelData = {
+  taskId: string;
+  customerName: string;
+  mealPlanName: string | null;
+  deliveryAddress: {
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    postalCode: string;
+  };
+  deliveryWindow: string;
+  deliveryDate: string;
+  deliveryArea: string;
+  orderCount: number;
+  specialInstructions?: string;
+  qrCodeDataUrl: string;
+};
+
+export type GenerateLabelsResponse = {
+  labels: DeliveryLabelData[];
+  count: number;
+};
+
+export type DeliveryByTokenResponse = {
+  taskId: string;
+  customerName: string;
+  deliveryAddress: string;
+  orderCount: number;
+  taskStatus: DeliveryTaskStatus;
+  deliveryWindow: string;
+  deliveryDate: string;
+};
+
+export type UpdateStatusViaQrBody = {
+  status: DeliveryTaskStatus;
+};

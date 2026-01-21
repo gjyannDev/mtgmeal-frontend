@@ -19,17 +19,17 @@ import {
   useCreateDeliveryTasksFromGrouping,
   useAssignRider,
   useUpdateTaskStatus,
-} from "../../queries/delivery-board.queries";
+} from "@/modules/delivery/queries/delivery-board.queries";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
-import type { DKVTableFilterValueTypes } from "../../types/orders.types";
+import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import type {
   DeliveryTask,
   DeliveryTaskStatus,
   GroupedOrderData,
   RiderProfile,
-} from "../../types/delivery-board.types";
-import { DeliveryTaskStatusEnum } from "../../types/delivery-board.types";
+} from "@/modules/delivery/types/delivery-board.types";
+import { DeliveryTaskStatusEnum } from "@/modules/delivery/types/delivery-board.types";
 import {
   Package,
   User,
@@ -341,7 +341,7 @@ export default function DeliveryBoardTab() {
       const isSelected = prev.some(
         (g) =>
           g.key.userId === group.key.userId &&
-          g.key.addressId === group.key.addressId
+          g.key.addressId === group.key.addressId,
       );
       if (isSelected) {
         return prev.filter(
@@ -349,7 +349,7 @@ export default function DeliveryBoardTab() {
             !(
               g.key.userId === group.key.userId &&
               g.key.addressId === group.key.addressId
-            )
+            ),
         );
       }
       return [...prev, group];
@@ -376,7 +376,7 @@ export default function DeliveryBoardTab() {
         onError: (error) => {
           toast.error(error.message || "Failed to create tasks");
         },
-      }
+      },
     );
   };
 
@@ -387,7 +387,7 @@ export default function DeliveryBoardTab() {
         onSuccess: () => toast.success("Rider assigned successfully"),
         onError: (error) =>
           toast.error(error.message || "Failed to assign rider"),
-      }
+      },
     );
   };
 
@@ -398,7 +398,7 @@ export default function DeliveryBoardTab() {
         onSuccess: () => toast.success("Task status updated"),
         onError: (error) =>
           toast.error(error.message || "Failed to update status"),
-      }
+      },
     );
   };
 
@@ -408,16 +408,16 @@ export default function DeliveryBoardTab() {
 
   // Group tasks by status for columns
   const pendingTasks = tasks.filter(
-    (t) => t.taskStatus === DeliveryTaskStatusEnum.Pending
+    (t) => t.taskStatus === DeliveryTaskStatusEnum.Pending,
   );
   const assignedTasks = tasks.filter(
-    (t) => t.taskStatus === DeliveryTaskStatusEnum.Assigned
+    (t) => t.taskStatus === DeliveryTaskStatusEnum.Assigned,
   );
   const outForDeliveryTasks = tasks.filter(
-    (t) => t.taskStatus === DeliveryTaskStatusEnum.OutForDelivery
+    (t) => t.taskStatus === DeliveryTaskStatusEnum.OutForDelivery,
   );
   const completedTasks = tasks.filter(
-    (t) => t.taskStatus === DeliveryTaskStatusEnum.Completed
+    (t) => t.taskStatus === DeliveryTaskStatusEnum.Completed,
   );
 
   return (
@@ -495,7 +495,7 @@ export default function DeliveryBoardTab() {
                       isSelected={selectedGroups.some(
                         (g) =>
                           g.key.userId === group.key.userId &&
-                          g.key.addressId === group.key.addressId
+                          g.key.addressId === group.key.addressId,
                       )}
                     />
                   ))}

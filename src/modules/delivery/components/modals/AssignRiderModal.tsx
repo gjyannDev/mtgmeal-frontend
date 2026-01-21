@@ -7,11 +7,11 @@ import { User2, MapPin, Truck, Phone, Clock, User } from "lucide-react";
 import type {
   AssignRiderModalParams,
   AssignModalFormValues,
-} from "@/modules/orders/types/delivery-board.types";
+} from "@/modules/delivery/types/delivery-board.types";
 import {
   useCreateAndAssignTasks,
   useGetRiderProfileById,
-} from "@/modules/orders/queries/delivery-board.queries";
+} from "@/modules/delivery/queries/delivery-board.queries";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { toast } from "sonner";
@@ -63,6 +63,7 @@ export default function AssignRiderModal({
       } else {
         toast.error("No tasks were created for the selected filters.");
       }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
       callbacks.onError?.();
     }

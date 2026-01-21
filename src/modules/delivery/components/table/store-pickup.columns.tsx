@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import type { PickUpOrderTableData } from "@/modules/orders/types/delivery-board.types";
+import type { PickUpOrderTableData } from "@/modules/delivery/types/delivery-board.types";
 import { capitalizeFirstLetter, formatDeliveryType } from "@/utils/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 

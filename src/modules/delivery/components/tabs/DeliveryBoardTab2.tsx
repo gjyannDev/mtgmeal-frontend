@@ -1,8 +1,9 @@
 import {
+  useDownloadLabelsPdf,
   useGetAvailableRidersOptions,
   useGetDeliveryTasks,
   useGetUnassignedOrdersList,
-} from "@/modules/orders/queries/delivery-board.queries";
+} from "@/modules/delivery/queries/delivery-board.queries";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { SelectField } from "@/my-components/form/SelectField";
@@ -10,12 +11,12 @@ import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PlusIcon, Scroll, Truck } from "lucide-react";
+import { PlusIcon, Printer, Scroll, Truck } from "lucide-react";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { tabTriggerClass } from "@/constants/classNames";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { unAssignedOrdersColumns } from "@/modules/orders/components/table/unassigned-orders.columns";
+import { unAssignedOrdersColumns } from "@/modules/delivery/components/table/unassigned-orders.columns";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,15 +25,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import AssignRiderModal from "@/modules/orders/components/modals/AssignRiderModal";
+import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AssignedRiderFilterSchema } from "@/modules/orders/types/delivery-board.types";
-import { deliveryTaskColumns } from "@/modules/orders/components/table/delivery-task.columns";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 export default function DeliveryBoardTab2() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("unassignedOrders");
+  const [isGenerateLabelOpen, setIsGenerateLabelOpen] = useState(false);
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Labels",
+    onClose: () => setIsGenerateLabelOpen(false),
+  });
 
   const form = useForm({
     resolver: zodResolver(AssignedRiderFilterSchema),
@@ -77,6 +87,7 @@ export default function DeliveryBoardTab2() {
     pageIndex,
     pageSize,
   });
+  const { mutate: generateLabel } = useDownloadLabelsPdf();
 
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
@@ -125,11 +136,28 @@ export default function DeliveryBoardTab2() {
 
     const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
 
-    console.log(isValid);
-
     if (!isValid) return;
 
     setIsDialogOpen(true);
+  };
+
+  const handleOnClickGenerateLabel = async () => {
+    const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
+
+    if (!isValid) return;
+
+    setIsGenerateLabelOpen(true);
+  };
+
+  const handleGenerateLabel = async () => {
+    generateLabel(
+      {
+        deliveryDate: kitchenDate,
+        deliveryArea,
+        deliveryWindow,
+      },
+      buildCallbacks("Created", deliveryTaskData?.totalCount.toString() ?? ""),
+    );
   };
 
   return (
@@ -160,21 +188,25 @@ export default function DeliveryBoardTab2() {
             isClearable
           />
         </div>
-        <div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger>
-              <Button
-                type="button"
-                size="sm2"
-                onClick={(e) => handleAssignRiderOpenModal(e)}
-              >
-                <PlusIcon />
-                Assign Rider
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-4xl">
-              <DialogHeader>
-                <DialogTitle>Assign Rider to Tasks</DialogTitle>
+        {activeTab !== "deliveryTask" ? (
+          <div>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm2"
+                  onClick={(e) => handleAssignRiderOpenModal(e)}
+                >
+                  <PlusIcon />
+                  Assign Rider
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent className="max-w-4xl">
+                <DialogHeader>
+                  <DialogTitle>Assign Rider to Tasks</DialogTitle>
+                </DialogHeader>
+
                 <AssignRiderModal
                   riders={riderOptions ?? []}
                   deliveryDate={kitchenDate}
@@ -182,17 +214,42 @@ export default function DeliveryBoardTab2() {
                   deliveryWindow={deliveryWindow}
                   onClose={() => setIsDialogOpen(false)}
                 />
-              </DialogHeader>
-            </DialogContent>
-          </Dialog>
-        </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        ) : (
+          <>
+            <Button
+              size="sm2"
+              type="button"
+              onClick={handleOnClickGenerateLabel}
+            >
+              <Printer />
+              Generate Labels
+            </Button>
+            <CustomDialog
+              open={isGenerateLabelOpen}
+              onOpenChange={setIsGenerateLabelOpen}
+              title="Generating Label With QRCode"
+              description={`Generate Label for ${deliveryTaskData?.totalCount} order${(deliveryTaskData?.totalCount ?? 0 > 1) ? "s" : ""}`}
+              confirmText="Confirm"
+              cancelText="Cancel"
+              variant="default"
+              onConfirm={handleGenerateLabel}
+            />
+          </>
+        )}
       </div>
       <div className="space-y-3">
-        <Tabs defaultValue="customerOrders">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          defaultValue="unassignedOrders"
+        >
           <TabsList className="flex gap-24 bg-transparent justify-between border-none shadow-none p-0 ">
             <TabsTrigger
-              key="customerOrders"
-              value="customerOrders"
+              key="unassignedOrders"
+              value="unassignedOrders"
               className={tabTriggerClass}
             >
               <Scroll />
@@ -207,7 +264,10 @@ export default function DeliveryBoardTab2() {
               Delivery Task
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="customerOrders" className="flex flex-col gap-12">
+          <TabsContent
+            value="unassignedOrders"
+            className="flex flex-col gap-12"
+          >
             <h3 className="font-display">Unassigned Orders Table</h3>
             <DataTable
               table={unAssignedOrdersTable}
