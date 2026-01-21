@@ -1,4 +1,5 @@
 import {
+  useDownloadLabelsPdf,
   useGetAvailableRidersOptions,
   useGetDeliveryTasks,
   useGetUnassignedOrdersList,
@@ -10,7 +11,7 @@ import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PlusIcon, Scroll, Truck } from "lucide-react";
+import { PlusIcon, Printer, Scroll, Truck } from "lucide-react";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { tabTriggerClass } from "@/constants/classNames";
@@ -28,12 +29,20 @@ import AssignRiderModal from "@/modules/orders/components/modals/AssignRiderModa
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AssignedRiderFilterSchema } from "@/modules/orders/types/delivery-board.types";
 import { deliveryTaskColumns } from "@/modules/orders/components/table/delivery-task.columns";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 export default function DeliveryBoardTab2() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("unassignedOrders");
+  const [isGenerateLabelOpen, setIsGenerateLabelOpen] = useState(false);
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Labels",
+    onClose: () => setIsGenerateLabelOpen(false),
+  });
 
   const form = useForm({
     resolver: zodResolver(AssignedRiderFilterSchema),
@@ -78,6 +87,7 @@ export default function DeliveryBoardTab2() {
     pageIndex,
     pageSize,
   });
+  const { mutate: generateLabel } = useDownloadLabelsPdf();
 
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
@@ -126,11 +136,28 @@ export default function DeliveryBoardTab2() {
 
     const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
 
-    console.log(isValid);
-
     if (!isValid) return;
 
     setIsDialogOpen(true);
+  };
+
+  const handleOnClickGenerateLabel = async () => {
+    const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
+
+    if (!isValid) return;
+
+    setIsGenerateLabelOpen(true);
+  };
+
+  const handleGenerateLabel = async () => {
+    generateLabel(
+      {
+        deliveryDate: kitchenDate,
+        deliveryArea,
+        deliveryWindow,
+      },
+      buildCallbacks("Created", deliveryTaskData?.totalCount.toString() ?? ""),
+    );
   };
 
   return (
@@ -190,7 +217,28 @@ export default function DeliveryBoardTab2() {
               </DialogContent>
             </Dialog>
           </div>
-        ) : null}
+        ) : (
+          <>
+            <Button
+              size="sm2"
+              type="button"
+              onClick={handleOnClickGenerateLabel}
+            >
+              <Printer />
+              Generate Labels
+            </Button>
+            <CustomDialog
+              open={isGenerateLabelOpen}
+              onOpenChange={setIsGenerateLabelOpen}
+              title="Generating Label With QRCode"
+              description={`Generate Label for ${deliveryTaskData?.totalCount} order${(deliveryTaskData?.totalCount ?? 0 > 1) ? "s" : ""}`}
+              confirmText="Confirm"
+              cancelText="Cancel"
+              variant="default"
+              onConfirm={handleGenerateLabel}
+            />
+          </>
+        )}
       </div>
       <div className="space-y-3">
         <Tabs

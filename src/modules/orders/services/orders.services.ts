@@ -25,23 +25,23 @@ export class OrderService {
     if (pageSize) params.append("pageSize", String(pageSize));
 
     return apiClient.get<DKVOrdersTableResponse>(
-      `${this.orderBasePath}/get-orders?${params.toString()}`
+      `${this.orderBasePath}/get-orders?${params.toString()}`,
     );
   };
 
   getAllCustomerSubscriptionService = (
-    userId: string
+    userId: string,
   ): Promise<GetCustomerSubscriptionReturnedRes[]> => {
     return apiClient.get<GetCustomerSubscriptionReturnedRes[]>(
-      `${this.orderBasePath}/get-subscriptions/${userId}/list`
+      `${this.orderBasePath}/get-subscriptions/${userId}/list`,
     );
   };
 
   getOrderSubscriptionService = (
-    subscriptionId: string
+    subscriptionId: string,
   ): Promise<OrdersSubscriptionReturnedRes[]> => {
     return apiClient.get<OrdersSubscriptionReturnedRes[]>(
-      `${this.orderBasePath}/get-orders/${subscriptionId}/list`
+      `${this.orderBasePath}/get-orders/${subscriptionId}/list`,
     );
   };
 }

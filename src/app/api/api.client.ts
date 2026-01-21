@@ -7,6 +7,10 @@ export interface ApiResponse<T> {
 }
 
 class ApiClient {
+  get defaults() {
+    return api.defaults;
+  }
+
   async get<T>(url: string, config?: object): Promise<T> {
     const res = await api.get<ApiResponse<T>>(url, config);
     return res.data.data;
@@ -15,7 +19,7 @@ class ApiClient {
   async post<T, B = unknown>(
     url: string,
     body: B,
-    config?: object
+    config?: object,
   ): Promise<T> {
     const res = await api.post<ApiResponse<T>>(url, body, config);
     return res.data.data;
@@ -27,9 +31,9 @@ class ApiClient {
   }
 
   async patch<T, B = unknown>(url: string, body?: B): Promise<T> {
-    const res = await api.patch<ApiResponse<T>>(url, body)
+    const res = await api.patch<ApiResponse<T>>(url, body);
 
-    return res.data.data
+    return res.data.data;
   }
 
   async delete<T>(url: string): Promise<T> {

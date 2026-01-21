@@ -19,6 +19,10 @@ import type {
   CreateAssignedMultipleTaskBody,
   StorePickUpFilterValue,
   PickUpListResponse,
+  GenerateLabelsParams,
+  GenerateLabelsResponse,
+  DeliveryByTokenResponse,
+  UpdateStatusViaQrBody,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
@@ -149,10 +153,6 @@ export class DeliveryBoardService {
   };
 
   // ============ Status Updates ============
-
-  /**
-   * Update delivery task status
-   */
   updateTaskStatus = async (taskId: string, body: UpdateTaskStatusBody) => {
     return apiClient.patch<DeliveryTask>(
       `${this.basePath}/tasks/${taskId}/status`,
@@ -160,9 +160,6 @@ export class DeliveryBoardService {
     );
   };
 
-  /**
-   * Mark a pickup order as picked up
-   */
   markOrderPickedUp = async (orderId: string) => {
     return apiClient.patch<unknown>(
       `${this.basePath}/orders/${orderId}/pickup`,
@@ -239,6 +236,82 @@ export class DeliveryBoardService {
   ): Promise<RiderProfileByIdResponse> => {
     return apiClient.get<RiderProfileByIdResponse>(
       `${this.basePath}/rider/${id}`,
+    );
+  };
+
+  // ============ Delivery Labels ============
+
+  /**
+   * Generate delivery labels (returns label data with QR codes)
+   */
+  generateLabels = async ({
+    deliveryDate,
+    deliveryArea,
+    deliveryWindow,
+  }: GenerateLabelsParams) => {
+    const params = new URLSearchParams();
+    params.append("deliveryDate", toISODate(deliveryDate));
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+
+    return apiClient.post<GenerateLabelsResponse>(
+      `/delivery-labels/generate?${params.toString()}`,
+      {},
+    );
+  };
+
+  /**
+   * Download delivery labels as PDF
+   */
+  downloadLabelsPdf = async ({
+    deliveryDate,
+    deliveryArea,
+    deliveryWindow,
+  }: GenerateLabelsParams) => {
+    const params = new URLSearchParams();
+    params.append("deliveryDate", toISODate(deliveryDate));
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+
+    const response = await fetch(
+      `${apiClient.defaults.baseURL}/delivery-labels/download?${params.toString()}`,
+      {
+        method: "GET",
+        headers: apiClient.defaults.headers.common as Record<string, string>,
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to download labels");
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `delivery-labels-${toISODate(deliveryDate)}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  };
+
+  /**
+   * Get delivery information by QR code token (for riders)
+   */
+  getDeliveryByToken = async (token: string) => {
+    return apiClient.get<DeliveryByTokenResponse>(
+      `/delivery-labels/scan/${token}`,
+    );
+  };
+
+  /**
+   * Update delivery status via QR code token (for riders)
+   */
+  updateStatusViaQr = async (token: string, body: UpdateStatusViaQrBody) => {
+    return apiClient.patch<DeliveryTask>(
+      `/delivery-labels/scan/${token}/status`,
+      body,
     );
   };
 }
