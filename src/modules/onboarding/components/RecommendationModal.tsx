@@ -41,7 +41,7 @@ export default function RecommendationModal() {
           <DialogTitle className="text-xl font-display">
             Your Personalized Recommendation
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="max-w-sm">
             Based on your profile, we've found the perfect meal plan for you
           </DialogDescription>
         </DialogHeader>

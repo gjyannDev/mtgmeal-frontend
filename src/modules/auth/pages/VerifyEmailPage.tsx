@@ -3,22 +3,29 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import EmailRead from "@/assets/images/email-read.svg";
 import { useVerifyEmail } from "../hooks/auth.hooks";
 import { useEffect } from "react";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function VerifyEmailPage() {
   const { code } = useParams();
   const navigate = useNavigate();
+  const { setUser } = useAuthUserStore();
+  const queryClient = useQueryClient();
 
-  const { isSuccess, isError } = useVerifyEmail(code ?? "");
+  const { data: user, isSuccess, isError } = useVerifyEmail(code ?? "");
 
-  // Redirect to onboarding after successful verification
+  // Store user and redirect to onboarding after successful verification
   useEffect(() => {
-    if (isSuccess) {
+    if (isSuccess && user) {
+      setUser(user);
+      queryClient.invalidateQueries({ queryKey: ["auth"] });
+
       const timer = setTimeout(() => {
         navigate("/onboarding", { replace: true });
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, [isSuccess, navigate]);
+  }, [isSuccess, user, navigate, setUser, queryClient]);
 
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
