@@ -182,7 +182,7 @@ export const RidersResponseSchema = z.object({
 });
 
 export const RiderOptionsReturnedSchema = RiderProfileSchema.pick({
-  _id: true,
+  userId: true,
   riderName: true,
 });
 

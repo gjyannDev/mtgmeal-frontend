@@ -23,6 +23,14 @@ export const authRoutes: RouteObject[] = [
     }),
   },
   {
+    path: "/onboarding",
+    lazy: async () => ({
+      Component: (
+        await import("../../../modules/onboarding/pages/OnboardingPage")
+      ).default,
+    }),
+  },
+  {
     path: "/password/forgot",
     lazy: async () => ({
       Component: (

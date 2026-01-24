@@ -1,3 +1,4 @@
+import type { RiderOptionsReturnedData } from "@/modules/delivery/types/delivery-board.types";
 import type {
   ItemReturnedData,
   MealCategoryReturnedData,
@@ -8,7 +9,6 @@ import {
   type OptionType,
   type SelectOption,
 } from "@/modules/inventory/types/inventory.types";
-import type { RiderOptionsReturnedData } from "@/modules/orders/types/delivery-board.types";
 import type { MealPlanCategoryReturnedData } from "@/modules/meal-plans/meal-plans.schema";
 import {
   NotificationCategory,
@@ -17,7 +17,7 @@ import {
 } from "@/modules/notifications/types/notification.types";
 
 export function mapDeliveryAreasToOptions(
-  data?: Array<{ areaName: string; deliveryFee?: number }>
+  data?: Array<{ areaName: string; deliveryFee?: number }>,
 ) {
   if (!data) return [];
 
@@ -37,7 +37,7 @@ export function mapUnitToOptions(defaultValue?: keyof typeof UnitEnum) {
 
 export function mapMealCategoryToOptions(
   categories: Array<MealCategoryReturnedData>,
-  defaultValue?: string
+  defaultValue?: string,
 ): SelectOption[] {
   return categories.map((category: MealCategoryReturnedData) => ({
     label: category.name,
@@ -48,7 +48,7 @@ export function mapMealCategoryToOptions(
 
 export function mapItemOptions(
   categories: Array<ItemReturnedData>,
-  defaultValue?: string
+  defaultValue?: string,
 ): SelectOption[] {
   return categories.map((item: ItemReturnedData) => ({
     label: item.itemName,
@@ -58,7 +58,7 @@ export function mapItemOptions(
 }
 
 export function mapMealPlanCategoryToOptions(
-  categories?: MealPlanCategoryReturnedData[]
+  categories?: MealPlanCategoryReturnedData[],
 ): OptionType[] {
   if (!categories) return [];
   return categories.map((category) => ({
@@ -69,7 +69,7 @@ export function mapMealPlanCategoryToOptions(
 
 export function mapMealOptions(
   categories: Array<MealOptionsReturnedData>,
-  defaultValue?: string
+  defaultValue?: string,
 ): SelectOption[] {
   return categories.map((item: MealOptionsReturnedData) => ({
     label: item.mealName,
@@ -82,18 +82,18 @@ export const notificationStatusOptions = Object.entries(NotificationStatus).map(
   ([key, value]) => ({
     value,
     label: key,
-  })
+  }),
 );
 
 export const notificationCategoryOptions = Object.entries(
-  NotificationCategory
+  NotificationCategory,
 ).map(([key, value]) => ({
   value,
   label: key,
 }));
 
 export const notificationPriorityOptions = Object.entries(
-  NotificationPriority
+  NotificationPriority,
 ).map(([key, value]) => ({
   value,
   label: key,
@@ -102,7 +102,7 @@ export const notificationPriorityOptions = Object.entries(
 export const generatePageSizeOptions = (
   min: number,
   max: number,
-  step: number
+  step: number,
 ) => {
   const options = [];
   for (let size = min; size <= max; size += step) {
@@ -115,14 +115,21 @@ export const generatePageSizeOptions = (
 };
 
 export function mapRidersToOptions(
-  riders?: RiderOptionsReturnedData[]
+  riders?: RiderOptionsReturnedData[],
 ): SelectOption[] {
   if (!riders) return [];
 
-  return riders.map((rider) => {
-    return {
-      value: rider._id,
-      label: rider.riderName,
-    };
-  });
+  return riders
+    .map((rider) => {
+      const value =
+        typeof rider.userId === "string" ? rider.userId : rider.userId?._id;
+
+      if (!value) return null;
+
+      return {
+        value,
+        label: rider.riderName,
+      } as SelectOption;
+    })
+    .filter(Boolean) as SelectOption[];
 }
