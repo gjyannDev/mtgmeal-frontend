@@ -14,7 +14,7 @@ export const userSignIn = async ({ email, password }: SignInParams) => {
   const params = { email, password };
   return apiClient.post<UserReturnedData, typeof params>(
     "/auth/signin",
-    params
+    params,
   );
 };
 
@@ -33,15 +33,15 @@ export const customerSignUp = async ({
 };
 
 export const verifyEmail = async (verificationCode: string) => {
-  return apiClient.get<{ verified: boolean }>(
-    `/auth/email/verify/${verificationCode}`
+  return apiClient.get<UserReturnedData>(
+    `/auth/email/verify/${verificationCode}`,
   );
 };
 
 export const sendPasswordResetEmail = async (email: string) => {
   return apiClient.post<{ emailSent: boolean }, { email: string }>(
     "/auth/password/forgot",
-    { email }
+    { email },
   );
 };
 
@@ -56,7 +56,7 @@ export const resetPassword = async ({
 
   return apiClient.post<{ reset: boolean }, typeof params>(
     "/auth/password/reset",
-    params
+    params,
   );
 };
 
@@ -68,7 +68,7 @@ export const adminSignIn = async ({ email, password }: SignInParams) => {
   const params = { email, password };
   return apiClient.post<UserReturnedData, typeof params>(
     "/auth/admin/signin",
-    params
+    params,
   );
 };
 
@@ -79,7 +79,7 @@ export const resetPasswordByUserId = async ({
   const body = { password };
   return apiClient.patch<{ reset: boolean }, typeof body>(
     `/auth/password/reset/${userId}`,
-    body
+    body,
   );
 };
 
@@ -91,6 +91,6 @@ export const changePasswordSelfService = async ({
   const body = { currentPassword, newPassword };
   return apiClient.patch<{ reset: boolean }, typeof body>(
     `/auth/password/change/${userId}`,
-    body
+    body,
   );
 };

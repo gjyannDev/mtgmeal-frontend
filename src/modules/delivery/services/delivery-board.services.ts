@@ -240,10 +240,6 @@ export class DeliveryBoardService {
   };
 
   // ============ Delivery Labels ============
-
-  /**
-   * Generate delivery labels (returns label data with QR codes)
-   */
   generateLabels = async ({
     deliveryDate,
     deliveryArea,
@@ -260,9 +256,6 @@ export class DeliveryBoardService {
     );
   };
 
-  /**
-   * Download delivery labels as PDF
-   */
   downloadLabelsPdf = async ({
     deliveryDate,
     deliveryArea,
@@ -296,18 +289,12 @@ export class DeliveryBoardService {
     window.URL.revokeObjectURL(url);
   };
 
-  /**
-   * Get delivery information by QR code token (for riders)
-   */
   getDeliveryByToken = async (token: string) => {
     return apiClient.get<DeliveryByTokenResponse>(
       `/delivery-labels/scan/${token}`,
     );
   };
 
-  /**
-   * Update delivery status via QR code token (for riders)
-   */
   updateStatusViaQr = async (token: string, body: UpdateStatusViaQrBody) => {
     return apiClient.patch<DeliveryTask>(
       `/delivery-labels/scan/${token}/status`,

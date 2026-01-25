@@ -46,9 +46,10 @@ export const useSignUp = () => {
 };
 
 export const useVerifyEmail = (verificationCode: string) => {
-  return useQuery({
+  return useQuery<UserReturnedData, Error>({
     queryKey: ["emailVerification", verificationCode],
     queryFn: () => verifyEmail(verificationCode),
+    enabled: !!verificationCode,
   });
 };
 

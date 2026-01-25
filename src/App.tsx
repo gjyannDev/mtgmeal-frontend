@@ -3,6 +3,7 @@ import FooterNavigation from "./layouts/components/customer/FooterNavigation";
 import HeaderNavigation from "./layouts/components/customer/HeaderNavigation";
 import { setNavigate } from "./lib/navigation";
 import ScrollToTop from "./my-components/ScrollToTop";
+import RecommendationModal from "./modules/onboarding/components/RecommendationModal";
 
 function App() {
   const navigate = useNavigate();
@@ -16,6 +17,9 @@ function App() {
         <Outlet />
       </main>
       <FooterNavigation />
+
+      {/* Global Modals */}
+      <RecommendationModal />
     </div>
   );
 }

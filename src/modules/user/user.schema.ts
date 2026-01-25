@@ -54,6 +54,17 @@ export const DeliveryAreaWithId = DeliveryAreaSchema.extend({
 
 export type DeliveryAreaValues = z.infer<typeof DeliveryAreaWithId>;
 
+//Health Profile Schema
+export const HealthProfileSchema = z.object({
+  height: z.number(),
+  weight: z.number(),
+  age: z.number(),
+  gender: z.string(),
+  activityLevel: z.string(),
+  fitnessGoal: z.string(),
+  dietaryRestrictions: z.string().optional(),
+});
+
 //User Zod Schema
 export const UserSchema = z.object({
   email: emailSchema,
@@ -64,6 +75,8 @@ export const UserSchema = z.object({
     UserRoleEnum.customer,
     UserRoleEnum.rider,
   ] as const),
+  healthProfile: HealthProfileSchema.nullable().optional(),
+  onboardingCompleted: z.boolean().default(false),
 });
 
 export const UserReturnedSchema = UserSchema.extend({
