@@ -16,6 +16,7 @@ export interface DateRange {
 export interface TotalRevenue {
   totalRevenue: number;
   totalTransactions: number;
+  averageOrderValue: number;
 }
 
 export interface DailySale {

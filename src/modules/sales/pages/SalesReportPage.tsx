@@ -1,3 +1,4 @@
+import { ReportsCard } from "@/modules/sales/components/cards/ReportsCard";
 import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
 import {
   AnalyticsFilterSchema,
@@ -9,12 +10,19 @@ import {
   getDateRangeFromPeriod,
   parseDateToISO,
 } from "@/modules/sales/utils/sales.utils";
+import { ChartBarLabel } from "@/my-components/charts/BarChartLineLable";
+import { ChartPieDonutActive } from "@/my-components/charts/DonutPieChart";
+import { ChartLineLabel } from "@/my-components/charts/LabelLIneChart";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { SelectField } from "@/my-components/form/SelectField";
+import { mapToChartData } from "@/utils/chart-helper.utils";
 import { reportDurationOptions } from "@/utils/select-options.utils";
+import { formatCurrencyAmount } from "@/utils/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Calculator, CreditCard, SquareDivide } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function SalesReportPage() {
   const form = useForm<AnalyticsFilterValueTypes>({
@@ -30,12 +38,10 @@ export default function SalesReportPage() {
     setValue,
   } = form;
 
-  // Watch for report duration changes
   const reportDuration = useWatch({ control, name: "reportDuration" });
   const startDate = useWatch({ control, name: "startDate" });
   const endDate = useWatch({ control, name: "endDate" });
 
-  // Auto-update dates when period changes
   useEffect(() => {
     if (reportDuration) {
       const dateRange = getDateRangeFromPeriod(reportDuration);
@@ -78,102 +84,147 @@ export default function SalesReportPage() {
     };
   }, [reportDuration, startDate, endDate]);
 
-  // Fetch analytics data
   const { data: analyticsData, isLoading } = useGetSalesAnalytics(queryParams);
+
+  const dailySalesChartData = mapToChartData(analyticsData?.dailySales ?? [], {
+    nameKey: "_id",
+    valueKey: "totalAmount",
+    valueFormatter: (val) => Number(val) / 100,
+  });
+
+  const topMealPlansChartData = mapToChartData(
+    analyticsData?.topMealPlans ?? [],
+    {
+      nameKey: "_id",
+      valueKey: "totalRevenue",
+      valueFormatter: (val) => Number(val) / 100,
+    },
+  );
+
+  const activeCustomersChartData = mapToChartData(
+    analyticsData?.mostActiveCustomers ?? [],
+    {
+      nameKey: "_id",
+      valueKey: "totalSpent",
+      valueFormatter: (val) => Number(val) / 100,
+    },
+  );
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Spinner className="h-8 w-8" />
+      </div>
+    );
+  }
 
   return (
     <div>
-      <div className="flex flex-row gap-4">
-        <SelectField
-          name="reportDuration"
-          label="Report Duration"
-          control={control}
-          placeholder="Select period"
-          options={reportDurationOptions}
-          error={errors.reportDuration?.message}
-          width="w-[188px]"
-          isClearable
-        />
-        <div className="flex gap-4 items-end">
-          <div className="flex flex-col">
-            <p className="text-sm font-display font-bold text-black-secondary">
-              Start Date
-            </p>
-            <DateSelectField
+      <div className="flex flex-col gap-40">
+        <div className="flex flex-col gap-24">
+          <div className="flex flex-row justify-between">
+            <SelectField
+              name="reportDuration"
+              label="Report Duration"
               control={control}
-              name="startDate"
-              error={errors.startDate?.message}
+              placeholder="Select period"
+              options={reportDurationOptions}
+              error={errors.reportDuration?.message}
+              width="w-[296px]"
+              isClearable
+            />
+            <div className="flex flex-col w-xs">
+              <p className="text-sm font-display font-bold text-black-secondary">
+                Start Date
+              </p>
+              <DateSelectField
+                control={control}
+                name="startDate"
+                error={errors.startDate?.message}
+              />
+            </div>
+
+            <div className="flex flex-col w-xs">
+              <p className="text-sm font-display font-bold text-black-secondary">
+                End Date
+              </p>
+              <DateSelectField
+                control={control}
+                name="endDate"
+                error={errors.endDate?.message}
+              />
+            </div>
+          </div>
+          <div className="flex flex-row justify-around">
+            <ReportsCard
+              label="Total Revenue"
+              value={formatCurrencyAmount(
+                analyticsData?.totalRevenue.totalRevenue ?? 0,
+              )}
+              icon={CreditCard}
+            />
+            <ReportsCard
+              label="Total Transactions"
+              value={analyticsData?.totalRevenue.totalTransactions ?? 0}
+              icon={Calculator}
+            />
+            <ReportsCard
+              label="Average Order Value"
+              value={formatCurrencyAmount(
+                analyticsData?.totalRevenue.averageOrderValue ?? 0,
+              )}
+              icon={SquareDivide}
             />
           </div>
-          <div className="flex flex-col">
-            <p className="text-sm font-display font-bold text-black-secondary">
-              End Date
-            </p>
-            <DateSelectField
-              control={control}
-              name="endDate"
-              error={errors.endDate?.message}
+        </div>
+        <div className="flex flex-col gap-24">
+          <div>
+            <ChartLineLabel
+              chartData={dailySalesChartData}
+              chartConfig={{
+                value: { label: "Revenue (₱)", color: "hsl(142, 71%, 45%)" },
+              }}
+              dataKey="value"
+              xAxisKey="name"
+              title="Daily Sales"
+              description="Revenue over time"
+              className="w-full "
+              xAxisFormatter={(date) => {
+                const d = new Date(date);
+                return d.toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                });
+              }}
+              height={250}
             />
+          </div>
+          <div className="flex gap-24">
+            <div className="w-1/2">
+              <ChartBarLabel
+                chartData={topMealPlansChartData}
+                chartConfig={{
+                  value: { label: "Sales", color: "hsl(142, 71%, 45%)" },
+                }}
+                dataKey="value"
+                xAxisKey="name"
+                title="Top Meal Plans"
+                height={300}
+              />
+            </div>
+            <div className="w-1/2">
+              <ChartPieDonutActive
+                chartData={activeCustomersChartData}
+                chartConfig={{ value: { label: "Value" } }}
+                dataKey="value"
+                nameKey="name"
+                title="Top Customer"
+                maxHeight="320px"
+              />
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Display analytics data */}
-      {isLoading && <p className="mt-4">Loading analytics...</p>}
-
-      {analyticsData && (
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Total Revenue Card */}
-          <div className="p-4 bg-white rounded-lg shadow">
-            <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
-            <p className="text-2xl font-bold">
-              ₱{analyticsData.totalRevenue.totalRevenue.toLocaleString()}
-            </p>
-            <p className="text-sm text-gray-500">
-              {analyticsData.totalRevenue.totalTransactions} transactions
-            </p>
-          </div>
-
-          {/* Top Meal Plans */}
-          <div className="p-4 bg-white rounded-lg shadow">
-            <h3 className="text-sm font-medium text-gray-500">
-              Top Meal Plans
-            </h3>
-            <ul className="mt-2 space-y-1">
-              {analyticsData.topMealPlans.map((plan) => (
-                <li key={plan._id} className="text-sm">
-                  {plan._id}: {plan.count} orders
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Most Active Customers */}
-          <div className="p-4 bg-white rounded-lg shadow">
-            <h3 className="text-sm font-medium text-gray-500">
-              Most Active Customers
-            </h3>
-            <ul className="mt-2 space-y-1">
-              {analyticsData.mostActiveCustomers.map((customer) => (
-                <li key={customer._id} className="text-sm">
-                  {customer._id}: {customer.totalTransactions} orders
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Daily Sales Count */}
-          <div className="p-4 bg-white rounded-lg shadow">
-            <h3 className="text-sm font-medium text-gray-500">
-              Daily Sales Data
-            </h3>
-            <p className="text-2xl font-bold">
-              {analyticsData.dailySales.length} days
-            </p>
-            <p className="text-sm text-gray-500">with transactions</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

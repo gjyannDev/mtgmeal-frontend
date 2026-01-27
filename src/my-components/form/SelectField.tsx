@@ -53,7 +53,7 @@ export function SelectField<TFieldValues extends FieldValues>({
   isClearable = false,
 }: SelectFieldProps<TFieldValues>) {
   const id = String(name);
-  const baseWidthClass = fullWidth ? "w-full" : width ?? "w-44";
+  const baseWidthClass = fullWidth ? "w-full" : (width ?? "w-44");
   const triggerCls = `${baseWidthClass} ${triggerClassName ?? ""}`.trim();
 
   const displayedOptions = isClearable
@@ -61,7 +61,8 @@ export function SelectField<TFieldValues extends FieldValues>({
     : options;
 
   return (
-    <Field className={`flex flex-col gap-1 ${className ?? ""}`}>
+    <Field className={`flex flex-col gap-1 w-fit ${className ?? ""}`}>
+      {" "}
       <FieldLabel
         htmlFor={id}
         className="text-sm font-display font-bold text-black-secondary"
