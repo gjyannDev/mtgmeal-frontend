@@ -219,7 +219,9 @@ export default function SalesReportPage() {
                 dataKey="value"
                 nameKey="name"
                 title="Top Customer"
-                maxHeight="320px"
+                maxHeight="262px"
+                showFooter={true}
+                footerDescription="Showing the most active customers."
               />
             </div>
           </div>

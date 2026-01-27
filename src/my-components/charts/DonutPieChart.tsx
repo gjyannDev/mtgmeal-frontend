@@ -127,7 +127,7 @@ export function ChartPieDonutActive({
         </ChartContainer>
       </CardContent>
       {showFooter && (footerTrend || footerDescription) && (
-        <CardFooter className="flex-col gap-2 text-sm">
+        <CardFooter className="flex-col gap-2 text-sm border-none">
           {footerTrend && (
             <div className="flex items-center gap-2 leading-none font-medium">
               {footerTrend.isPositive ? "Trending up" : "Trending down"} by{" "}

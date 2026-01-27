@@ -13,7 +13,12 @@ export const transformedSalesTransactionTableData = (
     id: item._id,
     mealPlanName: item.mealPlanName ?? "—",
     paymentMethod: item.paymentMethodUsed,
-    transactionDate: new Date(item.transactionDate),
+    transactionDate: formatDateToDisplay(
+      // ensure ISO string
+      typeof item.transactionDate === "string"
+        ? item.transactionDate
+        : item.transactionDate.toISOString(),
+    ),
     customerName: item.customerName ?? "—",
     customerEmail: item.customerEmail,
     status: item.status,
@@ -36,21 +41,21 @@ export const getDateRangeFromPeriod = (
       const startOfWeek = now.startOf("week");
       return {
         startDate: startOfWeek.toISODate() ?? "",
-        endDate: now.toISODate() ?? "",
+        endDate: now.endOf("week").toISODate() ?? "",
       };
     }
     case PeriodFilter.ThisMonth: {
       const startOfMonth = now.startOf("month");
       return {
         startDate: startOfMonth.toISODate() ?? "",
-        endDate: now.toISODate() ?? "",
+        endDate: now.endOf("month").toISODate() ?? "",
       };
     }
     case PeriodFilter.ThisYear: {
       const startOfYear = now.startOf("year");
       return {
         startDate: startOfYear.toISODate() ?? "",
-        endDate: now.toISODate() ?? "",
+        endDate: now.endOf("year").toISODate() ?? "",
       };
     }
     case PeriodFilter.AllTime:
