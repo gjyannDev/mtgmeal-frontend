@@ -17,8 +17,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { DataTable } from "../../../my-components/ui/data-table";
 import { salesColumns } from "../components/sales-table/sale-transactions.column";
-import { useGetSalesTransactions } from "../hooks/sales.hooks";
 import { SaleTransactionsSchema } from "../sales.schema";
+import { useGetSalesTransactions } from "@/modules/sales/queries/sales.queries";
 
 export default function SalesTransactionsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);

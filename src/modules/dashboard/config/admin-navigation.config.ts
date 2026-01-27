@@ -50,6 +50,10 @@ export const HEADER_CONFIG: Record<
     title: "Notifications",
     description: "Manage notifications.",
   },
+  "/admin/sales-report": {
+    title: "Sales Report",
+    description: "View reports.",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -142,10 +146,10 @@ export const MAIN_ITEMS = [
         url: "/admin/sale-transactions",
       },
       {
-        title: "Reports",
+        title: "Sales Report",
         description: "Description",
         key: "sales-reports",
-        url: "#",
+        url: "/admin/sales-report",
       },
     ],
   },

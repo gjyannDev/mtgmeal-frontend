@@ -1,20 +1,51 @@
-import api from "@/app/config/axios.client";
-import type { SaleTransactionTableFilterValue } from "../types/sales.types";
+import type {
+  AnalyticsFilterParams,
+  AnalyticsResponse,
+  SaleTransactionTableFilterValue,
+  SalesTransactionsRawData,
+} from "../types/sales.types";
+import { apiClient } from "@/app/api/api.client";
 
-export const getSalesTransactions = async ({
-  transactionDate,
-  paymentMethodUsed,
-  pageIndex,
-  pageSize,
-}: SaleTransactionTableFilterValue) => {
-  const params = new URLSearchParams();
+export class SalesService {
+  private readonly salesPath = "/sales";
 
-  if (transactionDate) params.append("transactionDate", transactionDate);
-  if (paymentMethodUsed) params.append("paymentMethodUsed", paymentMethodUsed);
-  if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
-  if (pageSize) params.append("pageSize", String(pageSize));
+  getSalesAnalytics = async ({
+    period,
+    startDate,
+    endDate,
+    limit,
+  }: AnalyticsFilterParams): Promise<AnalyticsResponse> => {
+    const params = new URLSearchParams();
 
-  const res = await api.get(`/sales/transactions?${params.toString()}`);
+    if (period) params.append("period", period);
+    if (startDate) params.append("startDate", startDate);
+    if (endDate) params.append("endDate", endDate);
+    if (limit) params.append("limit", String(limit));
 
-  return res.data;
-};
+    return apiClient.get<AnalyticsResponse>(
+      `${this.salesPath}/analytics?${params.toString()}`,
+    );
+  };
+
+  getSalesTransactions = async ({
+    transactionDate,
+    paymentMethodUsed,
+    pageIndex,
+    pageSize,
+  }: SaleTransactionTableFilterValue) => {
+    const params = new URLSearchParams();
+
+    if (transactionDate) params.append("transactionDate", transactionDate);
+    if (paymentMethodUsed)
+      params.append("paymentMethodUsed", paymentMethodUsed);
+    if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
+    if (pageSize) params.append("pageSize", String(pageSize));
+
+    return apiClient.get<{
+      rows: SalesTransactionsRawData[];
+      totalCount: number;
+    }>(`${this.salesPath}/transactions?${params.toString()}`);
+  };
+}
+
+export const saleService = new SalesService();
