@@ -29,9 +29,7 @@ export const adminRoutes: RouteObject = {
               index: true,
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/dashboard/pages/admin/AdminDashboardPage"
-                  )
+                  await import("@/modules/dashboard/pages/admin/AdminDashboardPage")
                 ).default,
               }),
             },
@@ -39,9 +37,7 @@ export const adminRoutes: RouteObject = {
               path: "meal-plan-builder",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/meal-plans/pages/admin/MealPlanBuilderPage"
-                  )
+                  await import("@/modules/meal-plans/pages/admin/MealPlanBuilderPage")
                 ).default,
               }),
             },
@@ -49,9 +45,7 @@ export const adminRoutes: RouteObject = {
               path: "weekly-menu-builder",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/meal-plans/pages/admin/WeeklyMenuBuilderPage"
-                  )
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuBuilderPage")
                 ).default,
               }),
             },
@@ -59,9 +53,7 @@ export const adminRoutes: RouteObject = {
               path: "weekly-menu-builder/create-menu",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/meal-plans/pages/admin/WeeklyMenuCreatePage"
-                  )
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuCreatePage")
                 ).default,
               }),
             },
@@ -77,9 +69,7 @@ export const adminRoutes: RouteObject = {
               path: "daily-kitchen-view",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/orders/pages/admin/DailyKitcheViewPage"
-                  )
+                  await import("@/modules/orders/pages/admin/DailyKitcheViewPage")
                 ).default,
               }),
             },
@@ -103,9 +93,15 @@ export const adminRoutes: RouteObject = {
               path: "notifications",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/notifications/pages/admin/NotificationPage"
-                  )
+                  await import("@/modules/notifications/pages/admin/NotificationPage")
+                ).default,
+              }),
+            },
+            {
+              path: "sales-report",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/sales/pages/SalesReportPage")
                 ).default,
               }),
             },

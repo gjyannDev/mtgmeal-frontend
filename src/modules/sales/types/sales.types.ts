@@ -1,3 +1,58 @@
+export const PeriodFilter = {
+  ThisWeek: "this_week",
+  ThisMonth: "this_month",
+  ThisYear: "this_year",
+  AllTime: "all_time",
+} as const;
+
+export type PeriodFilter = (typeof PeriodFilter)[keyof typeof PeriodFilter];
+
+// Analytics types
+export interface DateRange {
+  startDate: string;
+  endDate: string;
+}
+
+export interface TotalRevenue {
+  totalRevenue: number;
+  totalTransactions: number;
+  averageOrderValue: number;
+}
+
+export interface DailySale {
+  _id: string;
+  totalAmount: number;
+  totalTransactions: number;
+}
+
+export interface TopMealPlan {
+  _id: string;
+  totalRevenue: number;
+  count: number;
+}
+
+export interface MostActiveCustomer {
+  _id: string;
+  totalSpent: number;
+  totalTransactions: number;
+}
+
+export interface AnalyticsResponse {
+  period: PeriodFilter;
+  dateRange: DateRange | null;
+  totalRevenue: TotalRevenue;
+  dailySales: DailySale[];
+  topMealPlans: TopMealPlan[];
+  mostActiveCustomers: MostActiveCustomer[];
+}
+
+export interface AnalyticsFilterParams {
+  period?: PeriodFilter;
+  startDate?: string;
+  endDate?: string;
+  limit?: number;
+}
+
 export type SalesTransactionTableData = {
   id: string;
   mealPlanName: string;

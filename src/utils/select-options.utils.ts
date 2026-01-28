@@ -15,6 +15,7 @@ import {
   NotificationPriority,
   NotificationStatus,
 } from "@/modules/notifications/types/notification.types";
+import { PeriodFilter } from "@/modules/sales/types/sales.types";
 
 export function mapDeliveryAreasToOptions(
   data?: Array<{ areaName: string; deliveryFee?: number }>,
@@ -133,3 +134,10 @@ export function mapRidersToOptions(
     })
     .filter(Boolean) as SelectOption[];
 }
+
+export const reportDurationOptions = Object.entries(PeriodFilter).map(
+  ([key, value]) => ({
+    value,
+    label: key,
+  }),
+);

@@ -1,11 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { getSalesTransactions } from "../services/sales.services";
 import type {
+  AnalyticsFilterParams,
+  AnalyticsResponse,
   SalesTransactionsRawData,
   SalesTransactionTableData,
   SaleTransactionTableFilterValue,
 } from "../types/sales.types";
-import { transformedSalesTransactionTableData } from "../utils/sales.utils";
+import { salesKeys } from "./sales.keys";
+import { saleService } from "@/modules/sales/services/sales.services";
+import { transformedSalesTransactionTableData } from "@/modules/sales/utils/sales.utils";
+
+export const useGetSalesAnalytics = (filters: AnalyticsFilterParams) => {
+  return useQuery<AnalyticsResponse>({
+    queryKey: salesKeys.analytics.filtered(filters),
+    queryFn: () => saleService.getSalesAnalytics(filters),
+    enabled: !!filters.period || (!!filters.startDate && !!filters.endDate),
+  });
+};
 
 export const useGetSalesTransactions = ({
   transactionDate,
@@ -26,7 +37,7 @@ export const useGetSalesTransactions = ({
       pageSize,
     ],
     queryFn: async () => {
-      const response = await getSalesTransactions({
+      const response = await saleService.getSalesTransactions({
         transactionDate,
         paymentMethodUsed,
         pageIndex,

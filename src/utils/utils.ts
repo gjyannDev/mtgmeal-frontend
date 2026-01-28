@@ -10,6 +10,7 @@ export function formatCurrencyAmount(amount: number): string {
   const value = amount / 100;
   return value.toLocaleString("en-US");
 }
+
 export const capitalizeFirstLetter = (str: string): string => {
   if (!str) return "";
   return str[0].toUpperCase() + str.slice(1);
@@ -50,7 +51,7 @@ export const formatPeso = (amount: number) => {
 };
 
 export async function generateMealPlanHash(
-  input: MealPlanHashInput
+  input: MealPlanHashInput,
 ): Promise<string> {
   const { mealPlanName, days, mealPlanStartDate } = input;
 
