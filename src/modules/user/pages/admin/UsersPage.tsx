@@ -20,6 +20,7 @@ import { Plus, Shield, ChefHat, Bike } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 import { CreateAdminDialog } from "../../components/dialog/CreateAdminDialog";
 import { CreateRiderDialog } from "../../components/dialog/CreateRiderDialog";
@@ -79,6 +80,22 @@ export default function UsersPage() {
   const deleteStaffUser = useDeleteStaffUser();
   const toggleUserStatus = useToggleUserStatus();
 
+  const { buildCallbacks } = useMutationCallbacks({ entityName: "User" });
+
+  const getUserName = (userId: string) => {
+    const user = staffData?.users.find((u) => u._id === userId);
+    if (!user) return "User";
+    if (user.role === "rider" && user.profile) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (user.profile as any).riderName || user.email;
+    }
+    if (user.profile) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (user.profile as any).fullName || user.email;
+    }
+    return user.email;
+  };
+
   // Handlers
   const handleToggleStatus = (userId: string) => {
     toggleUserStatus.mutate(userId, {
@@ -115,89 +132,70 @@ export default function UsersPage() {
   const handleConfirmDelete = () => {
     if (!deleteTargetId) return;
 
-    deleteStaffUser.mutate(deleteTargetId, {
-      onSuccess: () => {
-        toast.success("User deleted successfully");
-        setDeleteOpen(false);
-        setDeleteTargetId(null);
-      },
-      onError: () => {
-        toast.error("Failed to delete user");
-        setDeleteOpen(false);
-      },
-    });
+    const userName = getUserName(deleteTargetId);
+    deleteStaffUser.mutate(
+      deleteTargetId,
+      buildCallbacks("delete", userName, {
+        onSuccess: () => {
+          setDeleteOpen(false);
+          setDeleteTargetId(null);
+        },
+      }),
+    );
   };
 
   const handleCreateAdmin = (data: CreateAdminUserFormValues) => {
-    createStaffUser.mutate(data, {
-      onSuccess: () => {
-        toast.success("Admin user created successfully");
-        setCreateAdminDialogOpen(false);
-      },
-      onError: () => {
-        toast.error("Failed to create admin user");
-      },
-    });
+    createStaffUser.mutate(
+      data,
+      buildCallbacks("create", data.profile.fullName || data.email, {
+        onSuccess: () => setCreateAdminDialogOpen(false),
+      }),
+    );
   };
 
   const handleCreateKitchen = (data: CreateAdminUserFormValues) => {
     createStaffUser.mutate(
       { ...data, role: "kitchen" },
-      {
-        onSuccess: () => {
-          toast.success("Kitchen user created successfully");
-          setCreateKitchenDialogOpen(false);
-        },
-        onError: () => {
-          toast.error("Failed to create kitchen user");
-        },
-      },
+      buildCallbacks("create", data.profile.fullName || data.email, {
+        onSuccess: () => setCreateKitchenDialogOpen(false),
+      }),
     );
   };
 
   const handleCreateRider = (data: CreateRiderUserFormValues) => {
-    createStaffUser.mutate(data, {
-      onSuccess: () => {
-        toast.success("Rider user created successfully");
-        setCreateRiderDialogOpen(false);
-      },
-      onError: () => {
-        toast.error("Failed to create rider user");
-      },
-    });
+    createStaffUser.mutate(
+      data,
+      buildCallbacks("create", data.profile.riderName || data.email, {
+        onSuccess: () => setCreateRiderDialogOpen(false),
+      }),
+    );
   };
 
   const handleUpdateAdmin = (data: UpdateAdminUserFormValues) => {
     if (!selectedUser) return;
+    const userName = getUserName(selectedUser._id);
     updateAdminUser.mutate(
       { userId: selectedUser._id, data },
-      {
+      buildCallbacks("update", userName, {
         onSuccess: () => {
-          toast.success("User updated successfully");
           setEditAdminDialogOpen(false);
           setSelectedUser(null);
         },
-        onError: () => {
-          toast.error("Failed to update user");
-        },
-      },
+      }),
     );
   };
 
   const handleUpdateRider = (data: UpdateRiderUserFormValues) => {
     if (!selectedUser) return;
+    const userName = getUserName(selectedUser._id);
     updateRiderUser.mutate(
       { userId: selectedUser._id, data },
-      {
+      buildCallbacks("update", userName, {
         onSuccess: () => {
-          toast.success("Rider updated successfully");
           setEditRiderDialogOpen(false);
           setSelectedUser(null);
         },
-        onError: () => {
-          toast.error("Failed to update rider");
-        },
-      },
+      }),
     );
   };
 
@@ -408,7 +406,7 @@ export default function UsersPage() {
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete User"
-        description={`Are you sure you want to delete this user?`}
+        description={`Are you sure you want to delete ${getUserName(deleteTargetId ?? "")} "user"?`}
         confirmText="Delete"
         cancelText="Cancel"
         variant="default"
