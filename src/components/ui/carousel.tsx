@@ -180,7 +180,7 @@ function CarouselPrevious({
 
   const svgSizeClass =
     size === "icon-sm"
-      ? "size-20 md:size-40 lg:size-56"
+      ? "size-20 md:size-40 lg:size-56 xl:size-72"
       : size === "icon-lg"
       ? "size-48 md:size-56"
       : "size-28 md:size-32 lg:size-40";
@@ -217,7 +217,7 @@ function CarouselNext({
 
   const svgSizeClass =
     size === "icon-sm"
-      ? "size-32 md:size-56 lg:size-80"
+      ? "size-32 md:size-56 lg:size-80 xl:size-100"
       : size === "icon-lg"
       ? "size-48 md:size-56"
       : "size-28 md:size-32 lg:size-40";
