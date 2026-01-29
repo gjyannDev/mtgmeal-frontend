@@ -113,6 +113,14 @@ export const adminRoutes: RouteObject = {
                 ).default,
               }),
             },
+            {
+              path: "users",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/user/pages/admin/UsersPage")
+                ).default,
+              }),
+            },
           ],
         },
       ],

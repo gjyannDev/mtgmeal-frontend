@@ -58,6 +58,10 @@ export const HEADER_CONFIG: Record<
     title: "Customers",
     description: "Manage customer profiles and subscription information.",
   },
+  "/admin/users": {
+    title: "Users",
+    description: "Manage user accounts and create one.",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -135,7 +139,7 @@ export const MAIN_ITEMS = [
     title: "Users",
     description: "Description",
     key: "users",
-    url: "#",
+    url: "/admin/users",
     icon: UserCog,
   },
   {
