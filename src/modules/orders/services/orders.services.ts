@@ -44,6 +44,13 @@ export class OrderService {
       `${this.orderBasePath}/get-orders/${subscriptionId}/list`,
     );
   };
+
+  cancelSubscription = (subscriptionId: string) => {
+    return apiClient.patch(
+      `${this.orderBasePath}/subscriptions/${subscriptionId}/cancel`,
+      {},
+    );
+  };
 }
 
 export const orderService = new OrderService();

@@ -10,8 +10,11 @@ import type {
   PaginatedSubscriptionSchema,
   SubscriptionReturnedSchema,
   SubscriptionSchema,
+  SubscriptionsWithUserResponseSchema,
+  SubscriptionWithUserSchema,
   UpdateOrderDtoSchema,
   UpdateSubscriptionDtoSchema,
+  UserPopulatedSchema,
 } from "@/modules/orders/orders.schema";
 import type z from "zod";
 
@@ -97,6 +100,11 @@ export type GetCustomerSubscriptionReturnedRes = z.infer<
 export type SubscriptionValueType = z.infer<
   typeof GetCustomerSubscriptionSchema
 >;
+export type SubscriptionWithUser = z.infer<typeof SubscriptionWithUserSchema>;
+export type SubscriptionsWithUserResponse = z.infer<
+  typeof SubscriptionsWithUserResponseSchema
+>;
+export type UserPopulated = z.infer<typeof UserPopulatedSchema>;
 
 export interface TransformedOrder {
   day: number;

@@ -15,12 +15,12 @@ export const DKVTableFilterSchema = z.object({
     .refine(
       (value) =>
         /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(
-          value
+          value,
         ),
       {
         message:
           "Invalid date format. Use Month DD, YYYY (e.g. November 13, 2025).",
-      }
+      },
     )
     .refine((value) => !isNaN(Date.parse(value)), {
       message: "Please enter a valid date.",
@@ -173,14 +173,14 @@ export const SubscriptionSchema = z.object({
     .array(
       z
         .string()
-        .refine((v) => !isNaN(Date.parse(v)), { message: "Invalid date" })
+        .refine((v) => !isNaN(Date.parse(v)), { message: "Invalid date" }),
     )
     .min(1, { message: "At least one delivery date is required" }),
   kitchenDates: z
     .array(
       z
         .string()
-        .refine((v) => !isNaN(Date.parse(v)), { message: "Invalid date" })
+        .refine((v) => !isNaN(Date.parse(v)), { message: "Invalid date" }),
     )
     .min(1, { message: "At least one kitchen date is required" }),
 });
@@ -214,4 +214,28 @@ export const GetCustomerSubscriptionSchema = SubscriptionReturnedSchema.pick({
   deliveryWindow: true,
   calories: true,
   saleTransactionId: true,
+});
+
+// Populated user in subscription
+export const UserPopulatedSchema = z.object({
+  _id: z.string(),
+  email: z.string(),
+  verified: z.boolean(),
+  role: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const SubscriptionWithUserSchema = SubscriptionReturnedSchema.extend({
+  userId: z.union([ObjectIdStringSchema, UserPopulatedSchema]),
+});
+
+export const SubscriptionsWithUserResponseSchema = z.object({
+  subscriptions: z.array(SubscriptionWithUserSchema),
+  pagination: z.object({
+    total: z.number(),
+    page: z.number(),
+    limit: z.number(),
+    totalPages: z.number(),
+  }),
 });

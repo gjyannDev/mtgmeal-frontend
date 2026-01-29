@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AggregatedIngredientsResponse,
   DailyKitchenViewTableData,
@@ -12,7 +12,7 @@ import { orderService } from "@/modules/orders/services/orders.services";
 import { orderKeys } from "@/modules/orders/queries/orders.keys";
 
 export const useGetDKVOrdersTableData = (
-  filters: DKVOrdersTableFilterValue
+  filters: DKVOrdersTableFilterValue,
 ) => {
   return useQuery<
     DKVOrdersTableResponse,
@@ -63,5 +63,19 @@ export const useGetOrderSubscription = (subscriptionId: string) => {
     queryFn: () => orderService.getOrderSubscriptionService(subscriptionId),
     enabled: !!subscriptionId,
     staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useCancelSubscription = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (subscriptionId: string) =>
+      orderService.cancelSubscription(subscriptionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.order.lists(),
+      });
+    },
   });
 };
