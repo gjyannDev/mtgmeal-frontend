@@ -58,3 +58,17 @@ export type CreateKitchenUserFormValues = z.infer<
 export type CreateRiderUserFormValues = z.infer<typeof CreateRiderUserSchema>;
 export type AdminProfileFormValues = z.infer<typeof AdminProfileSchema>;
 export type RiderProfileFormValues = z.infer<typeof RiderProfileSchema>;
+
+// Update schemas
+export const UpdateAdminUserSchema = z.object({
+  email: z.string().email("Invalid email address").optional(),
+  profile: AdminProfileSchema.partial().optional(),
+});
+
+export const UpdateRiderUserSchema = z.object({
+  email: z.string().email("Invalid email address").optional(),
+  profile: RiderProfileSchema.partial().optional(),
+});
+
+export type UpdateAdminUserFormValues = z.infer<typeof UpdateAdminUserSchema>;
+export type UpdateRiderUserFormValues = z.infer<typeof UpdateRiderUserSchema>;

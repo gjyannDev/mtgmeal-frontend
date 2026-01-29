@@ -19,20 +19,28 @@ import {
 import { Plus, Shield, ChefHat, Bike } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 import { CreateAdminDialog } from "../../components/dialog/CreateAdminDialog";
 import { CreateRiderDialog } from "../../components/dialog/CreateRiderDialog";
+import { EditAdminDialog } from "../../components/dialog/EditAdminDialog";
+import { EditRiderDialog } from "../../components/dialog/EditRiderDialog";
 import { StaffDetailsDialog } from "../../components/dialog/StaffDetailsDialog";
 import { getStaffColumns } from "../../components/table/staff.columns";
 import {
   useCreateStaffUser,
+  useDeleteStaffUser,
   useGetStaffUsers,
   useToggleUserStatus,
+  useUpdateAdminUser,
+  useUpdateRiderUser,
 } from "../../queries/user-management.queries";
 import type { StaffUser, UserRole } from "../../types/user.types";
 import type {
   CreateAdminUserFormValues,
   CreateRiderUserFormValues,
+  UpdateAdminUserFormValues,
+  UpdateRiderUserFormValues,
 } from "../../schemas/user-management.schema";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
@@ -48,8 +56,12 @@ export default function UsersPage() {
   const [createAdminDialogOpen, setCreateAdminDialogOpen] = useState(false);
   const [createKitchenDialogOpen, setCreateKitchenDialogOpen] = useState(false);
   const [createRiderDialogOpen, setCreateRiderDialogOpen] = useState(false);
+  const [editAdminDialogOpen, setEditAdminDialogOpen] = useState(false);
+  const [editRiderDialogOpen, setEditRiderDialogOpen] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<StaffUser | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   // Queries
   const { data: staffData } = useGetStaffUsers({
@@ -62,6 +74,9 @@ export default function UsersPage() {
 
   // Mutations
   const createStaffUser = useCreateStaffUser();
+  const updateAdminUser = useUpdateAdminUser();
+  const updateRiderUser = useUpdateRiderUser();
+  const deleteStaffUser = useDeleteStaffUser();
   const toggleUserStatus = useToggleUserStatus();
 
   // Handlers
@@ -81,6 +96,36 @@ export default function UsersPage() {
   const handleViewDetails = (user: StaffUser) => {
     setSelectedUser(user);
     setDetailsDialogOpen(true);
+  };
+
+  const handleEdit = (user: StaffUser) => {
+    setSelectedUser(user);
+    if (user.role === "rider") {
+      setEditRiderDialogOpen(true);
+    } else {
+      setEditAdminDialogOpen(true);
+    }
+  };
+
+  const handleDelete = (userId: string) => {
+    setDeleteTargetId(userId);
+    setDeleteOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTargetId) return;
+
+    deleteStaffUser.mutate(deleteTargetId, {
+      onSuccess: () => {
+        toast.success("User deleted successfully");
+        setDeleteOpen(false);
+        setDeleteTargetId(null);
+      },
+      onError: () => {
+        toast.error("Failed to delete user");
+        setDeleteOpen(false);
+      },
+    });
   };
 
   const handleCreateAdmin = (data: CreateAdminUserFormValues) => {
@@ -122,12 +167,48 @@ export default function UsersPage() {
     });
   };
 
+  const handleUpdateAdmin = (data: UpdateAdminUserFormValues) => {
+    if (!selectedUser) return;
+    updateAdminUser.mutate(
+      { userId: selectedUser._id, data },
+      {
+        onSuccess: () => {
+          toast.success("User updated successfully");
+          setEditAdminDialogOpen(false);
+          setSelectedUser(null);
+        },
+        onError: () => {
+          toast.error("Failed to update user");
+        },
+      },
+    );
+  };
+
+  const handleUpdateRider = (data: UpdateRiderUserFormValues) => {
+    if (!selectedUser) return;
+    updateRiderUser.mutate(
+      { userId: selectedUser._id, data },
+      {
+        onSuccess: () => {
+          toast.success("Rider updated successfully");
+          setEditRiderDialogOpen(false);
+          setSelectedUser(null);
+        },
+        onError: () => {
+          toast.error("Failed to update rider");
+        },
+      },
+    );
+  };
+
   // Column definitions
   const columns = useMemo(
     () =>
       getStaffColumns({
         onToggleStatus: handleToggleStatus,
         onViewDetails: handleViewDetails,
+        onEdit: handleEdit,
+        onDelete: handleDelete,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -298,6 +379,40 @@ export default function UsersPage() {
           setSelectedUser(null);
         }}
         user={selectedUser}
+      />
+
+      <EditAdminDialog
+        open={editAdminDialogOpen}
+        onClose={() => {
+          setEditAdminDialogOpen(false);
+          setSelectedUser(null);
+        }}
+        onSubmit={handleUpdateAdmin}
+        isLoading={updateAdminUser.isPending}
+        user={selectedUser}
+      />
+
+      <EditRiderDialog
+        open={editRiderDialogOpen}
+        onClose={() => {
+          setEditRiderDialogOpen(false);
+          setSelectedUser(null);
+        }}
+        onSubmit={handleUpdateRider}
+        isLoading={updateRiderUser.isPending}
+        user={selectedUser}
+        deliveryAreaOptions={deliveryAreaOptions}
+      />
+
+      <CustomDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete User"
+        description={`Are you sure you want to delete this user?`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

@@ -8,6 +8,8 @@ import type {
   CreateAdminUserFormValues,
   CreateKitchenUserFormValues,
   CreateRiderUserFormValues,
+  UpdateAdminUserFormValues,
+  UpdateRiderUserFormValues,
 } from "../schemas/user-management.schema";
 
 export class UserManagementService {
@@ -64,6 +66,24 @@ export class UserManagementService {
       `${this.basePath}/staff/${userId}/toggle-status`,
       {},
     );
+  };
+
+  updateAdminUser = async (
+    userId: string,
+    data: UpdateAdminUserFormValues,
+  ): Promise<{ user: StaffUser; profile: unknown }> => {
+    return apiClient.patch(`${this.basePath}/staff/admin/${userId}`, data);
+  };
+
+  updateRiderUser = async (
+    userId: string,
+    data: UpdateRiderUserFormValues,
+  ): Promise<{ user: StaffUser; profile: unknown }> => {
+    return apiClient.patch(`${this.basePath}/staff/rider/${userId}`, data);
+  };
+
+  deleteStaffUser = async (userId: string): Promise<{ message: string }> => {
+    return apiClient.delete(`${this.basePath}/staff/${userId}`);
   };
 }
 

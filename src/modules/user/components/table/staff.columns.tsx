@@ -20,6 +20,8 @@ import {
 interface StaffColumnsProps {
   onToggleStatus: (userId: string) => void;
   onViewDetails: (user: StaffUser) => void;
+  onEdit: (user: StaffUser) => void;
+  onDelete: (userId: string) => void;
 }
 
 const getRoleBadgeVariant = (
@@ -55,6 +57,8 @@ const getProfilePhone = (user: StaffUser): string => {
 export const getStaffColumns = ({
   onToggleStatus,
   onViewDetails,
+  onEdit,
+  onDelete,
 }: StaffColumnsProps): ColumnDef<StaffUser>[] => [
   {
     id: "name",
@@ -125,9 +129,18 @@ export const getStaffColumns = ({
             <DropdownMenuItem onClick={() => onViewDetails(user)}>
               View Details
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEdit(user)}>
+              Edit User
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => onToggleStatus(user._id)}>
               {isActive ? "Deactivate" : "Activate"} User
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(user._id)}
+              className="text-destructive focus:text-destructive"
+            >
+              Delete User
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

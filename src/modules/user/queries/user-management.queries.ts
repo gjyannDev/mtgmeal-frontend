@@ -5,6 +5,8 @@ import type {
   CreateAdminUserFormValues,
   CreateKitchenUserFormValues,
   CreateRiderUserFormValues,
+  UpdateAdminUserFormValues,
+  UpdateRiderUserFormValues,
 } from "../schemas/user-management.schema";
 
 export const USER_MANAGEMENT_KEYS = {
@@ -87,6 +89,58 @@ export const useToggleUserStatus = () => {
   return useMutation({
     mutationFn: (userId: string) =>
       userManagementService.toggleUserStatus(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: USER_MANAGEMENT_KEYS.staffLists(),
+      });
+    },
+  });
+};
+
+export const useUpdateAdminUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      data,
+    }: {
+      userId: string;
+      data: UpdateAdminUserFormValues;
+    }) => userManagementService.updateAdminUser(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: USER_MANAGEMENT_KEYS.staffLists(),
+      });
+    },
+  });
+};
+
+export const useUpdateRiderUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      data,
+    }: {
+      userId: string;
+      data: UpdateRiderUserFormValues;
+    }) => userManagementService.updateRiderUser(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: USER_MANAGEMENT_KEYS.staffLists(),
+      });
+    },
+  });
+};
+
+export const useDeleteStaffUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userId: string) =>
+      userManagementService.deleteStaffUser(userId),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: USER_MANAGEMENT_KEYS.staffLists(),
