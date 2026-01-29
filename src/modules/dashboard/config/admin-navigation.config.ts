@@ -62,8 +62,12 @@ export const HEADER_CONFIG: Record<
     title: "Users",
     description: "Manage user accounts and create one.",
   },
+  "/admin/settings": {
+    title: "Settings",
+    description:
+      "Configure your application settings, business information, and delivery areas.",
+  },
 };
-
 export const MAIN_ITEMS = [
   {
     title: "Dashboard",
@@ -175,7 +179,7 @@ export const SECONDARY_ITEMS = [
     title: "Settings",
     description: "Description",
     key: "settings",
-    url: "#",
+    url: "/admin/settings",
     icon: Settings,
   },
 ];
