@@ -20,6 +20,7 @@ export type FeedbackCategory =
 
 export interface CustomerFeedback {
   _id: string;
+  userId?: string;
   customerName: string;
   email: string;
   category: FeedbackCategory;
@@ -30,6 +31,7 @@ export interface CustomerFeedback {
 }
 
 export interface CreateCustomerFeedbackPayload {
+  userId?: string;
   customerName: string;
   email: string;
   category: FeedbackCategory;
