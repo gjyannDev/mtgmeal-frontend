@@ -29,9 +29,7 @@ export const adminRoutes: RouteObject = {
               index: true,
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/dashboard/pages/admin/AdminDashboardPage"
-                  )
+                  await import("@/modules/dashboard/pages/admin/AdminDashboardPage")
                 ).default,
               }),
             },
@@ -39,9 +37,71 @@ export const adminRoutes: RouteObject = {
               path: "meal-plan-builder",
               lazy: async () => ({
                 Component: (
-                  await import(
-                    "@/modules/meal-plans/pages/admin/MealPlanBuilderPage"
-                  )
+                  await import("@/modules/meal-plans/pages/admin/MealPlanBuilderPage")
+                ).default,
+              }),
+            },
+            {
+              path: "weekly-menu-builder",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuBuilderPage")
+                ).default,
+              }),
+            },
+            {
+              path: "weekly-menu-builder/create-menu",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuCreatePage")
+                ).default,
+              }),
+            },
+            {
+              path: "sale-transactions",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/sales/pages/SalesTransactionsPage")
+                ).default,
+              }),
+            },
+            {
+              path: "daily-kitchen-view",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/orders/pages/admin/DailyKitcheViewPage")
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/item-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/ItemLibraryPage")
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/meal-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/MealLibraryPage")
+                ).default,
+              }),
+            },
+            {
+              path: "notifications",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/notifications/pages/admin/NotificationPage")
+                ).default,
+              }),
+            },
+            {
+              path: "sales-report",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/sales/pages/SalesReportPage")
                 ).default,
               }),
             },

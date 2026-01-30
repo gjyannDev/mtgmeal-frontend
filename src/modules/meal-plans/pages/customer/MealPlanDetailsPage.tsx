@@ -1,26 +1,30 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { navigate } from "@/lib/navigation";
-import { SubscriptionDate } from "@/my-components/date/SubscriptionDate";
+import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
-import { useGetAllMealPlanCategoryById } from "../../hooks/meal-plans.hooks";
 import {
   MealPlanSelectionSchema,
   type MealPlanSelectionFormValues,
 } from "../../meal-plans.schema";
+import { useGetAllMealPlanCategoryById } from "../../queries/meal.plan.queries";
 import { useCheckoutSelectionStore } from "../../stores/plan-selection.store";
-import type { MealPlanOption } from "../../types/meal-plan.category.types";
+import type { MealPlanOption } from "../../types/meal.plan.types";
+import { useUserCart } from "@/modules/meal-plans/stores/use-user-cart";
+import { generateUUID } from "@/utils/utils";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
-  const { data: mealPlan } = useGetAllMealPlanCategoryById(id!);
+  const { data: mealPlan } = useGetAllMealPlanCategoryById(id ?? "");
   const setMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.setMealPlanSelection
   );
+  const { setCart } = useUserCart();
+
   const defaultOption = mealPlan?.options[0];
   const defaultDays = mealPlan?.dayBundles[0];
 
@@ -28,7 +32,7 @@ export default function MealPlanDetailsPage() {
     resolver: zodResolver(MealPlanSelectionSchema),
     defaultValues: {
       days: defaultDays,
-      deliveryWindow: "morning",
+      deliveryWindow: "AM",
       deliveryType: "local_delivery",
       label: "me",
       startDate: "",
@@ -59,13 +63,13 @@ export default function MealPlanDetailsPage() {
 
   const handleOnSubmit = (values: MealPlanSelectionFormValues) => {
     if (!mealPlan) return;
-
     const option = mealPlan.options.find((o) => o.label === values.optionLabel);
     if (!option) return;
 
     const priceObj = option.pricesPerBundle.find(
       (pb) => pb.days === values.days
     );
+
     if (!priceObj) return;
 
     const payload = {
@@ -84,6 +88,41 @@ export default function MealPlanDetailsPage() {
     navigate("/payment/checkout");
   };
 
+  const onAddToCart = (values: MealPlanSelectionFormValues) => {
+    if (!mealPlan) return;
+
+    const option = mealPlan.options.find((o) => o.label === values.optionLabel);
+    if (!option) return;
+
+    const priceObj = option.pricesPerBundle.find(
+      (pb) => pb.days === values.days
+    );
+    if (!priceObj) return;
+
+    const hash = generateUUID();
+
+    const payload = {
+      id: hash,
+      mealPlanId: mealPlan._id,
+      mealPlanName: mealPlan.mealPlanName,
+      optionLabel: values.optionLabel,
+      days: values.days,
+      calories: option.calories,
+      mealsPerDay: option.mealsPerDay,
+      unitPrice: priceObj.price,
+      quantity: 1,
+      imageUrl: mealPlan.thumbnailImages[0].url,
+      deliveryWindow: values.deliveryWindow,
+      deliveryType: values.deliveryType,
+      label: values.label,
+      startDate: values.startDate,
+    };
+
+    setCart(payload);
+  };
+
+  const handleSetCart = handleSubmit(onAddToCart);
+
   //TODO: Add a condition when loading is still true and show skeleton if true
 
   //TODO: Also check if mealPlan data is empty then show something else, to have a good UI / UX Experience
@@ -94,7 +133,7 @@ export default function MealPlanDetailsPage() {
       </Link>
       <section className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 xl:gap-40">
         {/* left Content */}
-        <div className="flex flex-col md:sticky md:top-24 self-start md:mb-32">
+        <div className="flex flex-col md:sticky md:top-24 self-start md:mb-32 z-20">
           <img
             src={mealPlan?.thumbnailImages[0].url}
             className="w-full max-w-[756px] h-[496px] rounded-2xl shadow-md object-cover"
@@ -205,12 +244,10 @@ export default function MealPlanDetailsPage() {
                   type="button"
                   size="sm2"
                   variant={
-                    watch("deliveryWindow") === "morning"
-                      ? "default"
-                      : "outline"
+                    watch("deliveryWindow") === "AM" ? "default" : "outline"
                   }
                   onClick={() =>
-                    setValue("deliveryWindow", "morning", {
+                    setValue("deliveryWindow", "AM", {
                       shouldValidate: true,
                     })
                   }
@@ -221,10 +258,10 @@ export default function MealPlanDetailsPage() {
                   type="button"
                   size="sm2"
                   variant={
-                    watch("deliveryWindow") === "night" ? "default" : "outline"
+                    watch("deliveryWindow") === "PM" ? "default" : "outline"
                   }
                   onClick={() =>
-                    setValue("deliveryWindow", "night", {
+                    setValue("deliveryWindow", "PM", {
                       shouldValidate: true,
                     })
                   }
@@ -305,7 +342,7 @@ export default function MealPlanDetailsPage() {
             {/* Start Date */}
             <section className="space-y-1 mt-24">
               {/* TODO: need to add more validation for it so the format is always correct */}
-              <SubscriptionDate
+              <DateSelectField
                 control={form.control}
                 name="startDate"
                 label="Start Date"
@@ -315,7 +352,12 @@ export default function MealPlanDetailsPage() {
 
             {/* Action Buttons */}
             <div className="flex gap-2 mt-40 mb-56">
-              <Button type="button" size="sm" className="flex-3">
+              <Button
+                type="button"
+                size="sm"
+                className="flex-3"
+                onClick={handleSetCart}
+              >
                 Add to Order
               </Button>
 

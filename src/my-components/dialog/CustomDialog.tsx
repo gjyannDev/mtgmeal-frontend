@@ -56,7 +56,7 @@ export function CustomDialog({
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
-        <DialogFooter className="mt-4">
+        <DialogFooter className="mt-12">
           {!hideCancel && (
             <Button
               variant="outline"

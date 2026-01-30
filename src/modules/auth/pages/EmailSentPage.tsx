@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
-import SendEmail from "../../customer/assets/images/email-send-png.png";
+import SendEmail from "@/assets/images/email-send-png.png";
 
 export default function PendingVerifyEmailPage() {
   const { pathname, state } = useLocation();
@@ -8,6 +8,7 @@ export default function PendingVerifyEmailPage() {
   const verifyType = pathname.includes("/verify");
   const resetType = pathname.includes("/reset");
 
+  //TODO: So in the resend email it should not re use the /password/forgot create new endpoint for this
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
       <div className="space-y-4">

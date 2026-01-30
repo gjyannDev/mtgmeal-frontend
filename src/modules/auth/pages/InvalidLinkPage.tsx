@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import InvalidLinkImg from "../../customer/assets/images/invalid.svg";
+import InvalidLinkImg from "@/assets/images/invalid.svg";
 
 export default function InvalidLinkPage() {
   return (

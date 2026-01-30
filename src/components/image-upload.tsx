@@ -205,7 +205,7 @@ export default function ImageUpload({
               key={defaultImg.id}
               className="flex items-center justify-center rounded-md bg-accent/50 shadow-none shrink-0 relative group"
             >
-              <img src={defaultImg.src} className="h-[120px] w-full object-cover rounded-md" alt={defaultImg.alt} />
+              <img src={defaultImg.src} className="h-120 w-full object-cover rounded-md" alt={defaultImg.alt} />
 
               {/* Remove Button Overlay for default images too */}
               <Button
@@ -230,7 +230,7 @@ export default function ImageUpload({
               >
                 <img
                   src={imageFile.preview}
-                  className="h-[120px] w-full object-cover rounded-md"
+                  className="h-120 w-full object-cover rounded-md"
                   alt={`Product view ${index + 1}`}
                 />
 
@@ -261,7 +261,7 @@ export default function ImageUpload({
         onDrop={handleDrop}
       >
         <CardContent className="text-center">
-          <div className="flex items-center justify-center size-[32px] rounded-full border border-border mx-auto mb-3">
+          <div className="flex items-center justify-center size-32 rounded-full border border-border mx-auto mb-3">
             <CloudUpload className="size-4" />
           </div>
           <h3 className="text-2sm text-foreground font-semibold mb-0.5">Choose a file or drag & drop here.</h3>
@@ -280,7 +280,7 @@ export default function ImageUpload({
           {images.map((imageFile) => (
             <Card key={imageFile.id} className="shadow-none rounded-md">
               <CardContent className="flex items-center gap-2 p-3">
-                <div className="flex items-center justify-center size-[32px] rounded-md border border-border shrink-0">
+                <div className="flex items-center justify-center size-32 rounded-md border border-border shrink-0">
                   <ImageIcon className="size-4 text-muted-foreground" />
                 </div>
                 <div className="flex flex-col gap-1.5 w-full">

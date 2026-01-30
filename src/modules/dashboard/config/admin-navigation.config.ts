@@ -26,9 +26,33 @@ export const HEADER_CONFIG: Record<
     title: "Weekly Menu Builder",
     description: "Plan and manage the weekly menu for all meal plans.",
   },
-  "/admin/sales": {
+  "/admin/weekly-menu-builder/create-menu": {
+    title: "Create Weekly Menu",
+    description: "Create new menu for this week.",
+  },
+  "/admin/sale-transactions": {
     title: "Sales Transactions",
     description: "View and manage sales records and payments.",
+  },
+  "/admin/daily-kitchen-view": {
+    title: "Daily Kitchen View",
+    description: "See the overall insights for the current day.",
+  },
+  "/admin/inventory/item-library": {
+    title: "Item Library",
+    description: "Create and Manage inventory items.",
+  },
+  "/admin/inventory/meal-library": {
+    title: "Meal Library",
+    description: "Create and Manage inventory meals",
+  },
+  "/admin/notifications": {
+    title: "Notifications",
+    description: "Manage notifications.",
+  },
+  "/admin/sales-report": {
+    title: "Sales Report",
+    description: "View reports.",
   },
 };
 
@@ -54,7 +78,7 @@ export const MAIN_ITEMS = [
         title: "Weekly Menu Builder",
         description: "Description",
         key: "weekly-builder",
-        url: "#",
+        url: "/admin/weekly-menu-builder",
       },
     ],
   },
@@ -67,7 +91,7 @@ export const MAIN_ITEMS = [
         title: "Daily Kitchen View",
         description: "Description",
         key: "daily-view",
-        url: "#",
+        url: "/admin/daily-kitchen-view",
       },
       {
         title: "My Orders",
@@ -86,13 +110,13 @@ export const MAIN_ITEMS = [
         title: "Items Library",
         description: "Description",
         key: "inventory-items",
-        url: "#",
+        url: "/admin/inventory/item-library",
       },
       {
         title: "Meal Library",
         description: "Description",
         key: "inventory-meals",
-        url: "#",
+        url: "/admin/inventory/meal-library",
       },
     ],
   },
@@ -118,14 +142,14 @@ export const MAIN_ITEMS = [
       {
         title: "Sales Transactions",
         description: "Description",
-        key: "sales-transactions",
-        url: "/admin/sales",
+        key: "sale-transactions",
+        url: "/admin/sale-transactions",
       },
       {
-        title: "Reports",
+        title: "Sales Report",
         description: "Description",
         key: "sales-reports",
-        url: "#",
+        url: "/admin/sales-report",
       },
     ],
   },
@@ -136,7 +160,7 @@ export const SECONDARY_ITEMS = [
     title: "Notifications",
     description: "Description",
     key: "notifications",
-    url: "#",
+    url: "/admin/notifications",
     icon: Bell,
   },
   {

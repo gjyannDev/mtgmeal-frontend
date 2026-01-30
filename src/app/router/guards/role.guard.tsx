@@ -1,5 +1,5 @@
 import { Spinner } from "@/components/ui/spinner";
-import { useAuthUser } from "@/modules/user/hooks/user.hooks";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { type RoleGuardParams } from "@/modules/user/types/user.types";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import { Navigate, Outlet, useLocation } from "react-router-dom";

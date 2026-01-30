@@ -59,6 +59,7 @@ export default function CategoryOptionsStep() {
           </div>
           <Button
             type="button"
+            data-testid="add-day-bundle-btn"
             size="sm"
             onClick={() => appendDayBundle({ days: 1 })}
           >
@@ -78,6 +79,7 @@ export default function CategoryOptionsStep() {
               />
               <Button
                 variant="ghost"
+                data-testid="remove-day-bundle-btn"
                 size="icon"
                 type="button"
                 onClick={() => removeDayBundle(index)}
@@ -101,7 +103,11 @@ export default function CategoryOptionsStep() {
               Add calories & prices for this meal plan.
             </p>
           </div>
-          <Button type="button" size="sm" onClick={handleAppendOption}>
+          <Button
+            type="button" 
+            size="sm"
+            data-testid="add-option-btn"
+            onClick={handleAppendOption}>
             <PlusIcon />
           </Button>
         </div>
@@ -112,6 +118,7 @@ export default function CategoryOptionsStep() {
               <h3 className="font-semibold">Option {optionIndex + 1}</h3>
               <Button
                 type="button"
+                data-testid="remove-option-btn"
                 variant="ghost"
                 size="sm"
                 onClick={() => removeOption(optionIndex)}

@@ -71,14 +71,18 @@ function handleAuthFailure() {
 
   queryClient.clear();
 
-  if (window.location.pathname !== "/signin") {
+  const currentPath = window.location.pathname;
+
+  const publicPaths = ["/signin", "/password/reset", "/password/forgot"];
+
+  const isPublicPath = publicPaths.some((path) => currentPath.startsWith(path));
+
+  if (!isPublicPath) {
     navigate("/signin", {
       state: {
-        redirectUrl: window.location.pathname,
+        redirectUrl: currentPath,
       },
     });
-  } else {
-    navigate("/signin");
   }
 }
 
