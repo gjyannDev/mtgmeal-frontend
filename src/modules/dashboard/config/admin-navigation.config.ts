@@ -67,7 +67,18 @@ export const HEADER_CONFIG: Record<
     description:
       "Configure your application settings, business information, and delivery areas.",
   },
+  "/admin/my-orders": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
+  },
+  "/admin/my-orders/cancellations/:requestId": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
+  },
 };
+
 export const MAIN_ITEMS = [
   {
     title: "Dashboard",
@@ -109,7 +120,7 @@ export const MAIN_ITEMS = [
         title: "My Orders",
         description: "Description",
         key: "my-orders",
-        url: "#",
+        url: "/admin/my-orders",
       },
     ],
   },

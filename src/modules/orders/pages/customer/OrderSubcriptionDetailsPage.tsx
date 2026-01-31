@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Truck,
@@ -23,6 +23,8 @@ import type { OrderStatusEnum } from "@/modules/orders/types/orders.types";
 import { useGetOrderSubscription } from "@/modules/orders/queries/orders.queries";
 import { transformOrdersSubscriptionData } from "@/modules/orders/utils/orders.utils";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
+import { CancelSubscriptionDialog } from "@/modules/orders/components/dialog/CancelSubscriptionDialog";
+import { useMemo } from "react";
 
 const statusConfig: Record<
   (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum],
@@ -44,10 +46,14 @@ const statusConfig: Record<
 
 export default function OrderSubcriptionDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { subscription } = useSubscriptionStore();
 
   const { data: ordersData } = useGetOrderSubscription(id ?? "");
-  const orders = ordersData ? transformOrdersSubscriptionData(ordersData) : [];
+  const orders = useMemo(
+    () => (ordersData ? transformOrdersSubscriptionData(ordersData) : []),
+    [ordersData],
+  );
 
   const tx = subscription?.saleTransactionId;
   const address =
@@ -59,7 +65,29 @@ export default function OrderSubcriptionDetailsPage() {
       ? "Not populated"
       : (tx?.metadata?.label ?? "No label");
 
+  // Calculate refund estimate for cancellation dialog
+  const refundEstimate = useMemo(() => {
+    if (!subscription || !orders.length) {
+      return { daysRemaining: 0, estimatedRefund: 0 };
+    }
+
+    const daysUsed = orders.filter(
+      (order) => order.status === "delivered" || order.status === "cancelled",
+    ).length;
+    const totalDays = subscription.daysOccurences;
+    const daysRemaining = Math.max(0, totalDays - daysUsed);
+
+    // Calculate using actual transaction amount
+    const totalAmount = typeof tx === "string" ? 0 : (tx?.amount ?? 0);
+    const pricePerDay = totalDays > 0 ? totalAmount / totalDays : 0;
+    const estimatedRefund = daysRemaining * pricePerDay;
+
+    return { daysRemaining, estimatedRefund };
+  }, [subscription, orders, tx]);
+
   if (!subscription) return null;
+
+  const isActive = subscription.subscriptionStatus === "active";
 
   return (
     <div className="min-h-screen">
@@ -191,6 +219,23 @@ export default function OrderSubcriptionDetailsPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Cancel Subscription Button */}
+                {isActive && (
+                  <>
+                    <Separator />
+                    <div className="flex justify-end">
+                      <CancelSubscriptionDialog
+                        subscriptionId={subscription._id}
+                        mealPlanName={subscription.mealPlanName}
+                        totalDays={subscription.daysOccurences}
+                        daysRemaining={refundEstimate.daysRemaining}
+                        estimatedRefund={refundEstimate.estimatedRefund}
+                        onSuccess={() => navigate("/my-orders")}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>

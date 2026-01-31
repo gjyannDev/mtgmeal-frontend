@@ -1,13 +1,19 @@
 import type {
   AggregatedIngredientsSchema,
+  CancellationRequestSchema,
+  CreateCancellationRequestSchema,
+  DeliveredOrderSchema,
   DKVOrdersTableResponseSchema,
   DKVTableFilterSchema,
   GetCustomerSubscriptionSchema,
   OrderReturnedSchema,
   OrderSchema,
   OrdersSubscriptionSchema,
+  PaginatedCancellationRequestSchema,
+  PaginatedDeliveredOrderSchema,
   PaginatedOrderSchema,
   PaginatedSubscriptionSchema,
+  ProcessCancellationRequestSchema,
   SubscriptionReturnedSchema,
   SubscriptionSchema,
   SubscriptionsWithUserResponseSchema,
@@ -111,3 +117,37 @@ export interface TransformedOrder {
   date: string;
   status: string;
 }
+
+// Cancellation Request Types
+export type CancellationRequestData = z.infer<typeof CancellationRequestSchema>;
+export type PaginatedCancellationRequestResponse = z.infer<
+  typeof PaginatedCancellationRequestSchema
+>;
+export type CreateCancellationRequestDto = z.infer<
+  typeof CreateCancellationRequestSchema
+>;
+export type ProcessCancellationRequestDto = z.infer<
+  typeof ProcessCancellationRequestSchema
+>;
+
+// Delivered Order Types
+export type DeliveredOrderData = z.infer<typeof DeliveredOrderSchema>;
+export type PaginatedDeliveredOrderResponse = z.infer<
+  typeof PaginatedDeliveredOrderSchema
+>;
+
+// Filter types for admin orders
+export type CancellationRequestsFilterValue = {
+  status?: string;
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type DeliveredOrdersFilterValue = {
+  deliveryArea?: string;
+  deliveryWindow?: string;
+  startDate?: string;
+  endDate?: string;
+  pageIndex: number;
+  pageSize: number;
+};

@@ -89,6 +89,7 @@ export const SaleTransactionPopulatedOrderSchema = z.object({
 
 export const SaleTransactionPopulatedSubSchema = z.object({
   _id: ObjectIdStringSchema,
+  amount: z.number().optional(),
   metadata: z.object({
     label: z.string(),
     address: AddressSchema,
@@ -238,4 +239,143 @@ export const SubscriptionsWithUserResponseSchema = z.object({
     limit: z.number(),
     totalPages: z.number(),
   }),
+});
+
+// ============ Cancellation Request Schemas ============
+export const CancellationReasonEnum = {
+  ChangeOfPlans: "change_of_plans",
+  Unsatisfied: "unsatisfied",
+  TooExpensive: "too_expensive",
+  FoundBetterOption: "found_better_option",
+  PersonalReasons: "personal_reasons",
+  Other: "other",
+} as const;
+
+export const CancellationRequestStatusEnum = {
+  Pending: "pending",
+  Approved: "approved",
+  Rejected: "rejected",
+} as const;
+
+export const CreateCancellationRequestSchema = z.object({
+  subscriptionId: z.string().min(1, "Subscription ID is required"),
+  reason: z.enum([
+    CancellationReasonEnum.ChangeOfPlans,
+    CancellationReasonEnum.Unsatisfied,
+    CancellationReasonEnum.TooExpensive,
+    CancellationReasonEnum.FoundBetterOption,
+    CancellationReasonEnum.PersonalReasons,
+    CancellationReasonEnum.Other,
+  ]),
+  reasonDetails: z.string().max(500).optional(),
+});
+
+export const ProcessCancellationRequestSchema = z.object({
+  status: z.enum([
+    CancellationRequestStatusEnum.Approved,
+    CancellationRequestStatusEnum.Rejected,
+  ]),
+  adminNotes: z.string().max(500).optional(),
+});
+
+const SubscriptionPopulatedSchema = z.object({
+  _id: z.string(),
+  mealPlanName: z.string(),
+  startDate: z.string(),
+  endDate: z.string(),
+  daysOccurences: z.number(),
+});
+
+const UserPopulatedCancellationSchema = z.object({
+  _id: z.string(),
+  email: z.string(),
+});
+
+export const CancellationRequestSchema = z.object({
+  _id: z.string(),
+  subscriptionId: z.union([z.string(), SubscriptionPopulatedSchema]),
+  userId: z.union([z.string(), UserPopulatedCancellationSchema]),
+  reason: z.string(),
+  reasonDetails: z.string().optional(),
+  totalDays: z.number(),
+  daysUsed: z.number(),
+  daysRemaining: z.number(),
+  totalAmount: z.number(),
+  amountUsed: z.number(),
+  refundAmount: z.number(),
+  paymentIntentId: z.string(),
+  status: z.string(),
+  processedAt: z.string().nullable().optional(),
+  processedBy: z
+    .union([z.string(), UserPopulatedCancellationSchema])
+    .nullable()
+    .optional(),
+  adminNotes: z.string().optional(),
+  refundId: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PaginatedCancellationRequestSchema = z.object({
+  rows: z.array(CancellationRequestSchema),
+  totalCount: z.number(),
+});
+
+// ============ Delivered Orders Schemas ============
+export const DeliveryTaskStatusEnum = {
+  Pending: "pending",
+  Assigned: "assigned",
+  OutForDelivery: "out_for_delivery",
+  Completed: "completed",
+  Cancelled: "cancelled",
+} as const;
+
+const AddressPopulatedSchema = z.object({
+  _id: z.string(),
+  line1: z.string(),
+  line2: z.string().optional(),
+  city: z.string(),
+  state: z.string(),
+  postalCode: z.string(),
+  fullName: z.string(),
+  phone: z.string(),
+  email: z.string().optional(),
+});
+
+const RiderPopulatedSchema = z.object({
+  _id: z.string(),
+  riderName: z.string(),
+  phoneNumber: z.string(),
+  vehicleType: z.string().optional(),
+  vehiclePlateNumber: z.string().optional(),
+});
+
+const UserPopulatedDeliverySchema = z.object({
+  _id: z.string(),
+  email: z.string(),
+});
+
+export const DeliveredOrderSchema = z.object({
+  _id: z.string(),
+  orderIds: z.array(z.string()),
+  addressId: z.union([z.string(), AddressPopulatedSchema]),
+  userId: z.union([z.string(), UserPopulatedDeliverySchema]),
+  deliveryArea: z.string(),
+  deliveryWindow: z.string(),
+  deliveryDate: z.string(),
+  assignedRiderId: z.union([z.string(), RiderPopulatedSchema]).nullable(),
+  taskStatus: z.string(),
+  notes: z.string(),
+  mealPlanName: z.string(),
+  mealsPerDay: z.number(),
+  calories: z.number(),
+  completedAt: z.string().nullable(),
+  proofOfDeliveryUrl: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PaginatedDeliveredOrderSchema = z.object({
+  rows: z.array(DeliveredOrderSchema),
+  totalCount: z.number(),
 });

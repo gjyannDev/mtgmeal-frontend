@@ -1,11 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AggregatedIngredientsResponse,
+  CancellationRequestData,
+  CancellationRequestsFilterValue,
+  CreateCancellationRequestDto,
   DailyKitchenViewTableData,
+  DeliveredOrderData,
+  DeliveredOrdersFilterValue,
   DKVOrdersTableFilterValue,
   DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
   OrdersSubscriptionReturnedRes,
+  PaginatedCancellationRequestResponse,
+  PaginatedDeliveredOrderResponse,
+  ProcessCancellationRequestDto,
 } from "../types/orders.types";
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 import { orderService } from "@/modules/orders/services/orders.services";
@@ -77,5 +85,79 @@ export const useCancelSubscription = () => {
         queryKey: orderKeys.order.lists(),
       });
     },
+  });
+};
+
+// ============ Cancellation Request Queries ============
+export const useCreateCancellationRequest = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateCancellationRequestDto) =>
+      orderService.createCancellationRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.cancellationRequest.lists(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.order.lists(),
+      });
+    },
+  });
+};
+
+export const useGetCancellationRequests = (
+  filters: CancellationRequestsFilterValue,
+) => {
+  return useQuery<PaginatedCancellationRequestResponse, Error>({
+    queryKey: orderKeys.cancellationRequest.tableList(filters),
+    queryFn: () => orderService.getCancellationRequests(filters),
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useGetCancellationRequestById = (requestId: string) => {
+  return useQuery<CancellationRequestData, Error>({
+    queryKey: orderKeys.cancellationRequest.detail(requestId),
+    queryFn: () => orderService.getCancellationRequestById(requestId),
+    enabled: !!requestId,
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useProcessCancellationRequest = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      requestId,
+      data,
+    }: {
+      requestId: string;
+      data: ProcessCancellationRequestDto;
+    }) => orderService.processCancellationRequest(requestId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.cancellationRequest.lists(),
+      });
+    },
+  });
+};
+
+// ============ Delivered Order Queries ============
+export const useGetDeliveredOrders = (filters: DeliveredOrdersFilterValue) => {
+  return useQuery<PaginatedDeliveredOrderResponse, Error>({
+    queryKey: orderKeys.deliveredOrder.tableList(filters),
+    queryFn: () => orderService.getDeliveredOrders(filters),
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useGetDeliveredOrderById = (taskId: string) => {
+  return useQuery<DeliveredOrderData, Error>({
+    queryKey: orderKeys.deliveredOrder.detail(taskId),
+    queryFn: () => orderService.getDeliveredOrderById(taskId),
+    enabled: !!taskId,
+    staleTime: 1000 * 60 * 3,
   });
 };
