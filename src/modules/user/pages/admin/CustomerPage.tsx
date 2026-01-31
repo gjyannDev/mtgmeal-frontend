@@ -17,7 +17,6 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { CancelSubscriptionDialog } from "../../components/dialog/CancelSubscriptionDialog";
 import { FeedbackDetailsDialog } from "../../components/dialog/FeedbackDetailsDialog";
 import { getCustomerColumns } from "../../components/table/customer.columns";
 import { getFeedbackColumns } from "../../components/table/feedback.columns";
@@ -34,6 +33,7 @@ import type {
 } from "../../types/customer-feedback.types";
 import { CustomerStatCard } from "@/modules/user/components/cards/CustomerStatsCard";
 import type { SubscriptionWithUser } from "@/modules/orders/types/orders.types";
+import { CancelSubscriptionAdmin } from "@/modules/user/components/dialog/CancelSubscriptionDialogAdmin";
 
 export default function CustomerPage() {
   const [activeTab, setActiveTab] = useState("customers");
@@ -298,7 +298,7 @@ export default function CustomerPage() {
       </Tabs>
 
       {/* Dialogs */}
-      <CancelSubscriptionDialog
+      <CancelSubscriptionAdmin
         open={cancelDialogOpen}
         onClose={() => {
           setCancelDialogOpen(false);
