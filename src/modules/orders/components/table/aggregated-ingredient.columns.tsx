@@ -26,7 +26,7 @@ export const aggregatedIngredientsColumns: ColumnDef<AggregatedIngredientsRespon
       cell: ({ row }) => {
         const { unit } = convertQuantityUnit(
           row.original.requiredQuantity,
-          row.original.unit
+          row.original.unit,
         );
         return unit;
       },
