@@ -312,6 +312,7 @@ export default function AdminSettingsPage() {
                       label="Max Active Subscriptions Per Week"
                       type="number"
                       register={subscriptionForm.register}
+                      registerOptions={{ valueAsNumber: true }}
                       error={
                         subscriptionForm.formState.errors
                           .maxActiveSubscriptionsPerWeek?.message
@@ -697,6 +698,7 @@ export default function AdminSettingsPage() {
                 label="Delivery Fee (₱)"
                 type="number"
                 register={createAreaForm.register}
+                registerOptions={{ valueAsNumber: true }}
                 error={createAreaForm.formState.errors.deliveryFee?.message}
                 placeholder="0.00"
               />
@@ -753,6 +755,7 @@ export default function AdminSettingsPage() {
                 label="Delivery Fee (₱)"
                 type="number"
                 register={editAreaForm.register}
+                registerOptions={{ valueAsNumber: true }}
                 error={editAreaForm.formState.errors.deliveryFee?.message}
                 placeholder="0.00"
               />

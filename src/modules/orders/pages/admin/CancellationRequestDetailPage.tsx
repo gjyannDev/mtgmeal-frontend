@@ -26,16 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import {
   useGetCancellationRequestById,
   useProcessCancellationRequest,
@@ -48,6 +39,7 @@ import {
 import { capitalizeFirstLetter, formatCurrencyAmount } from "@/utils/utils";
 import { format } from "date-fns";
 import type { ProcessCancellationRequestDto } from "@/modules/orders/types/orders.types";
+import { TextAreaField } from "@/my-components/form/TextAreaField";
 
 const reasonLabels: Record<string, string> = {
   [CancellationReasonEnum.ChangeOfPlans]: "Change of plans",
@@ -78,7 +70,20 @@ export default function CancellationRequestDetailPage() {
   );
   const { mutate: processRequest, isPending } = useProcessCancellationRequest();
 
-  const form = useForm<ProcessCancellationRequestDto>({
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Cancellation request",
+    onClose: () => {
+      setShowApproveDialog(false);
+      setShowRejectDialog(false);
+      navigate("/admin/my-orders");
+    },
+  });
+
+  const {
+    register,
+    getValues,
+    formState: { errors },
+  } = useForm<ProcessCancellationRequestDto>({
     resolver: zodResolver(ProcessCancellationRequestSchema),
     defaultValues: {
       status: undefined,
@@ -87,31 +92,15 @@ export default function CancellationRequestDetailPage() {
   });
 
   const handleProcess = (status: "approved" | "rejected") => {
-    const adminNotes = form.getValues("adminNotes");
+    const adminNotes = getValues("adminNotes");
+    const statusLabel = status === "approved" ? "approved" : "rejected";
 
     processRequest(
       {
         requestId: requestId!,
         data: { status, adminNotes },
       },
-      {
-        onSuccess: () => {
-          toast.success(
-            status === "approved"
-              ? "Cancellation request approved and refund initiated"
-              : "Cancellation request rejected",
-          );
-          setShowApproveDialog(false);
-          setShowRejectDialog(false);
-          navigate("/admin/my-orders");
-        },
-        onError: (error: unknown) => {
-          const errorMessage =
-            (error as { response?: { data?: { message?: string } } })?.response
-              ?.data?.message || "Failed to process request";
-          toast.error(errorMessage);
-        },
-      },
+      buildCallbacks(statusLabel, "Request"),
     );
   };
 
@@ -414,27 +403,13 @@ export default function CancellationRequestDetailPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <Form {...form}>
-            <form className="space-y-4">
-              <FormField
-                control={form.control}
-                name="adminNotes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Admin Notes (optional)</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Add any notes about this approval..."
-                        className="resize-none"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </form>
-          </Form>
+          <TextAreaField
+            name="adminNotes"
+            label="Admin Notes (optional)"
+            placeholder="Add any notes about this approval..."
+            register={register}
+            error={errors.adminNotes?.message}
+          />
 
           <DialogFooter>
             <Button
@@ -475,27 +450,13 @@ export default function CancellationRequestDetailPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <Form {...form}>
-            <form className="space-y-4">
-              <FormField
-                control={form.control}
-                name="adminNotes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Reason for Rejection *</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Please provide a reason for rejecting this request..."
-                        className="resize-none"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </form>
-          </Form>
+          <TextAreaField
+            name="adminNotes"
+            label="Reason for Rejection *"
+            placeholder="Please provide a reason for rejecting this request..."
+            register={register}
+            error={errors.adminNotes?.message}
+          />
 
           <DialogFooter>
             <Button
