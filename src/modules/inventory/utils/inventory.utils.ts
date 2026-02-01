@@ -14,9 +14,9 @@ export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 export const iconMap: Record<NotificationCategoryType, LucideIcon> = {
   stock: AlertCircle,
   subscription: AlertTriangle,
-  Order: Bell,
-  Payment: Info,
-  System: CheckCircle,
+  order: Bell,
+  payment: Info,
+  system: CheckCircle,
 };
 
 const NORMALIZE_MAP: Record<string, UnitValue> = {
