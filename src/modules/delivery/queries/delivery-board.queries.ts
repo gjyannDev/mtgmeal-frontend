@@ -168,6 +168,14 @@ export const useGetRiderProfileById = (id: string) => {
   });
 };
 
+export const useGetRiderProfileByUserId = (userId: string) => {
+  return useQuery<RiderProfileByIdResponse>({
+    queryKey: deliveryBoardKeys.riders.detail(userId),
+    queryFn: () => deliveryBoardService.getRiderProfileByUserId(userId),
+    enabled: !!userId,
+  });
+};
+
 // ============ Mutations ============
 
 export const useCreateDeliveryTask = () => {

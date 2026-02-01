@@ -1,7 +1,7 @@
 import type z from "zod";
 import type { AddressReturnedData, UserReturnedSchema } from "../user.schema";
 
-export type UserRole = "customer" | "admin" | "rider";
+export type UserRole = "customer" | "admin" | "rider" | "kitchen";
 
 export interface RoleGuardParams {
   requiredRole: UserRole;
@@ -16,7 +16,7 @@ export type AuthUser = {
   _id: string;
   email: string;
   verified: boolean;
-  role: "customer" | "admin" | "rider";
+  role: "customer" | "admin" | "rider" | "kitchen";
   createdAt: string;
   updatedAt: string;
   __v: number;
@@ -26,6 +26,7 @@ export const UserRoleEnum = {
   customer: "customer",
   admin: "admin",
   rider: "rider",
+  kitchen: "kitchen",
 } as const;
 
 export interface DefaultAddressCardProps {
@@ -36,3 +37,57 @@ export type UserRoleType = (typeof UserRoleEnum)[keyof typeof UserRoleEnum];
 
 //User Types
 export type UserReturnedData = z.infer<typeof UserReturnedSchema>;
+
+// Admin Profile Types
+export interface AdminProfile {
+  _id: string;
+  userId: string;
+  fullName: string;
+  phoneNumber: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Rider Profile Types
+export interface RiderProfile {
+  _id: string;
+  userId: string;
+  riderName: string;
+  phoneNumber: string;
+  deliveryAreas: string[];
+  availableWindows: string[];
+  vehicleType: string;
+  vehiclePlateNumber: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Staff User with Profile
+export interface StaffUser {
+  _id: string;
+  email: string;
+  role: "admin" | "kitchen" | "rider";
+  verified: boolean;
+  createdAt: string;
+  updatedAt: string;
+  profile: AdminProfile | RiderProfile | null;
+}
+
+export interface StaffUsersResponse {
+  users: StaffUser[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface GetStaffUsersParams {
+  role?: UserRole;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+}

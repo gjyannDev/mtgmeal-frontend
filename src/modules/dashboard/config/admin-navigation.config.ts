@@ -54,6 +54,29 @@ export const HEADER_CONFIG: Record<
     title: "Sales Report",
     description: "View reports.",
   },
+  "/admin/customers": {
+    title: "Customers",
+    description: "Manage customer profiles and subscription information.",
+  },
+  "/admin/users": {
+    title: "Users",
+    description: "Manage user accounts and create one.",
+  },
+  "/admin/settings": {
+    title: "Settings",
+    description:
+      "Configure your application settings, business information, and delivery areas.",
+  },
+  "/admin/my-orders": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
+  },
+  "/admin/my-orders/cancellations/:requestId": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -97,7 +120,7 @@ export const MAIN_ITEMS = [
         title: "My Orders",
         description: "Description",
         key: "my-orders",
-        url: "#",
+        url: "/admin/my-orders",
       },
     ],
   },
@@ -121,17 +144,17 @@ export const MAIN_ITEMS = [
     ],
   },
   {
-    title: "Customer",
+    title: "Customers",
     description: "Description",
     key: "customer",
-    url: "#",
+    url: "/admin/customers",
     icon: Users,
   },
   {
     title: "Users",
     description: "Description",
     key: "users",
-    url: "#",
+    url: "/admin/users",
     icon: UserCog,
   },
   {
@@ -167,7 +190,7 @@ export const SECONDARY_ITEMS = [
     title: "Settings",
     description: "Description",
     key: "settings",
-    url: "#",
+    url: "/admin/settings",
     icon: Settings,
   },
 ];

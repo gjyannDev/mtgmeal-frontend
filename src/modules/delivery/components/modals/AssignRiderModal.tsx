@@ -10,7 +10,7 @@ import type {
 } from "@/modules/delivery/types/delivery-board.types";
 import {
   useCreateAndAssignTasks,
-  useGetRiderProfileById,
+  useGetRiderProfileByUserId,
 } from "@/modules/delivery/queries/delivery-board.queries";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
@@ -41,7 +41,7 @@ export default function AssignRiderModal({
 
   const riderId = watch("riderId") ?? "";
 
-  const { data: riderData } = useGetRiderProfileById(riderId);
+  const { data: riderData } = useGetRiderProfileByUserId(riderId);
   const { mutateAsync: createAndAssignRider } = useCreateAndAssignTasks();
 
   const onSubmit = async (data: AssignModalFormValues) => {

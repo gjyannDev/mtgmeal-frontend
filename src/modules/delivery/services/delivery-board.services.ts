@@ -239,6 +239,14 @@ export class DeliveryBoardService {
     );
   };
 
+  getRiderProfileByUserId = async (
+    userId: string,
+  ): Promise<RiderProfileByIdResponse> => {
+    return apiClient.get<RiderProfileByIdResponse>(
+      `${this.basePath}/riders/${userId}`,
+    );
+  };
+
   // ============ Delivery Labels ============
   generateLabels = async ({
     deliveryDate,
