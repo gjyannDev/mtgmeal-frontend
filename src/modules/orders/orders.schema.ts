@@ -255,6 +255,7 @@ export const CancellationRequestStatusEnum = {
   Pending: "pending",
   Approved: "approved",
   Rejected: "rejected",
+  RefundFailed: "refund_failed",
 } as const;
 
 export const CreateCancellationRequestSchema = z.object({

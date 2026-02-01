@@ -43,13 +43,8 @@ export interface UpdateFeedbackStatusPayload {
 }
 
 export interface CustomerFeedbackListResponse {
-  feedbacks: CustomerFeedback[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
+  rows: CustomerFeedback[];
+  totalCount: number;
 }
 
 export interface CustomerStats {
@@ -61,6 +56,6 @@ export interface CustomerStats {
 export interface GetAllFeedbacksParams {
   status?: FeedbackStatus;
   category?: FeedbackCategory;
-  page?: number;
-  limit?: number;
+  pageIndex?: number;
+  pageSize?: number;
 }

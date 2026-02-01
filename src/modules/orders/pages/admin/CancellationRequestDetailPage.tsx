@@ -12,6 +12,7 @@ import {
   Clock,
   Loader2,
   FileText,
+  AlertTriangle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -52,11 +53,18 @@ const reasonLabels: Record<string, string> = {
 
 const statusConfig: Record<
   string,
-  { variant: "default" | "secondary" | "destructive"; icon: React.ReactNode }
+  {
+    variant: "default" | "secondary" | "destructive" | "outline";
+    icon: React.ReactNode;
+  }
 > = {
   pending: { variant: "secondary", icon: <Clock className="h-4 w-4" /> },
   approved: { variant: "default", icon: <CheckCircle className="h-4 w-4" /> },
   rejected: { variant: "destructive", icon: <XCircle className="h-4 w-4" /> },
+  refund_failed: {
+    variant: "outline",
+    icon: <AlertTriangle className="h-4 w-4 text-yellow-500" />,
+  },
 };
 
 export default function CancellationRequestDetailPage() {
@@ -159,7 +167,8 @@ export default function CancellationRequestDetailPage() {
           </div>
         </div>
 
-        {request.status === CancellationRequestStatusEnum.Pending && (
+        {(request.status === CancellationRequestStatusEnum.Pending ||
+          request.status === CancellationRequestStatusEnum.RefundFailed) && (
           <div className="flex gap-4">
             <Button
               variant="destructive"
@@ -170,7 +179,9 @@ export default function CancellationRequestDetailPage() {
             </Button>
             <Button onClick={() => setShowApproveDialog(true)}>
               <CheckCircle className="h-4 w-4 mr-2" />
-              Approve & Refund
+              {request.status === CancellationRequestStatusEnum.RefundFailed
+                ? "Retry Refund"
+                : "Approve & Refund"}
             </Button>
           </div>
         )}

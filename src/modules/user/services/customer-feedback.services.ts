@@ -18,8 +18,10 @@ export class CustomerFeedbackService {
 
     if (params?.status) queryParams.append("status", params.status);
     if (params?.category) queryParams.append("category", params.category);
-    if (params?.page) queryParams.append("page", String(params.page));
-    if (params?.limit) queryParams.append("limit", String(params.limit));
+    if (params?.pageIndex !== undefined)
+      queryParams.append("pageIndex", String(params.pageIndex));
+    if (params?.pageSize)
+      queryParams.append("pageSize", String(params.pageSize));
 
     const queryString = queryParams.toString();
     const url = queryString ? `${this.basePath}?${queryString}` : this.basePath;

@@ -63,8 +63,8 @@ export default function CustomerPage() {
     limit: customerPageSize,
   });
   const { data: feedbacksData } = useGetAllFeedbacks({
-    page: feedbackPageIndex + 1,
-    limit: feedbackPageSize,
+    pageIndex: feedbackPageIndex,
+    pageSize: feedbackPageSize,
   });
 
   // Mutations
@@ -165,10 +165,10 @@ export default function CustomerPage() {
   });
 
   const feedbackTable = useReactTable({
-    data: feedbacksData?.feedbacks ?? [],
+    data: feedbacksData?.rows ?? [],
     columns: feedbackColumns,
-    pageCount: feedbacksData?.pagination
-      ? Math.ceil(feedbacksData.pagination.total / feedbackPageSize)
+    pageCount: feedbacksData?.totalCount
+      ? Math.ceil(feedbacksData.totalCount / feedbackPageSize)
       : 0,
     state: {
       columnFilters: feedbackColumnFilters,
@@ -287,7 +287,7 @@ export default function CustomerPage() {
             <DataTable
               table={feedbackTable}
               noDataMessage={
-                feedbacksData?.feedbacks.length === 0
+                feedbacksData?.rows.length === 0
                   ? "No feedback found."
                   : undefined
               }
