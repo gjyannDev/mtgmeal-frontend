@@ -13,6 +13,7 @@ import {
   notificationCategoryOptions,
   notificationPriorityOptions,
   notificationStatusOptions,
+  generatePageSizeOptions,
 } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -24,6 +25,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyPage } from "@/my-components/empty/EmptyPage";
 import NoDataImage from "@/assets/images/no_data.svg";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,6 +41,7 @@ export default function NotificationPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const queryClient = useQueryClient();
+  const pageSizeOptions = generatePageSizeOptions(5, 50, 5);
 
   const form = useForm<NotificationFiltlerFormValues>({
     resolver: zodResolver(NotificationFiltlerFormSchema),
@@ -88,6 +97,11 @@ export default function NotificationPage() {
     if (canGoNext) {
       setPageIndex((prev) => prev + 1);
     }
+  };
+
+  const handlePageSizeChange = (value: string) => {
+    setPageSize(Number(value));
+    setPageIndex(0);
   };
 
   return (
@@ -147,16 +161,28 @@ export default function NotificationPage() {
       </div>
 
       <div className="flex items-center justify-between mt-6 gap-4">
-        <div className="text-sm text-gray-600">
-          {notifications && notifications.totalCount > 0 ? (
-            <>
-              Showing {pageIndex * pageSize + 1} to{" "}
-              {Math.min((pageIndex + 1) * pageSize, notifications.totalCount)}{" "}
-              of {notifications.totalCount} notifications
-            </>
-          ) : (
-            "No notifications"
-          )}
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-gray-600">Show</span>
+          <Select
+            value={pageSize.toString()}
+            onValueChange={handlePageSizeChange}
+          >
+            <SelectTrigger className="w-[70px] h-8">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {pageSizeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-gray-600">
+            {notifications && notifications.totalCount > 0
+              ? `of ${notifications.totalCount}`
+              : "entries"}
+          </span>
         </div>
         <div className="flex items-center gap-4">
           <Pagination>
