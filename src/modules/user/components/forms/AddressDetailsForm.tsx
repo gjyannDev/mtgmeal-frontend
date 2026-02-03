@@ -12,7 +12,7 @@ import { CheckBoxFieldWithDescription } from "@/my-components/form/CheckBoxField
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import {
   useCreateAddress,
   useUpdateAddress,
@@ -26,6 +26,11 @@ import {
 } from "../../user.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { formatAddress } from "@/utils/utils";
+import {
+  MapPicker,
+  type MapPickerCoordinates,
+  type ReverseGeocodedAddress,
+} from "@/components/map-picker";
 
 export type AddressDetailsParams = {
   onClose: () => void;
@@ -62,6 +67,7 @@ export default function AddressDetailsForm({
       postalCode: initialData?.postalCode ?? "",
       country: initialData?.country ?? "",
       isDefault: initialData?.isDefault ?? false,
+      coordinates: initialData?.coordinates ?? null,
     },
   });
 
@@ -70,24 +76,76 @@ export default function AddressDetailsForm({
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitting },
+    watch,
+    formState: { errors },
   } = form;
 
-  const { mutate: createAddress } = useCreateAddress();
+  // Watch coordinates for MapPicker
+  const watchedCoordinates = watch("coordinates");
+
+  // Convert coordinates for MapPicker
+  const mapPickerCoordinates: MapPickerCoordinates | null = watchedCoordinates
+    ? {
+        latitude: watchedCoordinates.latitude,
+        longitude: watchedCoordinates.longitude,
+      }
+    : null;
+
+  // Handle map picker coordinate changes
+  const handleCoordinatesChange = useCallback(
+    (coords: MapPickerCoordinates) => {
+      const currentValues = form.getValues();
+      reset(
+        {
+          ...currentValues,
+          coordinates: {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            accuracy: "manual" as const,
+          },
+        },
+        { keepDirty: true, keepTouched: true },
+      );
+    },
+    [form, reset],
+  );
+
+  // Handle reverse geocoded address from map picker (fills in address fields)
+  const handleAddressResolved = useCallback(
+    (address: ReverseGeocodedAddress) => {
+      // Get current form values and merge with resolved address
+      const currentValues = form.getValues();
+      reset(
+        {
+          ...currentValues,
+          line1: address.line1 || currentValues.line1,
+          city: address.city || currentValues.city,
+          state: address.state || currentValues.state,
+          postalCode: address.postalCode || currentValues.postalCode,
+          country: address.country || currentValues.country,
+        },
+        { keepDirty: true, keepTouched: true },
+      );
+    },
+    [form, reset],
+  );
+
+  const { mutate: createAddress, isPending: isAddressCreating } =
+    useCreateAddress();
   const { mutate: updateAddress } = useUpdateAddress();
 
   const handleOnSubmit = (data: CreateAddressDto | UpdateAddressDto) => {
     if (isEditMode && initialData?._id) {
       updateAddress(
         { formValues: data as UpdateAddressDto, addressId: initialData._id },
-        buildCallbacks("update", formatAddress({ ...initialData, ...data }))
+        buildCallbacks("update", formatAddress({ ...initialData, ...data })),
       );
       return;
     }
 
     createAddress(
       data as CreateAddressDto,
-      buildCallbacks("create", formatAddress(data as CreateAddressDto))
+      buildCallbacks("create", formatAddress(data as CreateAddressDto)),
     );
   };
 
@@ -104,6 +162,7 @@ export default function AddressDetailsForm({
       postalCode: initialData.postalCode ?? "",
       country: initialData.country ?? "",
       isDefault: initialData.isDefault ?? false,
+      coordinates: initialData.coordinates ?? null,
     });
   }, [isEditMode, initialData, reset]);
 
@@ -203,6 +262,21 @@ export default function AddressDetailsForm({
                 autoComplete="country"
               />
             </FieldGroup>
+
+            {/* Map Picker for precise location */}
+            <FieldGroup className="flex gap-12">
+              <h2 className="font-display text-base text-secondary-black">
+                Delivery Location
+              </h2>
+              <MapPicker
+                initialCoordinates={mapPickerCoordinates}
+                onChange={handleCoordinatesChange}
+                onAddressResolved={handleAddressResolved}
+                height="250px"
+                accuracy={watchedCoordinates?.accuracy ?? null}
+              />
+            </FieldGroup>
+
             <FieldGroup className="flex gap-12">
               <CheckBoxFieldWithDescription
                 name="isDefault"
@@ -228,9 +302,9 @@ export default function AddressDetailsForm({
               key="save-address-btn"
               type="submit"
               size="sm2"
-              disabled={isSubmitting}
+              disabled={isAddressCreating}
             >
-              {isSubmitting ? "Saving Address..." : "Save Address"}
+              {isAddressCreating ? "Saving Address..." : "Save Address"}
             </Button>
           </SheetFooter>
         </form>

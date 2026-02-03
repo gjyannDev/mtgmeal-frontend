@@ -37,6 +37,26 @@ export type OrderStatus =
 
 // ============ Zod Schemas ============
 
+// Coordinates Accuracy Enum
+export const CoordinatesAccuracyEnum = {
+  Rooftop: "rooftop", // Exact address location
+  Street: "street", // Street-level accuracy
+  City: "city", // City center only (not accurate)
+  None: "none", // Failed to geocode
+} as const;
+
+export type CoordinatesAccuracy =
+  (typeof CoordinatesAccuracyEnum)[keyof typeof CoordinatesAccuracyEnum];
+
+// Coordinates Schema
+export const CoordinatesSchema = z.object({
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
+  accuracy: z.nativeEnum(CoordinatesAccuracyEnum).optional(),
+});
+
+export type Coordinates = z.infer<typeof CoordinatesSchema>;
+
 // Grouped Order Schema (for creating delivery tasks)
 export const GroupedOrderKeySchema = z.object({
   userId: z.string(),
@@ -71,6 +91,10 @@ export const DeliveryTaskSchema = z.object({
   completedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  // Coordinates for map display
+  coordinates: CoordinatesSchema.optional(),
+  // Route sequence for ordering deliveries
+  routeSequence: z.number().nullable().optional(),
   // Populated fields
   orderCount: z.number().optional(),
   totalAmount: z.number().optional(),

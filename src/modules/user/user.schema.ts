@@ -3,6 +3,15 @@ import { UserRoleEnum } from "@/modules/user/types/user.types";
 import { DateSchema, ObjectIdStringSchema } from "@/schema/common.schema";
 import z from "zod";
 
+// Coordinates schema for manual pin placement
+export const CoordinatesSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  accuracy: z.enum(["rooftop", "street", "city", "none", "manual"]).optional(),
+});
+
+export type Coordinates = z.infer<typeof CoordinatesSchema>;
+
 //Address Zod Schema
 export const AddressSchema = z.object({
   fullName: z.string().min(1, "Name is required"),
@@ -15,6 +24,8 @@ export const AddressSchema = z.object({
   phone: z.string().optional(),
   isDefault: z.boolean(),
   email: z.string().email({ message: "Invalid email address" }),
+  // Manual coordinates from map picker (optional)
+  coordinates: CoordinatesSchema.optional().nullable(),
 });
 
 export const UpdateAddressDtoSchema = AddressSchema.partial();
