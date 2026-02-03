@@ -22,6 +22,10 @@ import type {
   GenerateLabelsParams,
   DeliveryByTokenResponse,
   UpdateStatusViaQrBody,
+  RouteOptimizerFilterValue,
+  RouteOptimizerTasksResponse,
+  UpdateTaskSequencesBody,
+  AssignRiderWithSequencesBody,
 } from "../types/delivery-board.types";
 import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
@@ -376,6 +380,78 @@ export const useUpdateStatusViaQr = () => {
       body: UpdateStatusViaQrBody;
     }) => deliveryBoardService.updateStatusViaQr(token, body),
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+// ============ Route Optimizer Queries ============
+
+export const useGetTasksForRouteOptimizer = (
+  filters: RouteOptimizerFilterValue,
+  enabled = true,
+) => {
+  return useQuery<RouteOptimizerTasksResponse, Error>({
+    queryKey: deliveryBoardKeys.routeOptimizer.tasks(filters),
+    queryFn: () => deliveryBoardService.getTasksForRouteOptimizer(filters),
+    enabled:
+      enabled &&
+      !!filters.deliveryDate &&
+      !!filters.deliveryArea &&
+      !!filters.deliveryWindow,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+export const useUpdateTaskSequences = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: UpdateTaskSequencesBody) =>
+      deliveryBoardService.updateTaskSequences(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.routeOptimizer.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+export const useCreateTasksWithoutRider = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateDeliveryTasksFromGroupingBody) =>
+      deliveryBoardService.createTasksWithoutRider(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.unassignedOrders.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.routeOptimizer.all(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.tasks.all(),
+      });
+    },
+  });
+};
+
+export const useAssignRiderWithSequences = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: AssignRiderWithSequencesBody) =>
+      deliveryBoardService.assignRiderWithSequences(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: deliveryBoardKeys.routeOptimizer.all(),
+      });
       queryClient.invalidateQueries({
         queryKey: deliveryBoardKeys.tasks.all(),
       });

@@ -95,6 +95,10 @@ export const DeliveryTaskSchema = z.object({
   coordinates: CoordinatesSchema.optional(),
   // Route sequence for ordering deliveries
   routeSequence: z.number().nullable().optional(),
+  // Meal plan details
+  mealPlanName: z.string().nullable().optional(),
+  mealsPerDay: z.number().nullable().optional(),
+  calories: z.number().nullable().optional(),
   // Populated fields
   orderCount: z.number().optional(),
   totalAmount: z.number().optional(),
@@ -378,3 +382,46 @@ export type DeliveryByTokenResponse = {
 export type UpdateStatusViaQrBody = {
   status: DeliveryTaskStatus;
 };
+
+// ============ Route Optimizer Types ============
+export type RouteOptimizerFilterValue = {
+  deliveryDate: string;
+  deliveryArea: string;
+  deliveryWindow: string;
+  assignedRiderId?: string;
+};
+
+export type RouteOptimizerTasksResponse = {
+  tasksWithCoordinates: DeliveryTask[];
+  tasksWithoutCoordinates: DeliveryTask[];
+  totalCount: number;
+};
+
+export type TaskSequenceUpdate = {
+  taskId: string;
+  routeSequence: number;
+};
+
+export type UpdateTaskSequencesBody = {
+  sequences: TaskSequenceUpdate[];
+};
+
+export type UpdateTaskSequencesResponse = {
+  tasks: DeliveryTask[];
+};
+
+export type AssignRiderWithSequencesBody = {
+  taskIds: string[];
+  riderId: string;
+  sequences?: TaskSequenceUpdate[];
+};
+
+export const RouteOptimizerFilterSchema = z.object({
+  deliveryDate: z.string().min(1, "Delivery date is required"),
+  deliveryArea: z.string().min(1, "Delivery area is required"),
+  deliveryWindow: z.string().min(1, "Delivery window is required"),
+});
+
+export type RouteOptimizerFilterFormValues = z.infer<
+  typeof RouteOptimizerFilterSchema
+>;

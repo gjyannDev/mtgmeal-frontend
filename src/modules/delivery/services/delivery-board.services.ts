@@ -23,6 +23,11 @@ import type {
   GenerateLabelsResponse,
   DeliveryByTokenResponse,
   UpdateStatusViaQrBody,
+  RouteOptimizerFilterValue,
+  RouteOptimizerTasksResponse,
+  UpdateTaskSequencesBody,
+  UpdateTaskSequencesResponse,
+  AssignRiderWithSequencesBody,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
@@ -306,6 +311,63 @@ export class DeliveryBoardService {
   updateStatusViaQr = async (token: string, body: UpdateStatusViaQrBody) => {
     return apiClient.patch<DeliveryTask>(
       `/delivery-labels/scan/${token}/status`,
+      body,
+    );
+  };
+
+  // ============ Route Optimizer ============
+
+  /**
+   * Get tasks for route optimizer with coordinates
+   */
+  getTasksForRouteOptimizer = async ({
+    deliveryDate,
+    deliveryArea,
+    deliveryWindow,
+    assignedRiderId,
+  }: RouteOptimizerFilterValue) => {
+    const params = new URLSearchParams();
+    params.append("deliveryDate", toISODate(deliveryDate));
+    params.append("deliveryArea", deliveryArea);
+    params.append("deliveryWindow", deliveryWindow);
+    if (assignedRiderId) params.append("assignedRiderId", assignedRiderId);
+
+    return apiClient.get<RouteOptimizerTasksResponse>(
+      `${this.basePath}/route-optimizer/tasks?${params.toString()}`,
+    );
+  };
+
+  /**
+   * Update task sequences (after drag-and-drop reordering)
+   */
+  updateTaskSequences = async (body: UpdateTaskSequencesBody) => {
+    return apiClient.patch<UpdateTaskSequencesResponse>(
+      `${this.basePath}/route-optimizer/sequences`,
+      body,
+    );
+  };
+
+  /**
+   * Create delivery tasks without assigning rider
+   */
+  createTasksWithoutRider = async (
+    body: CreateDeliveryTasksFromGroupingBody,
+  ) => {
+    return apiClient.post<CreateDeliveryTasksFromGroupingResponse>(
+      `${this.basePath}/route-optimizer/create-tasks`,
+      {
+        ...body,
+        deliveryDate: toISODate(body.deliveryDate),
+      },
+    );
+  };
+
+  /**
+   * Assign rider to tasks with optional sequence updates
+   */
+  assignRiderWithSequences = async (body: AssignRiderWithSequencesBody) => {
+    return apiClient.post<UpdateTaskSequencesResponse>(
+      `${this.basePath}/route-optimizer/assign-with-sequences`,
       body,
     );
   };
