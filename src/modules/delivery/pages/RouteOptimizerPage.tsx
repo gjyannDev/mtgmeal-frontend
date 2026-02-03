@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import {
   Loader2,
   MapIcon,
@@ -22,7 +23,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import DeliveryMap from "@/modules/delivery/components/map/DeliveryMap";
-import SortableTaskList from "@/modules/delivery/components/sortable/SortableTaskList";
+import { SortableDataTable } from "@/my-components/ui/sortable-data-table";
+import { routeOptimizerColumns } from "@/modules/delivery/components/table/route-optimizer.columns";
 import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import {
   useGetTasksForRouteOptimizer,
@@ -145,6 +147,14 @@ export default function RouteOptimizerPage() {
     return distance;
   }, [tasksWithCoordinates]);
 
+  // TanStack Table for sortable tasks
+  const sortableTasksTable = useReactTable({
+    data: tasksWithCoordinates,
+    columns: routeOptimizerColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row._id,
+  });
+
   // Handlers
   const handleLoadTasks = useCallback(async () => {
     const isValid = await trigger();
@@ -188,12 +198,23 @@ export default function RouteOptimizerPage() {
 
   const handleReorder = useCallback(
     (reorderedTasks: DeliveryTask[]) => {
+      // Update sequence numbers for reordered tasks
+      const reorderedWithSequence = reorderedTasks.map((task, index) => ({
+        ...task,
+        routeSequence: index + 1,
+      }));
+
       // Preserve tasks without coordinates (they stay at the end)
-      const reorderedIds = new Set(reorderedTasks.map((t) => t._id));
-      const preservedTasks = localTasks.filter((t) => !reorderedIds.has(t._id));
+      const reorderedIds = new Set(reorderedWithSequence.map((t) => t._id));
+      const preservedTasks = localTasks
+        .filter((t) => !reorderedIds.has(t._id))
+        .map((task, index) => ({
+          ...task,
+          routeSequence: reorderedWithSequence.length + index + 1,
+        }));
 
       // Merge: reordered tasks first, then preserved tasks
-      setLocalTasks([...reorderedTasks, ...preservedTasks]);
+      setLocalTasks([...reorderedWithSequence, ...preservedTasks]);
       setHasUnsavedChanges(true);
     },
     [localTasks],
@@ -269,7 +290,7 @@ export default function RouteOptimizerPage() {
   }, []);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-120px)] gap-28">
+    <div className="flex flex-col gap-28 py-24">
       {/* Filter Bar */}
       <Card>
         <CardContent className="py-24 px-16">
@@ -364,7 +385,7 @@ export default function RouteOptimizerPage() {
       </Card>
 
       {/* Main Content */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-12 min-h-0">
+      <div className="flex flex-col gap-24 min-h-0">
         {/* Map Panel */}
         <div className="lg:col-span-2">
           <Card className="h-full flex flex-col">
@@ -413,12 +434,16 @@ export default function RouteOptimizerPage() {
               </div>
             </CardHeader>
             <CardContent className="flex-1 overflow-hidden p-16">
-              <SortableTaskList
-                tasks={tasksWithCoordinates}
-                onReorder={handleReorder}
-                selectedTaskId={selectedTaskId}
-                onTaskSelect={handleTaskSelect}
-              />
+              <div className="h-full overflow-auto">
+                <SortableDataTable
+                  table={sortableTasksTable}
+                  data={tasksWithCoordinates}
+                  onReorder={handleReorder}
+                  selectedRowId={selectedTaskId}
+                  onRowClick={handleTaskSelect}
+                  noDataMessage="No delivery tasks found. Create tasks first or adjust your filters."
+                />
+              </div>
             </CardContent>
           </Card>
 

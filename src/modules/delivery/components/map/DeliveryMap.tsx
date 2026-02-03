@@ -128,7 +128,7 @@ export default function DeliveryMap({
       <MapContainer
         ref={mapRef}
         center={defaultCenter}
-        zoom={12}
+        zoom={16}
         className="h-full w-full rounded-lg"
         style={{ minHeight: "400px" }}
       >
@@ -167,7 +167,7 @@ export default function DeliveryMap({
             }}
           >
             <Popup>
-              <div className="min-w-50">
+              <div className="min-w-200">
                 <div className="font-semibold text-sm">
                   Stop #{task.routeSequence ?? index + 1}
                 </div>
