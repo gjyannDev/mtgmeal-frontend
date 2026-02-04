@@ -12,6 +12,7 @@ import type { Table as RTTable, Row } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 import { GripVertical, List } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 // Type for sortable items - requires 'id' property for react-sortablejs
 type SortableItem<TData> = TData & { id: string };
@@ -55,11 +56,20 @@ export function SortableDataTable<TData extends { _id: string }>({
     onReorder(reorderedData);
   };
 
-  // Get row by original data item
+  const rowLookup = useMemo(() => {
+    const map = new Map<string, Row<TData>>();
+
+    table.getRowModel().rows.forEach((row) => {
+      map.set(row.original._id, row);
+    });
+
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table.getRowModel().rows]); // Regenerate only when rows change
+
+  // Now lookup is O(1) - instant!
   const getRowByData = (item: TData): Row<TData> | undefined => {
-    return table
-      .getRowModel()
-      .rows.find((row) => row.original._id === item._id);
+    return rowLookup.get(item._id);
   };
 
   return (
