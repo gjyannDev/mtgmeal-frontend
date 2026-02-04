@@ -3,18 +3,39 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User2, MapPin, Truck, Phone, Clock, User } from "lucide-react";
+import {
+  User2,
+  MapPin,
+  Truck,
+  Phone,
+  Clock,
+  User,
+  Loader2,
+} from "lucide-react";
 import type {
   AssignRiderModalParams,
   AssignModalFormValues,
+  TaskSequenceUpdate,
 } from "@/modules/delivery/types/delivery-board.types";
 import {
   useCreateAndAssignTasks,
   useGetRiderProfileByUserId,
+  useAssignRiderWithSequences,
 } from "@/modules/delivery/queries/delivery-board.queries";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { toast } from "sonner";
+
+type AssignRiderModalProps = AssignRiderModalParams & {
+  /** Mode: 'create-assign' creates tasks then assigns, 'assign-only' assigns to existing tasks */
+  mode?: "create-assign" | "assign-only";
+  /** Task IDs to assign (required for 'assign-only' mode) */
+  taskIds?: string[];
+  /** Sequences to assign (optional for 'assign-only' mode) */
+  sequences?: TaskSequenceUpdate[];
+  /** Pending task count to display (optional for 'assign-only' mode) */
+  pendingTaskCount?: number;
+};
 
 export default function AssignRiderModal({
   riders,
@@ -22,7 +43,11 @@ export default function AssignRiderModal({
   deliveryArea,
   deliveryWindow,
   onClose,
-}: AssignRiderModalParams) {
+  mode = "create-assign",
+  taskIds = [],
+  sequences = [],
+  pendingTaskCount,
+}: AssignRiderModalProps) {
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Assigned Task",
     onClose,
@@ -42,26 +67,53 @@ export default function AssignRiderModal({
   const riderId = watch("riderId") ?? "";
 
   const { data: riderData } = useGetRiderProfileByUserId(riderId);
-  const { mutateAsync: createAndAssignRider } = useCreateAndAssignTasks();
+  const { mutateAsync: createAndAssignRider, isPending: isCreating } =
+    useCreateAndAssignTasks();
+  const { mutateAsync: assignRiderWithSequences, isPending: isAssigning } =
+    useAssignRiderWithSequences();
+
+  const isPending = isCreating || isAssigning;
 
   const onSubmit = async (data: AssignModalFormValues) => {
     const riderIdStr = data.riderId ?? riderId ?? "";
 
+    if (!riderIdStr) {
+      toast.error("Please select a rider");
+      return;
+    }
+
     const callbacks = buildCallbacks("Assigned", riderIdStr);
 
     try {
-      const res = await createAndAssignRider({
-        ...data,
-        deliveryDate,
-        deliveryArea,
-        deliveryWindow,
-        riderId: riderIdStr,
-      });
+      if (mode === "assign-only") {
+        // Assign to existing tasks with sequences
+        if (taskIds.length === 0) {
+          toast.error("No tasks to assign");
+          return;
+        }
 
-      if (res && (res.createdTasks ?? 0) > 0) {
+        await assignRiderWithSequences({
+          taskIds,
+          riderId: riderIdStr,
+          sequences: sequences.length > 0 ? sequences : undefined,
+        });
+
         callbacks.onSuccess?.();
       } else {
-        toast.error("No tasks were created for the selected filters.");
+        // Create and assign tasks (original behavior)
+        const res = await createAndAssignRider({
+          ...data,
+          deliveryDate,
+          deliveryArea,
+          deliveryWindow,
+          riderId: riderIdStr,
+        });
+
+        if (res && (res.createdTasks ?? 0) > 0) {
+          callbacks.onSuccess?.();
+        } else {
+          toast.error("No tasks were created for the selected filters.");
+        }
       }
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
@@ -175,8 +227,12 @@ export default function AssignRiderModal({
 
         <div className="flex gap-2 justify-between">
           <div></div>
-          <Button type="submit" size="sm">
+          <Button type="submit" size="sm" disabled={isPending || !riderId}>
+            {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Assign Rider
+            {mode === "assign-only" && pendingTaskCount
+              ? ` (${pendingTaskCount})`
+              : ""}
           </Button>
         </div>
       </div>

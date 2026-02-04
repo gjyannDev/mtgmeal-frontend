@@ -74,6 +74,22 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
+              path: "delivery-board",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/DeliveryBoardPage")
+                ).default,
+              }),
+            },
+            {
+              path: "route-optimizer",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RouteOptimizerPage")
+                ).default,
+              }),
+            },
+            {
               path: "inventory/item-library",
               lazy: async () => ({
                 Component: (

@@ -3,9 +3,11 @@ import {
   Box,
   ClipboardList,
   Home,
+  Map,
   Settings,
   ShoppingCart,
   SquareMenu,
+  Truck,
   UserCog,
   Users,
 } from "lucide-react";
@@ -37,6 +39,14 @@ export const HEADER_CONFIG: Record<
   "/admin/daily-kitchen-view": {
     title: "Daily Kitchen View",
     description: "See the overall insights for the current day.",
+  },
+  "/admin/delivery-board": {
+    title: "Delivery Board",
+    description: "Manage delivery tasks and assign riders.",
+  },
+  "/admin/route-optimizer": {
+    title: "Route Optimizer",
+    description: "Optimize delivery routes with map visualization.",
   },
   "/admin/inventory/item-library": {
     title: "Item Library",
@@ -121,6 +131,25 @@ export const MAIN_ITEMS = [
         description: "Description",
         key: "my-orders",
         url: "/admin/my-orders",
+      },
+    ],
+  },
+  {
+    title: "Delivery",
+    key: "delivery",
+    icon: Truck,
+    children: [
+      {
+        title: "Delivery Board",
+        description: "Manage delivery tasks",
+        key: "delivery-board",
+        url: "/admin/delivery-board",
+      },
+      {
+        title: "Route Optimizer",
+        description: "Optimize routes with map",
+        key: "route-optimizer",
+        url: "/admin/route-optimizer",
       },
     ],
   },

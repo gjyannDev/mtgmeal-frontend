@@ -61,6 +61,12 @@ export const transformCheckoutSessionData = (
       address: addressData,
       deliveryArea: params.selectedDeliveryAreaInfo.areaName,
       customerNotes: params.customerNotes || "",
+      coordinates: params.defaultAddressValue.coordinates
+        ? {
+            latitude: params.defaultAddressValue.coordinates.latitude,
+            longitude: params.defaultAddressValue.coordinates.longitude,
+          }
+        : null,
     },
   };
 };
