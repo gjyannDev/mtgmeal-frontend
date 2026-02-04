@@ -362,6 +362,7 @@ export type DeliveryLabelData = {
   orderCount: number;
   specialInstructions?: string;
   qrCodeDataUrl: string;
+  routeSequence: number | null;
 };
 
 export type GenerateLabelsResponse = {

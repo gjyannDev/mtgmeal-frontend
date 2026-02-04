@@ -5,6 +5,7 @@ import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import {
   Loader2,
   MapIcon,
+  Printer,
   RefreshCw,
   Save,
   UserPlus,
@@ -22,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import DeliveryMap from "@/modules/delivery/components/map/DeliveryMap";
 import { SortableDataTable } from "@/my-components/ui/sortable-data-table";
 import { routeOptimizerColumns } from "@/modules/delivery/components/table/route-optimizer.columns";
@@ -31,6 +33,7 @@ import {
   useCreateTasksWithoutRider,
   useUpdateTaskSequences,
   useGetAvailableRidersOptions,
+  useDownloadLabelsPdf,
 } from "@/modules/delivery/queries/delivery-board.queries";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
@@ -53,6 +56,7 @@ export default function RouteOptimizerPage() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isGenerateLabelOpen, setIsGenerateLabelOpen] = useState(false);
 
   // Form setup
   const form = useForm<RouteOptimizerFilterFormValues>({
@@ -93,11 +97,17 @@ export default function RouteOptimizerPage() {
 
   // Mutations
   const { buildCallbacks } = useMutationCallbacks({ entityName: "Tasks" });
+  const { buildCallbacks: buildLabelCallbacks } = useMutationCallbacks({
+    entityName: "Labels",
+    onClose: () => setIsGenerateLabelOpen(false),
+  });
 
   const { mutate: createTasks, isPending: isCreating } =
     useCreateTasksWithoutRider();
   const { mutate: updateSequences, isPending: isUpdating } =
     useUpdateTaskSequences();
+  const { mutate: generateLabel, isPending: isGeneratingLabel } =
+    useDownloadLabelsPdf();
 
   // Computed values
   const tasksWithCoordinates = useMemo(
@@ -271,6 +281,11 @@ export default function RouteOptimizerPage() {
     [localTasks],
   );
 
+  const assignedTasks = useMemo(
+    () => localTasks.filter((t) => t.taskStatus === "assigned"),
+    [localTasks],
+  );
+
   const pendingTaskIds = useMemo(
     () => pendingTasks.map((t) => t._id),
     [pendingTasks],
@@ -288,6 +303,24 @@ export default function RouteOptimizerPage() {
   const handleTaskSelect = useCallback((task: DeliveryTask) => {
     setSelectedTaskId((prev) => (prev === task._id ? null : task._id));
   }, []);
+
+  const handleOnClickGenerateLabel = useCallback(async () => {
+    const isValid = await trigger();
+    if (!isValid) return;
+    setIsGenerateLabelOpen(true);
+  }, [trigger]);
+
+  const handleGenerateLabel = useCallback(() => {
+    const values = getValues();
+    generateLabel(
+      {
+        deliveryDate: values.deliveryDate,
+        deliveryArea: values.deliveryArea,
+        deliveryWindow: values.deliveryWindow,
+      },
+      buildLabelCallbacks("Created", assignedTasks.length.toString()),
+    );
+  }, [generateLabel, getValues, buildLabelCallbacks, assignedTasks.length]);
 
   return (
     <div className="flex flex-col gap-28 py-24">
@@ -369,6 +402,19 @@ export default function RouteOptimizerPage() {
                     <Save className="h-4 w-4 mr-2" />
                   )}
                   Save Sequence
+                </Button>
+
+                <Button
+                  variant="outline"
+                  onClick={handleOnClickGenerateLabel}
+                  disabled={assignedTasks.length === 0 || isGeneratingLabel}
+                >
+                  {isGeneratingLabel ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Printer className="h-4 w-4 mr-2" />
+                  )}
+                  Generate Labels
                 </Button>
 
                 <Button
@@ -476,6 +522,18 @@ export default function RouteOptimizerPage() {
           )}
         </div>
       </div>
+
+      {/* Generate Label Dialog */}
+      <CustomDialog
+        open={isGenerateLabelOpen}
+        onOpenChange={setIsGenerateLabelOpen}
+        title="Generate Labels with QR Code"
+        description={`Generate labels for ${assignedTasks.length} assigned task${assignedTasks.length > 1 ? "s" : ""}. Make sure route sequence is saved before generating.`}
+        confirmText="Generate"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleGenerateLabel}
+      />
 
       {/* Assign Rider Modal */}
       <Dialog open={isAssignModalOpen} onOpenChange={setIsAssignModalOpen}>
