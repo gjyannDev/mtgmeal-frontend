@@ -69,7 +69,7 @@ describe("DailyKitcheViewPage", () => {
     expect(screen.getByText(/store pickup board/i)).toBeInTheDocument();
   });
 
-  it("displays tab contents", () => {
+  it("displays tab contents ", () => {
     render(<DailyKitcheViewPage />);
 
     expect(screen.getByText("TodayViewTab")).toBeInTheDocument();
