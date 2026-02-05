@@ -13,7 +13,7 @@ import { tabTriggerClass } from "@/constants/classNames";
 import DeliveryBoardTab2 from "@/modules/delivery/components/tabs/DeliveryBoardTab2";
 import StorePickUpTab from "@/modules/delivery/components/tabs/StorePickUpTab";
 
-export default function DailyKitcheViewPage() {
+export default function DailyKitchenViewPage() {
   const form = useForm({
     resolver: zodResolver(DKVTableFilterSchema),
     defaultValues: {
