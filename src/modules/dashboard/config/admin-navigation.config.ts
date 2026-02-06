@@ -48,6 +48,10 @@ export const HEADER_CONFIG: Record<
     title: "Route Optimizer",
     description: "Optimize delivery routes with map visualization.",
   },
+  "/admin/rider-tracking": {
+    title: "Rider Tracking",
+    description: "Real-time location tracking of online riders.",
+  },
   "/admin/inventory/item-library": {
     title: "Item Library",
     description: "Create and Manage inventory items.",
@@ -150,6 +154,12 @@ export const MAIN_ITEMS = [
         description: "Optimize routes with map",
         key: "route-optimizer",
         url: "/admin/route-optimizer",
+      },
+      {
+        title: "Rider Tracking",
+        description: "Live rider locations",
+        key: "rider-tracking",
+        url: "/admin/rider-tracking",
       },
     ],
   },

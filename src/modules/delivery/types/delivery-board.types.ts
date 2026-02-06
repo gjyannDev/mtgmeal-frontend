@@ -426,3 +426,62 @@ export const RouteOptimizerFilterSchema = z.object({
 export type RouteOptimizerFilterFormValues = z.infer<
   typeof RouteOptimizerFilterSchema
 >;
+
+// ============ GPS Tracking / Online Riders Types ============
+
+// Rider Location Schema
+export const RiderLocationSchema = z.object({
+  latitude: z.number(),
+  longitude: z.number(),
+  timestamp: z.string(),
+  accuracy: z.number().nullable().optional(),
+  speed: z.number().nullable().optional(),
+  heading: z.number().nullable().optional(),
+});
+
+export type RiderLocation = z.infer<typeof RiderLocationSchema>;
+
+// Online Rider Schema
+export const OnlineRiderSchema = z.object({
+  _id: z.string(),
+  userId: z
+    .union([
+      z.string(),
+      z.object({
+        _id: z.string(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        email: z.string().optional(),
+      }),
+    ])
+    .nullable(),
+  riderName: z.string().nullable(),
+  deliveryAreas: z.array(z.string()),
+  currentLocation: RiderLocationSchema.nullable(),
+  lastLocationUpdate: z.string().nullable(),
+  trackingStartedAt: z.string().nullable(),
+});
+
+export type OnlineRider = z.infer<typeof OnlineRiderSchema>;
+
+export type OnlineRidersResponse = OnlineRider[];
+
+export type OnlineRidersFilterValue = {
+  deliveryArea?: string;
+};
+
+// SSE Rider Location Update Event
+export type RiderLocationUpdateEvent = {
+  type: "rider_location_update";
+  data: {
+    _id: string;
+    riderId: string;
+    userId: string | null;
+    riderName: string | null;
+    isOnline: boolean;
+    currentLocation: RiderLocation | null;
+    lastLocationUpdate: string | null;
+    trackingStartedAt: string | null;
+    deliveryAreas: string[];
+  };
+};

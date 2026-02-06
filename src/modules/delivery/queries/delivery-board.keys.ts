@@ -3,6 +3,7 @@ import type {
   DeliveryTasksFilterValue,
   RiderFilterTypes,
   RouteOptimizerFilterValue,
+  OnlineRidersFilterValue,
 } from "../types/delivery-board.types";
 
 export const deliveryBoardKeys = {
@@ -76,5 +77,13 @@ export const deliveryBoardKeys = {
 
     tasks: (filters?: RouteOptimizerFilterValue) =>
       [...deliveryBoardKeys.routeOptimizer.all(), "tasks", filters] as const,
+  },
+
+  // GPS Tracking / Online Riders
+  tracking: {
+    all: () => [...deliveryBoardKeys.all, "tracking"] as const,
+
+    onlineRiders: (filters?: OnlineRidersFilterValue) =>
+      [...deliveryBoardKeys.tracking.all(), "online-riders", filters] as const,
   },
 };

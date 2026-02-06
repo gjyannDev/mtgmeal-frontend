@@ -90,6 +90,14 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
+              path: "rider-tracking",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RiderTrackingPage")
+                ).default,
+              }),
+            },
+            {
               path: "inventory/item-library",
               lazy: async () => ({
                 Component: (

@@ -28,6 +28,8 @@ import type {
   UpdateTaskSequencesBody,
   UpdateTaskSequencesResponse,
   AssignRiderWithSequencesBody,
+  OnlineRidersResponse,
+  OnlineRidersFilterValue,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
@@ -370,6 +372,25 @@ export class DeliveryBoardService {
       `${this.basePath}/route-optimizer/assign-with-sequences`,
       body,
     );
+  };
+
+  // ============ GPS Tracking / Online Riders ============
+
+  /**
+   * Get all online riders with their current locations
+   */
+  getOnlineRiders = async (filters?: OnlineRidersFilterValue) => {
+    const params = new URLSearchParams();
+    if (filters?.deliveryArea) {
+      params.append("deliveryArea", filters.deliveryArea);
+    }
+
+    const queryString = params.toString();
+    const url = queryString
+      ? `${this.basePath}/riders/online?${queryString}`
+      : `${this.basePath}/riders/online`;
+
+    return apiClient.get<OnlineRidersResponse>(url);
   };
 }
 

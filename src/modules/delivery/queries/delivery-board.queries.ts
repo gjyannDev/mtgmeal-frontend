@@ -26,6 +26,8 @@ import type {
   RouteOptimizerTasksResponse,
   UpdateTaskSequencesBody,
   AssignRiderWithSequencesBody,
+  OnlineRidersFilterValue,
+  OnlineRidersResponse,
 } from "../types/delivery-board.types";
 import { mapRidersToOptions } from "@/utils/select-options.utils";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
@@ -456,5 +458,19 @@ export const useAssignRiderWithSequences = () => {
         queryKey: deliveryBoardKeys.tasks.all(),
       });
     },
+  });
+};
+
+// ============ GPS Tracking / Online Riders Queries ============
+
+/**
+ * Get all online riders with their current locations
+ */
+export const useGetOnlineRiders = (filters?: OnlineRidersFilterValue) => {
+  return useQuery<OnlineRidersResponse, Error>({
+    queryKey: deliveryBoardKeys.tracking.onlineRiders(filters),
+    queryFn: () => deliveryBoardService.getOnlineRiders(filters),
+    staleTime: 1000 * 10, // 10 seconds - we want frequent updates
+    refetchInterval: 1000 * 15, // Refetch every 15 seconds as fallback
   });
 };
