@@ -463,9 +463,7 @@ export const OnlineRiderSchema = z.object({
 });
 
 export type OnlineRider = z.infer<typeof OnlineRiderSchema>;
-
 export type OnlineRidersResponse = OnlineRider[];
-
 export type OnlineRidersFilterValue = {
   deliveryArea?: string;
 };
@@ -484,4 +482,13 @@ export type RiderLocationUpdateEvent = {
     trackingStartedAt: string | null;
     deliveryAreas: string[];
   };
+};
+
+//Component props types
+export type DeliveryMapProps = {
+  tasks: DeliveryTask[];
+  selectedTaskId?: string | null;
+  onTaskClick?: (task: DeliveryTask) => void;
+  showRoute?: boolean;
+  className?: string;
 };

@@ -2,7 +2,6 @@ import { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin, RefreshCw, Users, Clock, Navigation } from "lucide-react";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SelectField } from "@/my-components/form/SelectField";
@@ -13,18 +12,15 @@ import { useRiderLocationStream } from "@/modules/delivery/hooks/use-rider-locat
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import type { OnlineRider } from "@/modules/delivery/types/delivery-board.types";
-
-// Filter Schema
-const RiderTrackingFilterSchema = z.object({
-  deliveryArea: z.string().optional(),
-});
-
-type RiderTrackingFilterValues = z.infer<typeof RiderTrackingFilterSchema>;
+import { RiderStatCard } from "@/modules/delivery/components/cards/RiderStatCard";
+import {
+  RiderTrackingFilterSchema,
+  type RiderTrackingFilterValues,
+} from "@/modules/delivery/delivery.schema";
 
 export default function RiderTrackingPage() {
   const [selectedRider, setSelectedRider] = useState<OnlineRider | null>(null);
 
-  // Form setup
   const form = useForm<RiderTrackingFilterValues>({
     resolver: zodResolver(RiderTrackingFilterSchema),
     defaultValues: {
@@ -35,7 +31,6 @@ export default function RiderTrackingPage() {
   const { control, watch } = form;
   const deliveryArea = watch("deliveryArea");
 
-  // Queries
   const { data: deliveryAreas } = useGetAllDeliveryArea();
   const deliveryAreaOptions = useMemo(
     () => [
@@ -116,15 +111,10 @@ export default function RiderTrackingPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Rider Tracking</h1>
-          <p className="text-muted-foreground">
-            Real-time location of all online riders
-          </p>
-        </div>
+        <div></div>
         <div className="flex items-center gap-3">
           {/* SSE Connection Status */}
           <div className="flex items-center gap-2 text-sm">
@@ -150,47 +140,26 @@ export default function RiderTrackingPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Online Riders</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{onlineRiders.length}</div>
-            <p className="text-xs text-muted-foreground">Currently on shift</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-24">
+        <RiderStatCard
+          title="Online Riders"
+          value={onlineRiders.length}
+          subtitle="Currently on shift"
+          icon={Users}
+        />
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Tracking Active
-            </CardTitle>
-            <Navigation className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {onlineRiders.filter((r) => r.currentLocation).length}
-            </div>
-            <p className="text-xs text-muted-foreground">With valid location</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Coverage Areas
-            </CardTitle>
-            <MapPin className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {new Set(onlineRiders.flatMap((r) => r.deliveryAreas)).size}
-            </div>
-            <p className="text-xs text-muted-foreground">Areas with riders</p>
-          </CardContent>
-        </Card>
+        <RiderStatCard
+          title="Tracking Active"
+          value={onlineRiders.filter((r) => r.currentLocation).length}
+          subtitle="With valid location"
+          icon={Navigation}
+        />
+        <RiderStatCard
+          title="Coverage Areas"
+          value={new Set(onlineRiders.flatMap((r) => r.deliveryAreas)).size}
+          subtitle="Areas with riders"
+          icon={MapPin}
+        />
       </div>
 
       {/* Filter */}
@@ -201,7 +170,8 @@ export default function RiderTrackingPage() {
           placeholder="All Areas"
           control={control}
           options={deliveryAreaOptions}
-          className="w-64"
+          fullWidth
+          isClearable
         />
       </div>
 
