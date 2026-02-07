@@ -8,7 +8,10 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import type { DeliveryTask } from "@/modules/delivery/types/delivery-board.types";
+import type {
+  DeliveryMapProps,
+  DeliveryTask,
+} from "@/modules/delivery/types/delivery-board.types";
 import "leaflet/dist/leaflet.css";
 
 // Fix for default marker icons in React-Leaflet
@@ -70,14 +73,6 @@ function MapBoundsUpdater({ tasks }: { tasks: DeliveryTask[] }) {
 
   return null;
 }
-
-type DeliveryMapProps = {
-  tasks: DeliveryTask[];
-  selectedTaskId?: string | null;
-  onTaskClick?: (task: DeliveryTask) => void;
-  showRoute?: boolean;
-  className?: string;
-};
 
 export default function DeliveryMap({
   tasks,
