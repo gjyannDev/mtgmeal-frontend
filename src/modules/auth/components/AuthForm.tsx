@@ -34,8 +34,8 @@ export default function AuthForm() {
   const role: UserRole = pathname.startsWith("/admin")
     ? "admin"
     : pathname.startsWith("/rider")
-    ? "rider"
-    : "customer";
+      ? "rider"
+      : "customer";
   const navigate = useNavigate();
   const checkIfCustomer = !formType && role === UserRoleEnum.customer;
   const schema = formType ? signUpSchema : signInSchema;
@@ -179,8 +179,8 @@ export default function AuthForm() {
             ? "Signing up..."
             : "Signing in..."
           : formType
-          ? "Sign up"
-          : "Sign in"}
+            ? "Sign up"
+            : "Sign in"}
       </Button>
     </form>
   );
