@@ -17,6 +17,12 @@ export const chatbotSettings: Settings = {
     defaultOpen: false,
   },
 
+  device: {
+    desktopEnabled: true,
+    mobileEnabled: true,
+    applyMobileOptimizations: true,
+  },
+
   header: {
     title: "BotMeal",
     avatar: "/src/assets/images/chef-bot.png",
