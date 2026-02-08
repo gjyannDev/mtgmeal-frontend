@@ -37,6 +37,26 @@ export type OrderStatus =
 
 // ============ Zod Schemas ============
 
+// Coordinates Accuracy Enum
+export const CoordinatesAccuracyEnum = {
+  Rooftop: "rooftop", // Exact address location
+  Street: "street", // Street-level accuracy
+  City: "city", // City center only (not accurate)
+  None: "none", // Failed to geocode
+} as const;
+
+export type CoordinatesAccuracy =
+  (typeof CoordinatesAccuracyEnum)[keyof typeof CoordinatesAccuracyEnum];
+
+// Coordinates Schema
+export const CoordinatesSchema = z.object({
+  latitude: z.number().nullable(),
+  longitude: z.number().nullable(),
+  accuracy: z.nativeEnum(CoordinatesAccuracyEnum).optional(),
+});
+
+export type Coordinates = z.infer<typeof CoordinatesSchema>;
+
 // Grouped Order Schema (for creating delivery tasks)
 export const GroupedOrderKeySchema = z.object({
   userId: z.string(),
@@ -71,6 +91,14 @@ export const DeliveryTaskSchema = z.object({
   completedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  // Coordinates for map display
+  coordinates: CoordinatesSchema.optional(),
+  // Route sequence for ordering deliveries
+  routeSequence: z.number().nullable().optional(),
+  // Meal plan details
+  mealPlanName: z.string().nullable().optional(),
+  mealsPerDay: z.number().nullable().optional(),
+  calories: z.number().nullable().optional(),
   // Populated fields
   orderCount: z.number().optional(),
   totalAmount: z.number().optional(),
@@ -334,6 +362,7 @@ export type DeliveryLabelData = {
   orderCount: number;
   specialInstructions?: string;
   qrCodeDataUrl: string;
+  routeSequence: number | null;
 };
 
 export type GenerateLabelsResponse = {
@@ -353,4 +382,113 @@ export type DeliveryByTokenResponse = {
 
 export type UpdateStatusViaQrBody = {
   status: DeliveryTaskStatus;
+};
+
+// ============ Route Optimizer Types ============
+export type RouteOptimizerFilterValue = {
+  deliveryDate: string;
+  deliveryArea: string;
+  deliveryWindow: string;
+  assignedRiderId?: string;
+};
+
+export type RouteOptimizerTasksResponse = {
+  tasksWithCoordinates: DeliveryTask[];
+  tasksWithoutCoordinates: DeliveryTask[];
+  totalCount: number;
+};
+
+export type TaskSequenceUpdate = {
+  taskId: string;
+  routeSequence: number;
+};
+
+export type UpdateTaskSequencesBody = {
+  sequences: TaskSequenceUpdate[];
+};
+
+export type UpdateTaskSequencesResponse = {
+  tasks: DeliveryTask[];
+};
+
+export type AssignRiderWithSequencesBody = {
+  taskIds: string[];
+  riderId: string;
+  sequences?: TaskSequenceUpdate[];
+};
+
+export const RouteOptimizerFilterSchema = z.object({
+  deliveryDate: z.string().min(1, "Delivery date is required"),
+  deliveryArea: z.string().min(1, "Delivery area is required"),
+  deliveryWindow: z.string().min(1, "Delivery window is required"),
+});
+
+export type RouteOptimizerFilterFormValues = z.infer<
+  typeof RouteOptimizerFilterSchema
+>;
+
+// ============ GPS Tracking / Online Riders Types ============
+
+// Rider Location Schema
+export const RiderLocationSchema = z.object({
+  latitude: z.number(),
+  longitude: z.number(),
+  timestamp: z.string(),
+  accuracy: z.number().nullable().optional(),
+  speed: z.number().nullable().optional(),
+  heading: z.number().nullable().optional(),
+});
+
+export type RiderLocation = z.infer<typeof RiderLocationSchema>;
+
+// Online Rider Schema
+export const OnlineRiderSchema = z.object({
+  _id: z.string(),
+  userId: z
+    .union([
+      z.string(),
+      z.object({
+        _id: z.string(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        email: z.string().optional(),
+      }),
+    ])
+    .nullable(),
+  riderName: z.string().nullable(),
+  deliveryAreas: z.array(z.string()),
+  currentLocation: RiderLocationSchema.nullable(),
+  lastLocationUpdate: z.string().nullable(),
+  trackingStartedAt: z.string().nullable(),
+});
+
+export type OnlineRider = z.infer<typeof OnlineRiderSchema>;
+export type OnlineRidersResponse = OnlineRider[];
+export type OnlineRidersFilterValue = {
+  deliveryArea?: string;
+};
+
+// SSE Rider Location Update Event
+export type RiderLocationUpdateEvent = {
+  type: "rider_location_update";
+  data: {
+    _id: string;
+    riderId: string;
+    userId: string | null;
+    riderName: string | null;
+    isOnline: boolean;
+    currentLocation: RiderLocation | null;
+    lastLocationUpdate: string | null;
+    trackingStartedAt: string | null;
+    deliveryAreas: string[];
+  };
+};
+
+//Component props types
+export type DeliveryMapProps = {
+  tasks: DeliveryTask[];
+  selectedTaskId?: string | null;
+  onTaskClick?: (task: DeliveryTask) => void;
+  showRoute?: boolean;
+  className?: string;
 };

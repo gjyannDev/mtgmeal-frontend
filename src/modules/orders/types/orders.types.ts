@@ -1,17 +1,26 @@
 import type {
   AggregatedIngredientsSchema,
+  CancellationRequestSchema,
+  CreateCancellationRequestSchema,
+  DeliveredOrderSchema,
   DKVOrdersTableResponseSchema,
   DKVTableFilterSchema,
   GetCustomerSubscriptionSchema,
   OrderReturnedSchema,
   OrderSchema,
   OrdersSubscriptionSchema,
+  PaginatedCancellationRequestSchema,
+  PaginatedDeliveredOrderSchema,
   PaginatedOrderSchema,
   PaginatedSubscriptionSchema,
+  ProcessCancellationRequestSchema,
   SubscriptionReturnedSchema,
   SubscriptionSchema,
+  SubscriptionsWithUserResponseSchema,
+  SubscriptionWithUserSchema,
   UpdateOrderDtoSchema,
   UpdateSubscriptionDtoSchema,
+  UserPopulatedSchema,
 } from "@/modules/orders/orders.schema";
 import type z from "zod";
 
@@ -97,9 +106,48 @@ export type GetCustomerSubscriptionReturnedRes = z.infer<
 export type SubscriptionValueType = z.infer<
   typeof GetCustomerSubscriptionSchema
 >;
+export type SubscriptionWithUser = z.infer<typeof SubscriptionWithUserSchema>;
+export type SubscriptionsWithUserResponse = z.infer<
+  typeof SubscriptionsWithUserResponseSchema
+>;
+export type UserPopulated = z.infer<typeof UserPopulatedSchema>;
 
 export interface TransformedOrder {
   day: number;
   date: string;
   status: string;
 }
+
+// Cancellation Request Types
+export type CancellationRequestData = z.infer<typeof CancellationRequestSchema>;
+export type PaginatedCancellationRequestResponse = z.infer<
+  typeof PaginatedCancellationRequestSchema
+>;
+export type CreateCancellationRequestDto = z.infer<
+  typeof CreateCancellationRequestSchema
+>;
+export type ProcessCancellationRequestDto = z.infer<
+  typeof ProcessCancellationRequestSchema
+>;
+
+// Delivered Order Types
+export type DeliveredOrderData = z.infer<typeof DeliveredOrderSchema>;
+export type PaginatedDeliveredOrderResponse = z.infer<
+  typeof PaginatedDeliveredOrderSchema
+>;
+
+// Filter types for admin orders
+export type CancellationRequestsFilterValue = {
+  status?: string;
+  pageIndex: number;
+  pageSize: number;
+};
+
+export type DeliveredOrdersFilterValue = {
+  deliveryArea?: string;
+  deliveryWindow?: string;
+  startDate?: string;
+  endDate?: string;
+  pageIndex: number;
+  pageSize: number;
+};

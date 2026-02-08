@@ -257,8 +257,6 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-
-
 }
 
 .dark {
@@ -287,4 +285,28 @@
 
 .scroll-area::-webkit-scrollbar {
   display: none;
+}
+
+/* Remove gradient from chat button */
+.rcb-chat-button,
+[class*="rcb-chat-button"] {
+  background-image: none !important;
+  background: #ed4231 !important;
+}
+
+/* Ensure icon is centered */
+.rcb-chat-button svg,
+[class*="rcb-chat-button"] svg {
+  margin: 0 !important;
+  display: block;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-12px) scale(1.05);
+  }
 }

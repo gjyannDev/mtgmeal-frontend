@@ -14,9 +14,9 @@ export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 export const iconMap: Record<NotificationCategoryType, LucideIcon> = {
   stock: AlertCircle,
   subscription: AlertTriangle,
-  Order: Bell,
-  Payment: Info,
-  System: CheckCircle,
+  order: Bell,
+  payment: Info,
+  system: CheckCircle,
 };
 
 const NORMALIZE_MAP: Record<string, UnitValue> = {
@@ -42,7 +42,7 @@ function normalizeKey(input: string): string {
 
 export function parseUnit(
   raw: string,
-  fallback: UnitValue = UnitEnum.Gram
+  fallback: UnitValue = UnitEnum.Gram,
 ): UnitValue {
   const key = normalizeKey(raw);
   return NORMALIZE_MAP[key] ?? fallback;
@@ -54,7 +54,7 @@ export function isUnitValue(value: unknown): value is UnitValue {
 
 export function ensureUnit(
   value: unknown,
-  fallback: UnitValue = UnitEnum.Gram
+  fallback: UnitValue = UnitEnum.Gram,
 ): UnitValue {
   if (typeof value === "string") return parseUnit(value, fallback);
   return isUnitValue(value) ? value : fallback;
@@ -133,10 +133,10 @@ export function convertQuantityUnit(quantity: number, unit: string) {
 }
 
 export function formatQuantityUnit(quantity: number, unit: string) {
-  const { value, unit: outUnit } = convertQuantityUnit(quantity, unit);
+  const { value } = convertQuantityUnit(quantity, unit);
   const formatted = new Intl.NumberFormat(undefined, {
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   }).format(value);
-  return `${formatted} ${outUnit}`;
+  return `${formatted}`;
 }

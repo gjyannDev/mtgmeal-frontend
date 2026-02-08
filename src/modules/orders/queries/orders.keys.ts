@@ -22,4 +22,41 @@ export const orderKeys = {
 
     subscription: (id: string) => ["order", "subscription", id],
   },
+
+  cancellationRequest: {
+    all: () => [...orderKeys.all, "cancellation-requests"] as const,
+
+    lists: () => [...orderKeys.cancellationRequest.all(), "list"] as const,
+
+    tableList: (filters?: {
+      status?: string;
+      pageIndex?: number;
+      pageSize?: number;
+    }) => [...orderKeys.cancellationRequest.lists(), filters] as const,
+
+    details: () => [...orderKeys.cancellationRequest.all(), "detail"] as const,
+
+    detail: (id: string) =>
+      [...orderKeys.cancellationRequest.details(), id] as const,
+  },
+
+  deliveredOrder: {
+    all: () => [...orderKeys.all, "delivered-orders"] as const,
+
+    lists: () => [...orderKeys.deliveredOrder.all(), "list"] as const,
+
+    tableList: (filters?: {
+      deliveryArea?: string;
+      deliveryWindow?: string;
+      startDate?: string;
+      endDate?: string;
+      pageIndex?: number;
+      pageSize?: number;
+    }) => [...orderKeys.deliveredOrder.lists(), filters] as const,
+
+    details: () => [...orderKeys.deliveredOrder.all(), "detail"] as const,
+
+    detail: (id: string) =>
+      [...orderKeys.deliveredOrder.details(), id] as const,
+  },
 };

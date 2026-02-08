@@ -1,13 +1,22 @@
 import type {
+  CancellationRequestsFilterValue,
+  CreateCancellationRequestDto,
+  DeliveredOrdersFilterValue,
   DKVOrdersTableFilterValue,
   DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
   OrdersSubscriptionReturnedRes,
+  PaginatedCancellationRequestResponse,
+  PaginatedDeliveredOrderResponse,
+  ProcessCancellationRequestDto,
+  CancellationRequestData,
+  DeliveredOrderData,
 } from "../types/orders.types";
 import { apiClient } from "@/app/api/api.client";
 
 export class OrderService {
   private readonly orderBasePath = "/order";
+  private readonly adminBasePath = "/admin/orders";
 
   getDKVOrdersTableData = async ({
     kitchenDate,
@@ -42,6 +51,89 @@ export class OrderService {
   ): Promise<OrdersSubscriptionReturnedRes[]> => {
     return apiClient.get<OrdersSubscriptionReturnedRes[]>(
       `${this.orderBasePath}/get-orders/${subscriptionId}/list`,
+    );
+  };
+
+  cancelSubscription = (subscriptionId: string) => {
+    return apiClient.patch(
+      `${this.orderBasePath}/subscriptions/${subscriptionId}/cancel`,
+      {},
+    );
+  };
+
+  // ============ Cancellation Request Services ============
+  createCancellationRequest = (data: CreateCancellationRequestDto) => {
+    return apiClient.post<{
+      success: boolean;
+      message: string;
+      data: CancellationRequestData;
+    }>(`${this.adminBasePath}/cancellation-requests`, data);
+  };
+
+  getCancellationRequests = async ({
+    status,
+    pageIndex,
+    pageSize,
+  }: CancellationRequestsFilterValue): Promise<PaginatedCancellationRequestResponse> => {
+    const params = new URLSearchParams();
+
+    if (status) params.append("status", status);
+    params.append("pageIndex", String(pageIndex));
+    params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedCancellationRequestResponse>(
+      `${this.adminBasePath}/cancellation-requests?${params.toString()}`,
+    );
+  };
+
+  getCancellationRequestById = (
+    requestId: string,
+  ): Promise<CancellationRequestData> => {
+    return apiClient.get<CancellationRequestData>(
+      `${this.adminBasePath}/cancellation-requests/${requestId}`,
+    );
+  };
+
+  processCancellationRequest = (
+    requestId: string,
+    data: ProcessCancellationRequestDto,
+  ) => {
+    return apiClient.patch<{
+      success: boolean;
+      message: string;
+      data: CancellationRequestData;
+    }>(
+      `${this.adminBasePath}/cancellation-requests/${requestId}/process`,
+      data,
+    );
+  };
+
+  // ============ Delivered Order Services ============
+  getDeliveredOrders = async ({
+    deliveryArea,
+    deliveryWindow,
+    startDate,
+    endDate,
+    pageIndex,
+    pageSize,
+  }: DeliveredOrdersFilterValue): Promise<PaginatedDeliveredOrderResponse> => {
+    const params = new URLSearchParams();
+
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+    if (startDate) params.append("startDate", startDate);
+    if (endDate) params.append("endDate", endDate);
+    params.append("pageIndex", String(pageIndex));
+    params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedDeliveredOrderResponse>(
+      `${this.adminBasePath}/delivered-orders?${params.toString()}`,
+    );
+  };
+
+  getDeliveredOrderById = (taskId: string): Promise<DeliveredOrderData> => {
+    return apiClient.get<DeliveredOrderData>(
+      `${this.adminBasePath}/delivered-orders/${taskId}`,
     );
   };
 }

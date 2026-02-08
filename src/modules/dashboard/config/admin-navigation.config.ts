@@ -3,9 +3,11 @@ import {
   Box,
   ClipboardList,
   Home,
+  Map,
   Settings,
   ShoppingCart,
   SquareMenu,
+  Truck,
   UserCog,
   Users,
 } from "lucide-react";
@@ -38,6 +40,18 @@ export const HEADER_CONFIG: Record<
     title: "Daily Kitchen View",
     description: "See the overall insights for the current day.",
   },
+  "/admin/delivery-board": {
+    title: "Delivery Board",
+    description: "Manage delivery tasks and assign riders.",
+  },
+  "/admin/route-optimizer": {
+    title: "Route Optimizer",
+    description: "Optimize delivery routes with map visualization.",
+  },
+  "/admin/rider-tracking": {
+    title: "Rider Tracking",
+    description: "Real-time location tracking of online riders.",
+  },
   "/admin/inventory/item-library": {
     title: "Item Library",
     description: "Create and Manage inventory items.",
@@ -53,6 +67,29 @@ export const HEADER_CONFIG: Record<
   "/admin/sales-report": {
     title: "Sales Report",
     description: "View reports.",
+  },
+  "/admin/customers": {
+    title: "Customers",
+    description: "Manage customer profiles and subscription information.",
+  },
+  "/admin/users": {
+    title: "Users",
+    description: "Manage user accounts and create one.",
+  },
+  "/admin/settings": {
+    title: "Settings",
+    description:
+      "Configure your application settings, business information, and delivery areas.",
+  },
+  "/admin/my-orders": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
+  },
+  "/admin/my-orders/cancellations/:requestId": {
+    title: "My Orders",
+    description:
+      "View delivered orders and manage subscription cancellation requests",
   },
 };
 
@@ -97,7 +134,32 @@ export const MAIN_ITEMS = [
         title: "My Orders",
         description: "Description",
         key: "my-orders",
-        url: "#",
+        url: "/admin/my-orders",
+      },
+    ],
+  },
+  {
+    title: "Delivery",
+    key: "delivery",
+    icon: Truck,
+    children: [
+      {
+        title: "Delivery Board",
+        description: "Manage delivery tasks",
+        key: "delivery-board",
+        url: "/admin/delivery-board",
+      },
+      {
+        title: "Route Optimizer",
+        description: "Optimize routes with map",
+        key: "route-optimizer",
+        url: "/admin/route-optimizer",
+      },
+      {
+        title: "Rider Tracking",
+        description: "Live rider locations",
+        key: "rider-tracking",
+        url: "/admin/rider-tracking",
       },
     ],
   },
@@ -121,17 +183,17 @@ export const MAIN_ITEMS = [
     ],
   },
   {
-    title: "Customer",
+    title: "Customers",
     description: "Description",
     key: "customer",
-    url: "#",
+    url: "/admin/customers",
     icon: Users,
   },
   {
     title: "Users",
     description: "Description",
     key: "users",
-    url: "#",
+    url: "/admin/users",
     icon: UserCog,
   },
   {
@@ -167,7 +229,7 @@ export const SECONDARY_ITEMS = [
     title: "Settings",
     description: "Description",
     key: "settings",
-    url: "#",
+    url: "/admin/settings",
     icon: Settings,
   },
 ];

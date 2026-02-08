@@ -74,6 +74,30 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
+              path: "delivery-board",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/DeliveryBoardPage")
+                ).default,
+              }),
+            },
+            {
+              path: "route-optimizer",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RouteOptimizerPage")
+                ).default,
+              }),
+            },
+            {
+              path: "rider-tracking",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RiderTrackingPage")
+                ).default,
+              }),
+            },
+            {
               path: "inventory/item-library",
               lazy: async () => ({
                 Component: (
@@ -102,6 +126,54 @@ export const adminRoutes: RouteObject = {
               lazy: async () => ({
                 Component: (
                   await import("@/modules/sales/pages/SalesReportPage")
+                ).default,
+              }),
+            },
+            {
+              path: "customers",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/user/pages/admin/CustomerPage")
+                ).default,
+              }),
+            },
+            {
+              path: "users",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/user/pages/admin/UsersPage")
+                ).default,
+              }),
+            },
+            {
+              path: "settings",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/user/pages/admin/AdminSettingsPage")
+                ).default,
+              }),
+            },
+            {
+              path: "my-orders",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/orders/pages/admin/AdminMyOrderPage")
+                ).default,
+              }),
+            },
+            {
+              path: "my-orders/delivered/:taskId",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/orders/pages/admin/DeliveredOrderDetailPage")
+                ).default,
+              }),
+            },
+            {
+              path: "my-orders/cancellations/:requestId",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/orders/pages/admin/CancellationRequestDetailPage")
                 ).default,
               }),
             },
