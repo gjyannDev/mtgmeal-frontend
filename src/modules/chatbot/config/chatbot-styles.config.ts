@@ -2,8 +2,8 @@ import type { Styles } from "react-chatbotify";
 
 export const chatbotStyles: Styles = {
   chatWindowStyle: {
-    height: "500px",
-    width: "400px",
+    height: "450px",
+    width: "350px",
     borderRadius: "12px",
   },
 

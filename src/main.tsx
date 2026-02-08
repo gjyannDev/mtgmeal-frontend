@@ -24,11 +24,16 @@ const TOAST_OFFSET = Number(import.meta.env.VITE_TOAST_OFFSET ?? 64);
 setNavigate(mainRouter.navigate);
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  <>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={mainRouter} />
+      {import.meta.env.NODE_ENV ? (
+        <StrictMode>
+          <RouterProvider router={mainRouter} />
+        </StrictMode>
+      ) : (
+        <RouterProvider router={mainRouter} />
+      )}
       <Toaster position={TOAST_POSITION} offset={TOAST_OFFSET} richColors />
-      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>
-  </StrictMode>,
+  </>,
 );

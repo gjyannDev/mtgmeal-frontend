@@ -9,9 +9,8 @@ export const chatbotSettings: Settings = {
     embedded: false,
   },
 
-  // Configure the floating chat button
   chatButton: {
-    icon: MessageCircle, // Meal icon for MTG Meal
+    icon: MessageCircle,
   },
 
   chatWindow: {
@@ -19,8 +18,8 @@ export const chatbotSettings: Settings = {
   },
 
   header: {
-    title: "MTG Meal Support",
-    avatar: undefined,
+    title: "BotMeal",
+    avatar: "/src/assets/images/chef-bot.png",
   },
 
   chatHistory: {
