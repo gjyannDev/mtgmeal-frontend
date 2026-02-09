@@ -49,14 +49,13 @@ export default function StorePickUpTab() {
   const deliveryArea = watchFilter("deliveryArea");
   const deliveryWindow = watchFilter("deliveryWindow");
 
-  const { data: storePickUpOrdersData, isLoading: isLoadingGrouped } =
-    useGetUnassignedPickUpOrdersTable({
-      deliveryDate: kitchenDate,
-      deliveryArea,
-      deliveryWindow,
-      pageIndex,
-      pageSize,
-    });
+  const { data: storePickUpOrdersData } = useGetUnassignedPickUpOrdersTable({
+    deliveryDate: kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { mutate: markAsPickup } = useMarkMultipleOrdersAsPickedUp();
 

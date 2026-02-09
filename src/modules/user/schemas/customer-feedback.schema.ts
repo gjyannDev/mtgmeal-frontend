@@ -8,7 +8,7 @@ export const createFeedbackSchema = z.object({
     .max(100, "Name must be less than 100 characters"),
   email: z.string().email("Please enter a valid email address"),
   category: z.nativeEnum(FeedbackCategory, {
-    errorMap: () => ({ message: "Please select a category" }),
+    error: "Please select a category",
   }),
   message: z
     .string()

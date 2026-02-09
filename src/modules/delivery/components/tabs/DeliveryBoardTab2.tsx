@@ -67,14 +67,13 @@ export default function DeliveryBoardTab2() {
   const deliveryWindow = watchFilter("deliveryWindow");
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: unassignedOrdersData, isLoading: isLoadingGrouped } =
-    useGetUnassignedOrdersList({
-      deliveryDate: kitchenDate,
-      deliveryArea,
-      deliveryWindow,
-      pageIndex,
-      pageSize,
-    });
+  const { data: unassignedOrdersData } = useGetUnassignedOrdersList({
+    deliveryDate: kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
   const { data: riderOptions } = useGetAvailableRidersOptions({
     deliveryArea,
     deliveryWindow,

@@ -31,7 +31,7 @@ import { notificationKeys } from "@/modules/notifications/queries/notification.k
 
 export default function NotificationPage() {
   const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
   const queryClient = useQueryClient();
 
   const form = useForm<NotificationFiltlerFormValues>({

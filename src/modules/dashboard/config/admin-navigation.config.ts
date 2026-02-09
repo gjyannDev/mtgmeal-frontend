@@ -3,7 +3,6 @@ import {
   Box,
   ClipboardList,
   Home,
-  Map,
   Settings,
   ShoppingCart,
   SquareMenu,

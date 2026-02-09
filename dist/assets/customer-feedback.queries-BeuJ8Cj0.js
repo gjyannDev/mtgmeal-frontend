@@ -1,0 +1,11 @@
+import{c as i,k as n,f as c,l as o}from"./index-DvXmHAVD.js";import{u as d}from"./useMutation-CqI2WnY0.js";/**
+ * @license lucide-react v0.553.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const y=[["path",{d:"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",key:"132q7q"}],["rect",{x:"2",y:"4",width:"20",height:"16",rx:"2",key:"izxlao"}]],h=i("mail",y);/**
+ * @license lucide-react v0.553.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const g=[["path",{d:"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",key:"18887p"}]],k=i("message-square",g),F={New:"new",Read:"read",Resolved:"resolved"},q={General:"general",Support:"support",Complaint:"complaint",Suggestion:"suggestion",Other:"other"};class b{basePath="/customer-feedback";getAllFeedbacks=async e=>{const a=new URLSearchParams;e?.status&&a.append("status",e.status),e?.category&&a.append("category",e.category),e?.pageIndex!==void 0&&a.append("pageIndex",String(e.pageIndex)),e?.pageSize&&a.append("pageSize",String(e.pageSize));const u=a.toString(),l=u?`${this.basePath}?${u}`:this.basePath;return n.get(l)};getFeedbackById=async e=>n.get(`${this.basePath}/${e}`);createFeedback=async e=>n.post(this.basePath,e);updateFeedbackStatus=async(e,a)=>n.patch(`${this.basePath}/${e}/status`,a);getCustomerStats=async()=>n.get(`${this.basePath}/stats`)}const r=new b,s={all:["customer-feedback"],lists:()=>[...s.all,"list"],list:t=>[...s.lists(),t],detail:t=>[...s.all,"detail",t],stats:()=>[...s.all,"stats"]},C=t=>o({queryKey:s.list(t),queryFn:()=>r.getAllFeedbacks(t)}),m=()=>o({queryKey:s.stats(),queryFn:r.getCustomerStats}),f=()=>{const t=c();return d({mutationFn:r.createFeedback,onSuccess:()=>{t.invalidateQueries({queryKey:s.lists()}),t.invalidateQueries({queryKey:s.stats()})}})},v=()=>{const t=c();return d({mutationFn:({id:e,payload:a})=>r.updateFeedbackStatus(e,a),onSuccess:e=>{t.invalidateQueries({queryKey:s.lists()}),t.invalidateQueries({queryKey:s.detail(e._id)})}})};export{F,h as M,C as a,v as b,k as c,q as d,f as e,m as u};

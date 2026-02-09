@@ -12,7 +12,7 @@ vi.mock("../../../assets/images/email-read.svg", () => ({
 // Correct mock path for React Query hook
 const mockUseVerifyEmail = vi.fn();
 vi.mock("../../../modules/auth/hooks/auth.hooks", () => ({
-  useVerifyEmail: (...args) => mockUseVerifyEmail(...args),
+  useVerifyEmail: (...args: unknown[]) => mockUseVerifyEmail(...args),
 }));
 
 // Renderer with Router + QueryClientProvider
@@ -25,7 +25,7 @@ function renderWithProviders(ui: React.ReactNode, initialEntries: string[]) {
           <Route path="/verify/:code?" element={ui} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -34,7 +34,9 @@ describe("VerifyEmailPage", () => {
     mockUseVerifyEmail.mockReturnValue({ isSuccess: true, isError: false });
 
     renderWithProviders(<VerifyEmailPage />, ["/verify/123"]);
-    expect(screen.getByText(/email successfully verified/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/email successfully verified/i),
+    ).toBeInTheDocument();
   });
 
   test("shows invalid link message when verification fails", () => {
@@ -43,7 +45,7 @@ describe("VerifyEmailPage", () => {
     renderWithProviders(<VerifyEmailPage />, ["/verify/bad"]);
     expect(screen.getByText(/invalid link/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/the link is either invalid or expired/i)
+      screen.getByText(/the link is either invalid or expired/i),
     ).toBeInTheDocument();
   });
 
