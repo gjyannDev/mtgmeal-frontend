@@ -31,7 +31,7 @@ export default function WeeklyMenuPage() {
               <img
                 src={ImageTwo}
                 alt="ImageTwo"
-                className="w-full h-200 md:w-[340px] md:h-[320px] lg:w-[432px] lg:h-[400px] xl:w-[656px] xl:h-[580px]"
+                className="w-full h-200 pointer-events-none md:w-[340px] md:h-[320px] lg:w-[432px] lg:h-[400px] xl:w-[656px] xl:h-[580px]"
               />
             </div>
             <div className="flex flex-row justify-between md:flex-col xl:gap-48">
@@ -75,7 +75,7 @@ export default function WeeklyMenuPage() {
               <img
                 src={ImageThree}
                 alt="ImageThree"
-                className="w-full h-200 md:w-[532px] md:h-[320px] lg:w-[696px] lg:h-[432px] xl:w-[956px] xl:h-[564px]"
+                className="w-full h-200 pointer-events-nonemd:w-[532px] md:h-[320px] lg:w-[696px] lg:h-[432px] xl:w-[956px] xl:h-[564px]"
               />
             </div>
             <div className="flex flex-col gap-12 md:gap-20 lg:gap-28 xl:gap-40">
@@ -135,7 +135,7 @@ export default function WeeklyMenuPage() {
             <img
               src={ImageFour}
               alt="ImageFour"
-              className="absolute w-212 h-180 rounded-lg md:w-200 md:h-240 lg:w-[312px] lg:h-[380px] xl:w-[480px]"
+              className="absolute w-212 h-180 rounded-lg pointer-events-none md:w-200 md:h-240 lg:w-[312px] lg:h-[380px] xl:w-[480px]"
             />
           </div>
           <div className="my-88 bg-red-primary w-full h-[364px] rounded-xl md:h-[364px] lg:my-140 lg:h-[468px] xl:h-[540px]">

@@ -10,7 +10,7 @@ export default function ChooseUsCardsThree() {
             <img
               src={CardThree}
               alt="CardThree"
-              className="w-full h-88 object-contain rounded-lg lg:h-124"
+              className="w-full h-88 object-contain rounded-lg pointer-events-none lg:h-124"
             />
           </CardContent>
         </Card>

@@ -51,7 +51,7 @@ export default function HomePage() {
             <img
               src={HeroSectionImage}
               alt="Home Hero"
-              className="w-full h-156 object-cover md:h-[388px] lg:h-[532px] lg:object-contain"
+              className="w-full h-192 object-cover pointer-events-none md:h-[388px] lg:h-[532px] lg:object-contain"
             />
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function HomePage() {
               <img
                 src={MealPlanHighlightsImage}
                 alt="Home Hero"
-                className="w-full h-156 object-cover rounded-xl md:h-[332px]"
+                className="w-full h-156 object-cover pointer-events-none rounded-xl md:h-[332px]"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function HomePage() {
               <img
                 src={MealPlanHighlightsImage}
                 alt="Home Hero"
-                className="lg:rounded-xl lg:max-w-md"
+                className="pointer-events-none lg:rounded-xl lg:max-w-md"
               />
             </div>
           </div>
@@ -164,21 +164,21 @@ export default function HomePage() {
             <img
               src={ArrowOneImage}
               alt="Arrow One"
-              className="lg:rotate-x-368 lg:rotate-y-20 lg:-rotate-z-10 lg:w-xs lg:h-172"
+              className="pointer-events-none lg:rotate-x-368 lg:rotate-y-20 lg:-rotate-z-10 lg:w-xs lg:h-172"
             />
           </div>
           <div className="lg:absolute lg:right-[432px] lg:-bottom-[372px]">
             <img
               src={ArrowTwoImage}
               alt="Arrow Two"
-              className="lg:rotate-x-336 lg:-rotate-z-8 lg:w-68"
+              className="pointer-events-none lg:rotate-x-336 lg:-rotate-z-8 lg:w-68"
             />
           </div>
           <div className="lg:absolute lg:right-112 lg:top-32">
             <img
               src={ArrowThreeImage}
               alt="Arrow Three"
-              className="lg:h-132 lg:rotate-x-356 lg:rotate-y-25 lg:w-[324px] lg:rotate-z-8"
+              className="pointer-events-none lg:h-132 lg:rotate-x-356 lg:rotate-y-25 lg:w-[324px] lg:rotate-z-8"
             />
           </div>
         </div>
@@ -239,13 +239,13 @@ export default function HomePage() {
         </div>
         <div className="hidden lg:flex justify-center gap-[340px] -mt-[320px]">
           <div className="">
-            <img src={PhotoOneImg} alt="" className="h-[368px] rounded-2xl lg:-rotate-z-10" />
+            <img src={PhotoOneImg} alt="" className="pointer-events-none h-[368px] rounded-2xl lg:-rotate-z-10" />
           </div>
           <div className="hidden lg:flex">
             <img
               src={PhotoTwoImg}
               alt=""
-              className="h-[368px] w-[268px] rounded-2xl lg:rotate-z-10"
+              className="pointer-events-none h-[368px] w-[268px] rounded-2xl lg:rotate-z-10"
             />
           </div>
         </div>

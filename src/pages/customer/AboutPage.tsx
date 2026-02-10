@@ -6,7 +6,7 @@ export default function AboutPage() {
   return (
     <main className="">
       <section
-        className="main-container bg-cover bg-center w-full h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px]"
+        className="main-container bg-cover bg-center w-full h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px] "
         style={{ backgroundImage: `url(${AboutImageOne})` }}
       >
         <div className="pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256">
@@ -34,7 +34,7 @@ export default function AboutPage() {
             <img
               src={AboutImageTwo}
               alt="AboutImageTwo"
-              className="w-full md:w-[340px] lg:w-[544px] xl:w-[700px] object-cover"
+              className="w-full pointer-events-none md:w-[340px] lg:w-[544px] xl:w-[700px] object-cover"
             />
           </div>
           <div className="flex flex-col gap-4 lg:gap-8">

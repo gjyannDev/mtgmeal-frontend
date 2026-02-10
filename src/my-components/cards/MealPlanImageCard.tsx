@@ -40,7 +40,7 @@ export default function MealPlanImageCard() {
                       <img
                         src={item.src}
                         alt={item.alt}
-                        className="w-full h-auto object-contain"
+                        className="w-full h-auto object-contain pointer-events-none"
                       />
                     </div>
                   </CardContent>

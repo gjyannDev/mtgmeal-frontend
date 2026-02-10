@@ -48,7 +48,7 @@ export default function CustomerReviewCard() {
                 >
                   <div className="py-24 flex flex-col gap-4 items-center justify-between text-center md:py-32 lg:flex-row lg:justify-around lg:space-x-20">
                     <Avatar className="size-112 md:size-156 lg:size-256">
-                      <AvatarImage src={value.avatarIcon} />
+                      <AvatarImage src={value.avatarIcon} className="pointer-events-none" />
                       <AvatarFallback>CN</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col gap-24 md:gap-8 lg:grid lg:grid-rows-[4rem_auto] lg:items-start lg:text-start">

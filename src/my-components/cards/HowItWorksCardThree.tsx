@@ -12,7 +12,7 @@ export default function HowItWorksCardThree() {
                 <img
                   src={DeliveryDate}
                   alt="Delivery Date"
-                  className="w-full h-40 object-contain md:h-68 lg:h-76"
+                  className="w-full h-40 object-contain pointer-events-none md:h-68 lg:h-76"
                 />
               </div>
               <div className="flex flex-col lg:gap-8">

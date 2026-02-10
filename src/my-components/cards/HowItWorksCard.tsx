@@ -12,7 +12,7 @@ export default function HowItWorksCard() {
                 <img
                   src={Goals}
                   alt="Goals"
-                  className="w-full h-40 object-contain md:h-56 lg:h-72"
+                  className="w-full h-40 object-contain pointer-events-none md:h-56 lg:h-72"
                 />
               </div>
               <div className="flex flex-col lg:gap-8">

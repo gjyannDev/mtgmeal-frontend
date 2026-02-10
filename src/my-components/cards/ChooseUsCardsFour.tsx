@@ -21,7 +21,7 @@ export default function ChooseUsCardsFour() {
             <img
               src={CardFour}
               alt="CardFour"
-              className="w-68 h-68 object-contain md:w-100 lg:w-120 lg:h-120"
+              className="w-68 h-68 object-contain pointer-events-none md:w-100 lg:w-120 lg:h-120"
             />
           </div>
         </CardContent>

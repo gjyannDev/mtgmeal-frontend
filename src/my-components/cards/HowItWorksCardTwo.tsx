@@ -12,7 +12,7 @@ export default function HowItWorksCardTwo() {
                 <img
                   src={Nutrition}
                   alt="Nutrition"
-                  className="w-full h-40 object-contain md:h-64 lg:h-76"
+                  className="w-full h-40 object-contain pointer-events-none md:h-64 lg:h-76"
                 />
               </div>
               <div className="flex flex-col lg:gap-8">
