@@ -1,1 +1,0 @@
-import{p as c}from"./middleware-BFCXRDQO.js";import{c as o}from"./react-Bvbsum1G.js";const l=o(c(e=>({currentMealPlanSelection:[],setMealPlanSelection:t=>e({currentMealPlanSelection:t}),clearSelection:()=>e({currentMealPlanSelection:[]})}),{name:"checkout-storage"}));export{l as u};

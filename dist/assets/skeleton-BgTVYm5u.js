@@ -1,1 +1,0 @@
-import{j as t,d as n}from"./index-DvXmHAVD.js";function a({className:e,...s}){return t.jsxDEV("div",{"data-slot":"skeleton",className:n("bg-accent animate-pulse rounded-md",e),...s},void 0,!1,{fileName:"C:/Users/Ghian/github-repository/mtgmeal-frontend/src/components/ui/skeleton.tsx",lineNumber:5,columnNumber:5},this)}export{a as S};
