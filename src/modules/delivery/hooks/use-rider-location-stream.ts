@@ -28,7 +28,7 @@ export function useRiderLocationStream() {
       // Get base URL from environment
       const baseUrl =
         import.meta.env.VITE_API_URL || "http://localhost:3000/notifications";
-      const url = `${baseUrl}/notifications/stream`;
+      const url = `${baseUrl}/api/notifications/stream`;
 
       console.log("🔌 Connecting to SSE for rider locations:", url);
 

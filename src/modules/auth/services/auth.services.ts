@@ -13,7 +13,7 @@ import type { UserReturnedData } from "@/modules/user/types/user.types";
 export const userSignIn = async ({ email, password }: SignInParams) => {
   const params = { email, password };
   return apiClient.post<UserReturnedData, typeof params>(
-    "/auth/signin",
+    "/api/auth/signin",
     params,
   );
 };
@@ -29,18 +29,18 @@ export const customerSignUp = async ({
     confirmPassword: confirmPassword,
   };
 
-  return apiClient.post<unknown, typeof params>("/auth/signup", params);
+  return apiClient.post<unknown, typeof params>("/api/auth/signup", params);
 };
 
 export const verifyEmail = async (verificationCode: string) => {
   return apiClient.get<UserReturnedData>(
-    `/auth/email/verify/${verificationCode}`,
+    `/api/auth/email/verify/${verificationCode}`,
   );
 };
 
 export const sendPasswordResetEmail = async (email: string) => {
   return apiClient.post<{ emailSent: boolean }, { email: string }>(
-    "/auth/password/forgot",
+    "/api/auth/password/forgot",
     { email },
   );
 };
@@ -55,19 +55,19 @@ export const resetPassword = async ({
   };
 
   return apiClient.post<{ reset: boolean }, typeof params>(
-    "/auth/password/reset",
+    "/api/auth/password/reset",
     params,
   );
 };
 
 export const signOut = async () => {
-  return apiClient.get<{ loggedOut: boolean }>("/auth/logout");
+  return apiClient.get<{ loggedOut: boolean }>("/api/auth/logout");
 };
 
 export const adminSignIn = async ({ email, password }: SignInParams) => {
   const params = { email, password };
   return apiClient.post<UserReturnedData, typeof params>(
-    "/auth/admin/signin",
+    "/api/auth/admin/signin",
     params,
   );
 };
@@ -78,7 +78,7 @@ export const resetPasswordByUserId = async ({
 }: ResetPasswordByUserIdParams) => {
   const body = { password };
   return apiClient.patch<{ reset: boolean }, typeof body>(
-    `/auth/password/reset/${userId}`,
+    `/api/auth/password/reset/${userId}`,
     body,
   );
 };
@@ -90,7 +90,7 @@ export const changePasswordSelfService = async ({
 }: ChangePasswordSelfServiceParams) => {
   const body = { currentPassword, newPassword };
   return apiClient.patch<{ reset: boolean }, typeof body>(
-    `/auth/password/change/${userId}`,
+    `/api/auth/password/change/${userId}`,
     body,
   );
 };

@@ -11,8 +11,9 @@ import type {
 import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
 
 export class MealPlanService {
-  private readonly mealPlanCategoryBasePath = "/meal-plan/meal-plan-categories";
-  private readonly weeklyMenuBasePath = "/meal-plan/weekly-menu";
+  private readonly mealPlanCategoryBasePath =
+    "/api/meal-plan/meal-plan-categories";
+  private readonly weeklyMenuBasePath = "/api/meal-plan/weekly-menu";
 
   uploadThumbnails = async (formData: FormData) => {
     const res = await api.post("/api/uploads/thumbnails", formData, {
@@ -27,35 +28,35 @@ export class MealPlanService {
   createMealPlanCategory = async (data: CreateMealPlanCategoryDto) => {
     return apiClient.post<MealPlanCategoryReturnedData>(
       `${this.mealPlanCategoryBasePath}/create`,
-      data
+      data,
     );
   };
 
   getAllMealPlanCategory = async () => {
     return apiClient.get<MealPlanCategoryReturnedData[]>(
-      `${this.mealPlanCategoryBasePath}/get-all`
+      `${this.mealPlanCategoryBasePath}/get-all`,
     );
   };
 
   getMealPlanCategoryById = async (
-    id: string
+    id: string,
   ): Promise<MealPlanCategoryReturnedData> => {
     return apiClient.get<MealPlanCategoryReturnedData>(
-      `${this.mealPlanCategoryBasePath}/${id}`
+      `${this.mealPlanCategoryBasePath}/${id}`,
     );
   };
 
   getAllMealPlanCategoryOptions =
     async (): Promise<MealPlanCategoryOptionsReturnedData> => {
       return apiClient.get<MealPlanCategoryOptionsReturnedData>(
-        `${this.mealPlanCategoryBasePath}/get-options`
+        `${this.mealPlanCategoryBasePath}/get-options`,
       );
     };
 
   createWeeklyMenuService = async (data: CreateWeeklyMenuDto) => {
     return apiClient.post<WeeklyMenuReturnedData>(
       `${this.weeklyMenuBasePath}`,
-      data
+      data,
     );
   };
 
@@ -69,7 +70,7 @@ export class MealPlanService {
     if (pageSize) params.append("pageSize", String(pageSize));
 
     return apiClient.get<PaginatedWeeklyMenuResponse>(
-      `${this.weeklyMenuBasePath}/menus?${params.toString()}`
+      `${this.weeklyMenuBasePath}/menus?${params.toString()}`,
     );
   };
 }

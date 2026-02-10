@@ -15,8 +15,8 @@ import type {
 import { apiClient } from "@/app/api/api.client";
 
 export class OrderService {
-  private readonly orderBasePath = "/order";
-  private readonly adminBasePath = "/admin/orders";
+  private readonly orderBasePath = "/api/order";
+  private readonly adminBasePath = "/api/admin/orders";
 
   getDKVOrdersTableData = async ({
     kitchenDate,

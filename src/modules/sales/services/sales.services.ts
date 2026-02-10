@@ -7,7 +7,7 @@ import type {
 import { apiClient } from "@/app/api/api.client";
 
 export class SalesService {
-  private readonly salesPath = "/sales";
+  private readonly salesPath = "/api/sales";
 
   getSalesAnalytics = async ({
     period,

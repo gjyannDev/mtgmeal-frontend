@@ -33,7 +33,7 @@ import type {
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
-  private readonly basePath = "/delivery-board";
+  private readonly basePath = "/api/delivery-board";
 
   // ============ Unassigned Orders ============
 
@@ -266,7 +266,7 @@ export class DeliveryBoardService {
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
 
     return apiClient.post<GenerateLabelsResponse>(
-      `/delivery-labels/generate?${params.toString()}`,
+      `/api/delivery-labels/generate?${params.toString()}`,
       {},
     );
   };
@@ -282,7 +282,7 @@ export class DeliveryBoardService {
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
 
     const response = await fetch(
-      `${apiClient.defaults.baseURL}/delivery-labels/download?${params.toString()}`,
+      `${apiClient.defaults.baseURL}/api/delivery-labels/download?${params.toString()}`,
       {
         method: "GET",
         headers: apiClient.defaults.headers.common as Record<string, string>,
@@ -306,13 +306,13 @@ export class DeliveryBoardService {
 
   getDeliveryByToken = async (token: string) => {
     return apiClient.get<DeliveryByTokenResponse>(
-      `/delivery-labels/scan/${token}`,
+      `/api/delivery-labels/scan/${token}`,
     );
   };
 
   updateStatusViaQr = async (token: string, body: UpdateStatusViaQrBody) => {
     return apiClient.patch<DeliveryTask>(
-      `/delivery-labels/scan/${token}/status`,
+      `/api/delivery-labels/scan/${token}/status`,
       body,
     );
   };

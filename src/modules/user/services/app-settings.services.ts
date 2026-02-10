@@ -10,7 +10,7 @@ import type {
 } from "../types/app-settings.types";
 
 class AppSettingsService {
-  private readonly basePath = "/app-settings";
+  private readonly basePath = "/api/app-settings";
 
   // ==================== APP SETTINGS ====================
 
