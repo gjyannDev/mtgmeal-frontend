@@ -206,9 +206,12 @@ export class InventoryService {
     );
   };
 
-  getMealOptionsService = async (): Promise<MealOptionsReturnedData[]> => {
+  getMealOptionsService = async (
+    slot?: string,
+  ): Promise<MealOptionsReturnedData[]> => {
     return apiClient.get<MealOptionsReturnedData[]>(
       `${this.mealBasepath}/get-options`,
+      { params: slot ? { slot } : undefined },
     );
   };
 

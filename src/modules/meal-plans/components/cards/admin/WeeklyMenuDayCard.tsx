@@ -12,7 +12,7 @@ import type { WeeklyMenuFormValues } from "@/modules/meal-plans/meal-plans.schem
 import type { WeeklyMenuCardProps } from "@/modules/meal-plans/types/meal.plan.types";
 import { format } from "date-fns";
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 const SLOT_LABEL: Record<
@@ -30,8 +30,48 @@ export default function WeeklyMenuDayCard({
   date,
   dayIndex,
 }: WeeklyMenuCardProps) {
-  const { control } = useFormContext<WeeklyMenuFormValues>();
+  const { control, getValues, setValue } =
+    useFormContext<WeeklyMenuFormValues>();
   const [open, setOpen] = useState(false);
+
+  const savedSlotsRef = useRef<WeeklyMenuFormValues["days"][number]["slots"]>(
+    [],
+  );
+  const committedSlotsRef = useRef<
+    WeeklyMenuFormValues["days"][number]["slots"] | null
+  >(null);
+  const hasOpenedRef = useRef(false);
+
+  // Snapshot on open, restore/commit on close
+  useEffect(() => {
+    if (open) {
+      hasOpenedRef.current = true;
+      savedSlotsRef.current = structuredClone(
+        getValues(`days.${dayIndex}.slots`) ?? [],
+      );
+      committedSlotsRef.current = null;
+    } else if (hasOpenedRef.current) {
+      hasOpenedRef.current = false;
+      // Re-apply the correct slot data after useFieldArray unmounts
+      const slotsToApply =
+        committedSlotsRef.current !== null
+          ? committedSlotsRef.current
+          : savedSlotsRef.current;
+      setValue(`days.${dayIndex}.slots`, slotsToApply);
+    }
+  }, [open, dayIndex, getValues, setValue]);
+
+  const handleDone = () => {
+    committedSlotsRef.current = structuredClone(
+      getValues(`days.${dayIndex}.slots`) ?? [],
+    );
+    setOpen(false);
+  };
+
+  const handleCancel = () => {
+    // committedSlotsRef stays null → effect restores savedSlotsRef
+    setOpen(false);
+  };
 
   const fieldSlots =
     useWatch({
@@ -76,7 +116,8 @@ export default function WeeklyMenuDayCard({
               <div className="ml-1.5">
                 <AddWeeklyMenuSheet
                   mode="create"
-                  onClose={() => setOpen(false)}
+                  onDone={handleDone}
+                  onCancel={handleCancel}
                   dayIndex={dayIndex}
                 />
               </div>

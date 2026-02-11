@@ -69,8 +69,6 @@ export default function WeeklyMenuForm({
   const handleOnSubmit = (data: WeeklyMenuFormValues) => {
     const dto = WeeklyMenuSchema.parse(data);
     onSubmit(dto);
-
-    navigate("/admin/weekly-menu-builder");
   };
 
   const handleDateRange = (range?: DateRange) => {

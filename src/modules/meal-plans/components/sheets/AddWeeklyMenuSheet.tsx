@@ -2,12 +2,11 @@ import type { WeeklyMenuFormValues } from "@/modules/meal-plans/meal-plans.schem
 import type { EditAddWeeklyMenuProps } from "@/modules/meal-plans/types/meal.plan.types";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { SelectField } from "@/my-components/form/SelectField";
-import { useGetMealOptions } from "@/modules/inventory/queries/inventory.queries";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { toast } from "sonner";
 import type React from "react";
+import { SlotRow } from "@/modules/meal-plans/components/form/SlotRowForm";
 
 const TOAST_OPTS = {
   position: "bottom-left" as const,
@@ -17,20 +16,12 @@ const TOAST_OPTS = {
 
 export default function AddWeeklyMenuSheet({
   dayIndex,
-  onClose,
+  onDone,
+  onCancel,
 }: EditAddWeeklyMenuProps) {
-  const slotOptions = [
-    { value: "breakfast", label: "Breakfast" },
-    { value: "snack", label: "Snack" },
-    { value: "meal1", label: "Meal One" },
-    { value: "meal2", label: "Meal Two" },
-    { value: "meal3", label: "Meal Three" },
-  ];
-
   const {
     control,
     formState: { errors },
-    resetField,
     trigger,
   } = useFormContext<WeeklyMenuFormValues>();
 
@@ -43,8 +34,6 @@ export default function AddWeeklyMenuSheet({
     name: `days.${dayIndex}.slots`,
   });
 
-  const { data: mealOptions } = useGetMealOptions();
-
   const handleAddSlots = () => {
     if (slotField.length > 4) {
       toast.error("Slot capacity maxed", TOAST_OPTS);
@@ -55,13 +44,7 @@ export default function AddWeeklyMenuSheet({
   };
 
   const handleCancel = () => {
-    slotField.forEach((_, index) => {
-      resetField(`days.${dayIndex}.slots.${index}.slot`);
-      resetField(`days.${dayIndex}.slots.${index}.mealId`);
-    });
-    removeSlot();
-
-    onClose();
+    onCancel();
   };
 
   const handleDone = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -82,7 +65,7 @@ export default function AddWeeklyMenuSheet({
       return;
     }
 
-    onClose();
+    onDone();
   };
 
   return (
@@ -104,37 +87,14 @@ export default function AddWeeklyMenuSheet({
         )}
 
         {slotField.map((slot, index) => (
-          <div key={slot.id} className="flex flex-row gap-12 items-end">
-            <SelectField
-              name={`days.${dayIndex}.slots.${index}.slot`}
-              label="Slot"
-              control={control}
-              placeholder="Select slot"
-              options={slotOptions}
-              width="w-full"
-              error={errors.days?.[dayIndex]?.slots?.[index]?.slot?.message}
-            />
-
-            <SelectField
-              name={`days.${dayIndex}.slots.${index}.mealId`}
-              label="Meal"
-              control={control}
-              placeholder="Select meal"
-              options={mealOptions ?? []}
-              width="w-full"
-              error={errors.mealPlanId?.message}
-              isClearable
-            />
-
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => removeSlot(index)}
-            >
-              <Trash2Icon />
-            </Button>
-          </div>
+          <SlotRow
+            key={slot.id}
+            dayIndex={dayIndex}
+            slotIndex={index}
+            control={control}
+            errors={errors}
+            onRemove={() => removeSlot(index)}
+          />
         ))}
       </FieldGroup>
       <FieldGroup className="flex flex-row gap-12">

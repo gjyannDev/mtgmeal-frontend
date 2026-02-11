@@ -95,8 +95,8 @@ export type WeeklyMenuCardProps = {
 export type EditAddWeeklyMenuProps = {
   dayIndex: number;
   mode: string;
-  onClose: () => void;
-  // initialData?:
+  onDone: () => void;
+  onCancel: () => void;
 };
 
 export type WeeklyMenuTableFilterValue = {

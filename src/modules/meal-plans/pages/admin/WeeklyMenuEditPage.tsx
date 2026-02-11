@@ -6,6 +6,7 @@ import {
   useGetWeeklyMenuById,
 } from "@/modules/meal-plans/queries/meal.plan.queries";
 import { transformWeeklyMenuToFormValues } from "@/modules/meal-plans/utils/meal.plan.utils";
+import { navigate } from "@/lib/navigation";
 import { useParams } from "react-router-dom";
 
 export default function WeeklyMenuEditPage() {
@@ -13,6 +14,7 @@ export default function WeeklyMenuEditPage() {
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Weekly Menu",
+    onClose: () => navigate("/admin/weekly-menu-builder"),
   });
 
   const { data: weeklyMenu, isLoading } = useGetWeeklyMenuById(id ?? "");
