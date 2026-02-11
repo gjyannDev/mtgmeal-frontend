@@ -16,19 +16,18 @@ export const mealPlanKeys = {
   },
 
   weeklyMenu: {
-    all: () => [...mealPlanKeys.all, "category"] as const,
+    all: () => [...mealPlanKeys.all, "weekly-menu"] as const,
 
-    lists: () => [...mealPlanKeys.mealPlanCategory.all(), "list"] as const,
+    lists: () => [...mealPlanKeys.weeklyMenu.all(), "list"] as const,
 
     tableList: (filters?: { pageIndex?: number; pageSize?: number }) =>
       [...mealPlanKeys.weeklyMenu.list(), filters] as const,
 
     list: (filters?: unknown) =>
-      [...mealPlanKeys.mealPlanCategory.lists(), filters] as const,
+      [...mealPlanKeys.weeklyMenu.lists(), filters] as const,
 
-    details: () => [...mealPlanKeys.mealPlanCategory.all(), "detail"] as const,
+    details: () => [...mealPlanKeys.weeklyMenu.all(), "detail"] as const,
 
-    detail: (id: string) =>
-      [...mealPlanKeys.mealPlanCategory.details(), id] as const,
+    detail: (id: string) => [...mealPlanKeys.weeklyMenu.details(), id] as const,
   },
 };

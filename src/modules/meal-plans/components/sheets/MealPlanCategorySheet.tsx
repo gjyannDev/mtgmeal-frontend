@@ -2,34 +2,46 @@ import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import {
   MealPlanCategorySchema,
   type MealPlanCategoryFormValues,
 } from "../../meal-plans.schema";
-import { useCreateMealPlanCategory } from "../../queries/meal.plan.queries";
+import {
+  useCreateMealPlanCategory,
+  useUpdateMealPlanCategory,
+} from "../../queries/meal.plan.queries";
 import type { MealPlanCategorySheetParams } from "../../types/meal.plan.types";
 import CategoryDetailsStep from "../steps/CategoryDetailsStep";
 import CategoryOptionsStep from "../steps/CategoryOptionsStep";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { transformMealPlanCategoryToFormValues } from "../../utils/meal.plan.utils";
 
 const steps = ["Category Details", "Calorie & Pricing"];
 
 export default function MealPlanCategorySheet({
+  mode = "create",
+  initialData,
   onClose,
 }: MealPlanCategorySheetParams) {
   const [step, setStep] = useState(0);
   const isLastStep = step === steps.length - 1;
+  const isUpdateMode = mode === "update";
+
+  const defaultValues: MealPlanCategoryFormValues =
+    isUpdateMode && initialData
+      ? transformMealPlanCategoryToFormValues(initialData)
+      : {
+          mealPlanName: "",
+          status: "active",
+          description: "",
+          thumbnailImages: [],
+          dayBundles: [],
+          options: [],
+        };
 
   const form = useForm<MealPlanCategoryFormValues>({
     resolver: zodResolver(MealPlanCategorySchema),
-    defaultValues: {
-      mealPlanName: "",
-      status: "active",
-      description: "",
-      thumbnailImages: [],
-      dayBundles: [],
-      options: [],
-    },
+    defaultValues,
     shouldUnregister: false,
   });
 
@@ -39,28 +51,32 @@ export default function MealPlanCategorySheet({
     trigger,
   } = form;
 
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Meal Plan Category",
+    onClose,
+  });
+
   const { mutate: createMealPlan, isPending: isCreatingMealPlan } =
     useCreateMealPlanCategory();
+
+  const { mutate: updateMealPlan, isPending: isUpdatingMealPlan } =
+    useUpdateMealPlanCategory();
+
+  const isMutating = isCreatingMealPlan || isUpdatingMealPlan;
 
   const handleBack = () => {
     setStep((prev) => Math.max(prev - 1, 0));
   };
 
   const handleOnSubmit = (data: MealPlanCategoryFormValues) => {
-    createMealPlan(data, {
-      onSuccess: async () => {
-        toast.success("Meal Plan Created", {
-          description: `${data.mealPlanName} has been successfully added to your meal plan catalog.`,
-        });
-        onClose();
-      },
-      onError: () => {
-        toast.error("Creation Failed", {
-          description:
-            "The meal plan could not be created. Please try again or check the required fields.",
-        });
-      },
-    });
+    if (isUpdateMode && initialData?._id) {
+      updateMealPlan(
+        { id: initialData._id, values: data },
+        buildCallbacks("update", data.mealPlanName),
+      );
+    } else {
+      createMealPlan(data, buildCallbacks("create", data.mealPlanName));
+    }
   };
 
   const handleNext = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -102,7 +118,13 @@ export default function MealPlanCategorySheet({
 
         <div className="flex justify-end items-center gap-2 font-body">
           {step === 0 ? (
-            <Button type="button" data-testid="meal-plan-card-cancel-btn" variant="outline" size="sm" onClick={onClose}>
+            <Button
+              type="button"
+              data-testid="meal-plan-card-cancel-btn"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+            >
               Cancel
             </Button>
           ) : (
@@ -123,9 +145,13 @@ export default function MealPlanCategorySheet({
               type="submit"
               data-testid="meal-plan-card-create-category-btn"
               size="sm"
-              disabled={isSubmitting || isCreatingMealPlan}
+              disabled={isSubmitting || isMutating}
             >
-              {isCreatingMealPlan ? "Saving..." : "Create Category"}
+              {isMutating
+                ? "Saving..."
+                : isUpdateMode
+                  ? "Update Category"
+                  : "Create Category"}
             </Button>
           ) : (
             <Button

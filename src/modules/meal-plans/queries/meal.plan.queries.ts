@@ -8,13 +8,18 @@ import type {
   MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
   PaginatedWeeklyMenuResponse,
+  WeeklyMenuReturnedData,
   WeeklyMenuTableData,
 } from "../meal-plans.schema";
 import {
   transformMealPlanCategoryForm,
   transFormWeeklyMenuTableData,
 } from "../utils/meal.plan.utils";
-import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
+import type {
+  UpdateMealPlanCategoryMutationParams,
+  UpdateWeeklyMenuMutationParams,
+  WeeklyMenuTableFilterValue,
+} from "@/modules/meal-plans/types/meal.plan.types";
 
 export const useCreateMealPlanCategory = () => {
   const queryClient = useQueryClient();
@@ -50,7 +55,7 @@ export const useGetAllMealPlanCategory = () => {
 };
 
 export const useGetAllMealPlanCategoryById = (
-  id: string
+  id: string,
 ): UseQueryResult<MealPlanCategoryReturnedData, Error> => {
   return useQuery({
     queryKey: mealPlanKeys.mealPlanCategory.detail(id),
@@ -70,7 +75,7 @@ export const useGetAllMealPlanCategoryById = (
           (img: { url: string }) => ({
             ...img,
             url: resolveImageUrl(img.url),
-          })
+          }),
         ),
       };
 
@@ -102,7 +107,7 @@ export const useCreateWeeklyMenu = () => {
 };
 
 export const useGetWeeklyMenuTableData = (
-  filters: WeeklyMenuTableFilterValue
+  filters: WeeklyMenuTableFilterValue,
 ) => {
   return useQuery<
     PaginatedWeeklyMenuResponse,
@@ -119,5 +124,84 @@ export const useGetWeeklyMenuTableData = (
       rows: transFormWeeklyMenuTableData(data.rows),
       totalCount: data.totalCount,
     }),
+  });
+};
+
+// Meal Plan Category - Update & Delete
+export const useUpdateMealPlanCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["update-meal-plan-category"],
+    mutationFn: async ({
+      id,
+      values,
+    }: UpdateMealPlanCategoryMutationParams) => {
+      const payload = await transformMealPlanCategoryForm(values);
+      return mealPlanService.updateMealPlanCategoryService(id, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.mealPlanCategory.all(),
+      });
+    },
+  });
+};
+
+export const useDeleteMealPlanCategory = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["delete-meal-plan-category"],
+    mutationFn: async (id: string) =>
+      mealPlanService.deleteMealPlanCategoryService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.mealPlanCategory.all(),
+      });
+    },
+  });
+};
+
+// Weekly Menu - Full Update, Delete & Get by ID
+export const useFullUpdateWeeklyMenu = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["full-update-weekly-menu"],
+    mutationFn: async ({ id, data }: UpdateWeeklyMenuMutationParams) =>
+      mealPlanService.fullUpdateWeeklyMenuService(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.weeklyMenu.all(),
+      });
+    },
+  });
+};
+
+export const useDeleteWeeklyMenu = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["delete-weekly-menu"],
+    mutationFn: async (id: string) =>
+      mealPlanService.deleteWeeklyMenuService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: mealPlanKeys.weeklyMenu.all(),
+      });
+    },
+  });
+};
+
+export const useGetWeeklyMenuById = (id: string) => {
+  return useQuery<WeeklyMenuReturnedData, Error>({
+    queryKey: mealPlanKeys.weeklyMenu.detail(id),
+    enabled: Boolean(id),
+    queryFn: async () => {
+      const data = await mealPlanService.getWeeklyMenuByIdService(id);
+      if (!data) throw new Error("Weekly menu not found.");
+      return data;
+    },
   });
 };

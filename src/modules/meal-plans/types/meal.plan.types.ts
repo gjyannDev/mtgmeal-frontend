@@ -1,6 +1,8 @@
 import type {
+  MealPlanCategoryFormValues,
   MealPlanCategoryReturnedData,
   MealPlanSelectionFormValues,
+  UpdateWeeklyMenuDto,
   WeeklyMenuFormValues,
   WeeklyMenuTableData,
 } from "../meal-plans.schema";
@@ -49,6 +51,8 @@ export interface MealPlanCategory extends Document {
 }
 
 export type MealPlanCategorySheetParams = {
+  mode?: "create" | "update";
+  initialData?: MealPlanCategoryReturnedData;
   onClose: () => void;
 };
 
@@ -115,3 +119,13 @@ export interface MealPlanHashInput {
   days: string;
   mealPlanStartDate: string | Date;
 }
+
+export type UpdateMealPlanCategoryMutationParams = {
+  id: string;
+  values: MealPlanCategoryFormValues;
+};
+
+export type UpdateWeeklyMenuMutationParams = {
+  id: string;
+  data: UpdateWeeklyMenuDto;
+};
