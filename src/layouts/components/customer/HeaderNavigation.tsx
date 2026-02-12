@@ -27,6 +27,7 @@ import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { UserRoleEnum } from "@/modules/user/types/user.types";
 import { SmartHeader } from "@/my-components/SmartHeader";
 import { navigate } from "@/lib/navigation";
+import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
 import {
   Home,
   Info,
@@ -46,23 +47,13 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import UserHoverDropDown from "./UserHoverDropDown";
 
 export default function HeaderNavigation() {
-  const meal_plans = [
-    {
-      title: "High-Protein",
-      to: "/meal-plans/high-protein",
-      desc: "Muscle-leaning menu, higher macros.",
-    },
-    {
-      title: "Lifestyle Plan",
-      to: "/meal-plans/lifestyle",
-      desc: "Balanced everyday meals.",
-    },
-  ];
-
   const { user } = useAuthUserStore();
   const { cart } = useUserCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+
+  const { data: mealPlanCategories, isLoading: isMealPlansLoading } =
+    useGetAllMealPlanCategory();
 
   const { mutate: signOut } = useSignout();
   const { clearUser } = useAuthUserStore();
@@ -120,15 +111,18 @@ export default function HeaderNavigation() {
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ul className="grid gap-2 sm:w-[400px] md:w-[500px] md:grid-cols-2 lg:w-[556px]">
-                      {meal_plans.map((meal) => (
-                        <ListItem
-                          key={meal.title}
-                          title={meal.title}
-                          to={meal.to}
-                        >
-                          {meal.desc}
-                        </ListItem>
-                      ))}
+                      {!isMealPlansLoading &&
+                        mealPlanCategories
+                          ?.filter((meal) => meal.status === "active")
+                          .map((meal) => (
+                            <ListItem
+                              key={meal._id}
+                              title={meal.mealPlanName}
+                              to={`/meal-plans/${meal._id}`}
+                            >
+                              {meal.description}
+                            </ListItem>
+                          ))}
                     </ul>
                   </NavigationMenuContent>
                 </NavigationMenuItem>
