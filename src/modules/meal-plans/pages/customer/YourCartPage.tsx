@@ -143,7 +143,7 @@ export default function YourCartPage() {
             ))
           ) : (
             <EmptyStateSmallPage
-              icon={<ShoppingBag size={40} />}
+              icon={ShoppingBag}
               title="Cart is Empty"
               description="It seems your still not browsing the meal plans. Browse now and add to order."
               buttonText="Browse Meal Plans"

@@ -251,7 +251,7 @@ export default function OrderSubcriptionDetailsPage() {
                 <div className="space-y-3">
                   {orders.length === 0 ? (
                     <EmptyStateSmallPage
-                      icon={<Clipboard size={24} />}
+                      icon={Clipboard}
                       title="No Orders Found"
                       description="There are no orders yet. They’ll be generated automatically once the weekly menu is ready."
                     />

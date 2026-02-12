@@ -197,7 +197,7 @@ export default function WeeklyMenuForm({
 
             {!hasValidWeekRange ? (
               <EmptyStateSmallPage
-                icon={<Calendar1 size={40} />}
+                icon={Calendar1}
                 title="Select a week to start"
                 description="Choose a start and end date to generate days and select meals."
               />

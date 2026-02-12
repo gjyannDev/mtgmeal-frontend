@@ -36,7 +36,7 @@ export function DataTable<TData>({
                     ? null
                     : flexRender(
                         header.column.columnDef.header,
-                        header.getContext()
+                        header.getContext(),
                       )}
                 </TableHead>
               ))}
@@ -71,14 +71,14 @@ export function DataTable<TData>({
               >
                 {noDataMessage ? (
                   <EmptyStateSmallPage
-                    icon={<List size={40} />}
+                    icon={List}
                     title="No Data Found"
                     description={noDataMessage}
                     className="border-none"
                   />
                 ) : (
                   <EmptyStateSmallPage
-                    icon={<List size={40} />}
+                    icon={List}
                     title="No Results Found"
                     description="Try adjusting your filters or search criteria."
                     className="border-none"

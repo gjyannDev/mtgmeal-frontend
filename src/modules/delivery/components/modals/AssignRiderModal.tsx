@@ -219,7 +219,7 @@ export default function AssignRiderModal({
           </div>
         ) : (
           <EmptyStateSmallPage
-            icon={<User size={44} />}
+            icon={User}
             title="Please select a rider"
             description="Choose a rider to see the rider information before assigning them to a tasks."
           />
