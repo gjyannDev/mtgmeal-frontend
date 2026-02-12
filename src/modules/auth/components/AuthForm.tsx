@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import type z from "zod";
 import { signInSchema, signUpSchema } from "../auth.schema";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
@@ -66,6 +67,7 @@ export default function AuthForm() {
             toast.success("Welcome back!");
 
             setUser(user);
+            syncGuestCartToUser(user._id);
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/");

@@ -1,9 +1,25 @@
 import SuccessImage from "@/assets/images/success-img.svg";
 import { Button } from "@/components/ui/button";
+import { useCheckoutSelectionStore } from "@/modules/meal-plans/stores/plan-selection.store";
+import { useUserCart } from "@/modules/meal-plans/stores/use-user-cart";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 //TODO: Add more details for it, like details of the subscribe meal plan
 export default function SuccessPaymentPage() {
+  const { removeCart } = useUserCart();
+  const selectedCartItemIds = useCheckoutSelectionStore(
+    (s) => s.selectedCartItemIds,
+  );
+  const clearSelection = useCheckoutSelectionStore((s) => s.clearSelection);
+
+  useEffect(() => {
+    if (selectedCartItemIds.length > 0) {
+      selectedCartItemIds.forEach((id) => removeCart(id));
+      clearSelection();
+    }
+  }, [selectedCartItemIds, removeCart, clearSelection]);
+
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
       <div className="space-y-4">
