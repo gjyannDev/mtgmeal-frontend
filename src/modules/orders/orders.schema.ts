@@ -93,6 +93,7 @@ export const SaleTransactionPopulatedSubSchema = z.object({
   metadata: z.object({
     label: z.string(),
     address: AddressSchema,
+    customerNotes: z.string().optional(),
   }),
 });
 

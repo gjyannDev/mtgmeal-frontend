@@ -7,20 +7,20 @@ import type {
 } from "../user.schema";
 
 class AddressService {
-  private readonly basepath = "/user";
+  private readonly basepath = "/api/user";
 
   createAddressService = async (
-    data: CreateAddressDto
+    data: CreateAddressDto,
   ): Promise<AddressReturnedData> => {
     return apiClient.post<AddressReturnedData>(
       `${this.basepath}/post-address`,
-      data
+      data,
     );
   };
 
   getAllAddressService = async (): Promise<AddressReturnedData[]> => {
     return apiClient.get<AddressReturnedData[]>(
-      `${this.basepath}/get-all-address`
+      `${this.basepath}/get-all-address`,
     );
   };
 
@@ -29,10 +29,10 @@ class AddressService {
   };
 
   setDefaultAddressService = async (
-    addressId: string
+    addressId: string,
   ): Promise<AddressReturnedData> => {
     return apiClient.patch<AddressReturnedData>(
-      `${this.basepath}/set-default-address/${addressId}`
+      `${this.basepath}/set-default-address/${addressId}`,
     );
   };
 
@@ -42,11 +42,17 @@ class AddressService {
 
   updateAddressService = async (
     data: UpdateAddressDto,
-    addressId: string
+    addressId: string,
   ): Promise<AddressReturnedData> => {
     return apiClient.patch<AddressReturnedData>(
       `${this.basepath}/address/${addressId}`,
-      data
+      data,
+    );
+  };
+
+  deleteAddressService = async (addressId: string): Promise<void> => {
+    return apiClient.delete<void>(
+      `${this.basepath}/address/delete?addressId=${addressId}`,
     );
   };
 }

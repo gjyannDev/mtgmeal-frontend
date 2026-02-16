@@ -23,6 +23,7 @@ interface FileUploadCompactProps {
   accept?: string;
   multiple?: boolean;
   className?: string;
+  initialFiles?: FileMetadata[];
   onFilesChange?: (files: FileWithPreview[]) => void;
 }
 
@@ -32,6 +33,7 @@ export default function FileUploadCompact({
   accept = "image/*",
   multiple = true,
   className,
+  initialFiles,
   onFilesChange,
 }: FileUploadCompactProps) {
   const [
@@ -50,6 +52,7 @@ export default function FileUploadCompact({
     maxSize,
     accept,
     multiple,
+    initialFiles,
     onFilesChange,
   });
 
@@ -66,7 +69,7 @@ export default function FileUploadCompact({
           "flex items-center gap-3 rounded-lg border border-border border-dashed p-4 transition-colors",
           isDragging
             ? "border-primary bg-primary/5"
-            : "border-muted-foreground/25 hover:border-muted-foreground/50"
+            : "border-muted-foreground/25 hover:border-muted-foreground/50",
         )}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
@@ -103,14 +106,14 @@ export default function FileUploadCompact({
                       alt={fileItem.file.name}
                       className="h-12 w-12 rounded-lg border object-cover"
                       title={`${fileItem.file.name} (${formatBytes(
-                        fileItem.file.size
+                        fileItem.file.size,
                       )})`}
                     />
                   ) : (
                     <div
                       className="flex h-12 w-12 items-center justify-center rounded-lg border bg-muted"
                       title={`${fileItem.file.name} (${formatBytes(
-                        fileItem.file.size
+                        fileItem.file.size,
                       )})`}
                     >
                       <FileIcon className="h-5 w-5 text-muted-foreground" />

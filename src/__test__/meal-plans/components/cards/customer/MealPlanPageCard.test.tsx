@@ -11,18 +11,27 @@ vi.mock("@/lib/navigation", () => ({
 const mockPlanData = {
   _id: "123",
   mealPlanName: "Lifestyle",
-  thumbnailImages: [
-    { url: "https://example.com/image.jpg" },
+  status: "active" as const,
+  description: "A lifestyle meal plan",
+  thumbnailImages: [{ url: "https://example.com/image.jpg" }],
+  dayBundles: [5],
+  options: [
+    {
+      label: "Standard",
+      calories: 1200,
+      mealsPerDay: 3,
+      pricesPerBundle: [{ days: 5, price: 100 }],
+    },
   ],
+  createdAt: "2025-01-01T00:00:00.000Z",
+  updatedAt: "2025-01-01T00:00:00.000Z",
 };
 
 describe("MealPlanPageCard", () => {
   it("renders meal plan name", () => {
     render(<MealPlanPageCard planData={mockPlanData} />);
 
-    expect(
-      screen.getByText("Lifestyle")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Lifestyle")).toBeInTheDocument();
   });
 
   it("renders thumbnail image with correct src", () => {
@@ -31,9 +40,7 @@ describe("MealPlanPageCard", () => {
     const image = screen.getByRole("img") as HTMLImageElement;
 
     expect(image).toBeInTheDocument();
-    expect(image.src).toContain(
-      mockPlanData.thumbnailImages[0].url
-    );
+    expect(image.src).toContain(mockPlanData.thumbnailImages[0].url);
   });
 
   it("navigates to meal plan details page on click", async () => {
@@ -41,22 +48,14 @@ describe("MealPlanPageCard", () => {
 
     render(<MealPlanPageCard planData={mockPlanData} />);
 
-    await user.click(
-      screen.getByText("Lifestyle")
-    );
+    await user.click(screen.getByText("Lifestyle"));
 
-    expect(navigate).toHaveBeenCalledWith(
-      `/meal-plans/${mockPlanData._id}`
-    );
+    expect(navigate).toHaveBeenCalledWith(`/meal-plans/${mockPlanData._id}`);
   });
 
   it("renders arrow icon", () => {
-    const { container } = render(
-      <MealPlanPageCard planData={mockPlanData} />
-    );
+    const { container } = render(<MealPlanPageCard planData={mockPlanData} />);
 
-    expect(
-      container.querySelector("svg")
-    ).toBeInTheDocument();
+    expect(container.querySelector("svg")).toBeInTheDocument();
   });
 });

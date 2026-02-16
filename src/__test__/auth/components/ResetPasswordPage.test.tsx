@@ -9,7 +9,7 @@ vi.mock("@/modules/auth/hooks/auth.hooks", () => ({
   useResetUserPassword: vi.fn(() => ({ mutate: vi.fn() })),
 }));
 
-function setup(url) {
+function setup(url: string) {
   const queryClient = new QueryClient();
   window.history.pushState({}, "Test", url);
   return render(
@@ -17,7 +17,7 @@ function setup(url) {
       <BrowserRouter>
         <ResetPasswordPage />
       </BrowserRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -27,35 +27,32 @@ describe("ResetPasswordPage", () => {
   });
 
   it("displays InvalidLinkPage if link is invalid", () => {
-  setup("/reset-password?code=&exp=0");
+    setup("/reset-password?code=&exp=0");
 
-  expect(
-    screen.getByRole("heading", { name: /invalid or expired link/i })
-  ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /invalid or expired link/i }),
+    ).toBeInTheDocument();
   });
-
 
   it("shows form when link is valid", () => {
-  const future = Date.now() + 1000000;
-  setup(`/reset-password?code=abc&exp=${future}`);
+    const future = Date.now() + 1000000;
+    setup(`/reset-password?code=abc&exp=${future}`);
 
-  expect(
-    screen.getByRole("heading", { name: /^Set New Password$/i })
-  ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /^Set New Password$/i }),
+    ).toBeInTheDocument();
   });
-
 
   it("shows validation errors when submitting empty form", async () => {
-  const future = Date.now() + 1000000;
-  setup(`/reset-password?code=abc&exp=${future}`);
+    const future = Date.now() + 1000000;
+    setup(`/reset-password?code=abc&exp=${future}`);
 
-  fireEvent.click(screen.getByTestId("reset-password-btn"));
+    fireEvent.click(screen.getByTestId("reset-password-btn"));
 
-  await waitFor(() => {
-    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    await waitFor(() => {
+      expect(screen.getAllByRole("alert")).toHaveLength(2);
+    });
   });
-  });
-
 
   it("submits form with valid data", async () => {
     const future = Date.now() + 1000000;

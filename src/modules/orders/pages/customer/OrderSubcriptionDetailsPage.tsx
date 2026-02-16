@@ -64,6 +64,10 @@ export default function OrderSubcriptionDetailsPage() {
     typeof tx === "string"
       ? "Not populated"
       : (tx?.metadata?.label ?? "No label");
+  const customerNotes =
+    typeof tx === "string"
+      ? "Not populated"
+      : (tx?.metadata?.customerNotes ?? "No notes provided");
 
   // Calculate refund estimate for cancellation dialog
   const refundEstimate = useMemo(() => {
@@ -102,7 +106,7 @@ export default function OrderSubcriptionDetailsPage() {
             </h1>
           </div>
         </div>
-        <div className="mt-16">
+        <div className="my-16">
           <h2 className="font-display text-lg">Subscription Details</h2>
           <p className="font-body text-muted-foreground text-sm">
             View your current plan, delivery preferences, and renewal
@@ -110,7 +114,7 @@ export default function OrderSubcriptionDetailsPage() {
           </p>
         </div>
         {/* Details Card */}
-        <div className="flex flex-col gap-24 mt-32 lg:flex-row lg:gap-8 lg:items-stretch">
+        <div className="flex flex-col gap-24 my-32 lg:flex-row lg:gap-8 lg:items-stretch">
           <Card className="rounded-2xl shadow-sm lg:flex-1 h-full flex flex-col">
             <CardContent className="p-6 flex-1 flex flex-col">
               <div className="space-y-6">
@@ -212,10 +216,8 @@ export default function OrderSubcriptionDetailsPage() {
                       <Notebook className="h-5 w-5 text-muted-foreground" />
                     </span>
                     <div>
-                      <p className="text-sm text-muted-foreground">
-                        Delivery Instruction
-                      </p>
-                      <p className="font-medium text-sm">Coming Soon</p>
+                      <p className="text-sm text-muted-foreground">Notes</p>
+                      <p className="font-medium text-sm">{customerNotes}</p>
                     </div>
                   </div>
                 </div>
@@ -251,7 +253,7 @@ export default function OrderSubcriptionDetailsPage() {
                 <div className="space-y-3">
                   {orders.length === 0 ? (
                     <EmptyStateSmallPage
-                      icon={<Clipboard size={24} />}
+                      icon={Clipboard}
                       title="No Orders Found"
                       description="There are no orders yet. They’ll be generated automatically once the weekly menu is ready."
                     />

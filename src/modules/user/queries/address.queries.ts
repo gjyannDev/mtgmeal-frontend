@@ -93,3 +93,17 @@ export const useUpdateAddress = () => {
     },
   });
 };
+
+export const useDeleteAddress = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, string>({
+    mutationKey: ["delete-address"],
+    mutationFn: async (addressId: string) =>
+      addressService.deleteAddressService(addressId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["address"] });
+      queryClient.invalidateQueries({ queryKey: ["default-address"] });
+    },
+  });
+};

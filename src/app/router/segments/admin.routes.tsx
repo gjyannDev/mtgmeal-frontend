@@ -58,6 +58,14 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
+              path: "weekly-menu-builder/:id/edit",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuEditPage")
+                ).default,
+              }),
+            },
+            {
               path: "sale-transactions",
               lazy: async () => ({
                 Component: (
@@ -70,6 +78,30 @@ export const adminRoutes: RouteObject = {
               lazy: async () => ({
                 Component: (
                   await import("@/modules/orders/pages/admin/DailyKitcheViewPage")
+                ).default,
+              }),
+            },
+            {
+              path: "delivery-board",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/DeliveryBoardPage")
+                ).default,
+              }),
+            },
+            {
+              path: "route-optimizer",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RouteOptimizerPage")
+                ).default,
+              }),
+            },
+            {
+              path: "rider-tracking",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/delivery/pages/RiderTrackingPage")
                 ).default,
               }),
             },

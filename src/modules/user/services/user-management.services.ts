@@ -13,7 +13,7 @@ import type {
 } from "../schemas/user-management.schema";
 
 export class UserManagementService {
-  private readonly basePath = "/user-management";
+  private readonly basePath = "/api/user-management";
 
   getAllStaffUsers = async (
     params?: GetStaffUsersParams,

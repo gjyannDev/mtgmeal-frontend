@@ -1,17 +1,37 @@
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
 import { z } from "zod";
+import {
+  CoordinatesSchema,
+  GroupedOrderKeySchema,
+  GroupedOrderDataSchema,
+  DeliveryTaskSchema,
+  RiderProfileSchema,
+  RiderProfileReturnedSchema,
+  RiderProfileByIdSchema,
+  UnassignedOrderSchema,
+  GroupedUnassignedOrdersResponseSchema,
+  UnassignedOrderReturnedSchema,
+  UnassignedOrdersListResponseSchema,
+  PickUpOrdersListResponseSchema,
+  DeliveryTasksResponseSchema,
+  RidersResponseSchema,
+  RiderOptionsReturnedSchema,
+  CreateDeliveryTasksFromGroupingResponseSchema,
+  RiderLocationSchema,
+  OnlineRiderSchema,
+  RouteOptimizerFilterSchema,
+  DeliveryTaskStatusEnum,
+  CoordinatesAccuracyEnum,
+} from "@/modules/delivery/delivery.schema";
 
 // ============ Enums ============
-export const DeliveryTaskStatusEnum = {
-  Pending: "pending",
-  Assigned: "assigned",
-  OutForDelivery: "out_for_delivery",
-  Completed: "completed",
-  Cancelled: "cancelled",
-} as const;
+export { DeliveryTaskStatusEnum, CoordinatesAccuracyEnum };
 
 export type DeliveryTaskStatus =
   (typeof DeliveryTaskStatusEnum)[keyof typeof DeliveryTaskStatusEnum];
+
+export type CoordinatesAccuracy =
+  (typeof CoordinatesAccuracyEnum)[keyof typeof CoordinatesAccuracyEnum];
 
 export const DeliveryTypeEnum = {
   Delivery: "delivery",
@@ -35,163 +55,8 @@ export const OrderStatusEnum = {
 export type OrderStatus =
   (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum];
 
-// ============ Zod Schemas ============
-
-// Grouped Order Schema (for creating delivery tasks)
-export const GroupedOrderKeySchema = z.object({
-  userId: z.string(),
-  addressId: z.string().nullable(),
-  deliveryWindow: z.string(),
-  deliveryDate: z.string(),
-  deliveryArea: z.string(),
-});
-
-export const GroupedOrderDataSchema = z.object({
-  key: GroupedOrderKeySchema,
-  orderIds: z.array(z.string()),
-  orderCount: z.number(),
-  totalAmount: z.number(),
-  customerName: z.string().nullable(),
-  addressLine1: z.string().nullable(),
-  city: z.string().nullable(),
-});
-
-// Delivery Task Schema
-export const DeliveryTaskSchema = z.object({
-  _id: z.string(),
-  orderIds: z.array(z.string()),
-  addressId: z.string().nullable(),
-  userId: z.string(),
-  deliveryArea: z.string(),
-  deliveryWindow: z.string(),
-  deliveryDate: z.string(),
-  assignedRiderId: z.string().nullable(),
-  taskStatus: z.nativeEnum(DeliveryTaskStatusEnum),
-  notes: z.string(),
-  completedAt: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  // Populated fields
-  orderCount: z.number().optional(),
-  totalAmount: z.number().optional(),
-  customerName: z.string().nullable().optional(),
-  addressLine: z.string().nullable().optional(),
-  riderName: z.string().nullable().optional(),
-  riderPhone: z.string().nullable().optional(),
-});
-
-// Populated Address and Rider schemas (for responses where _id fields are populated)
-export const AddressPopulatedSchema = z.object({
-  _id: z.string(),
-  fullName: z.string(),
-  line1: z.string(),
-  city: z.string(),
-});
-
-export const AssignedRiderPopulatedSchema = z.object({
-  _id: z.string(),
-  phoneNumber: z.string().nullable(),
-  riderName: z.string(),
-});
-
-const AddressOrIdSchema = z
-  .union([z.string(), AddressPopulatedSchema])
-  .nullable();
-const RiderOrIdSchema = z
-  .union([z.string(), AssignedRiderPopulatedSchema])
-  .nullable();
-
-export const DeliveryTaskPopulatedSchema = DeliveryTaskSchema.extend({
-  addressId: AddressOrIdSchema,
-  assignedRiderId: RiderOrIdSchema,
-});
-
-// Rider Profile Schema
-export const RiderProfileSchema = z.object({
-  userId: z.union([
-    z.string(),
-    z.object({
-      _id: z.string(),
-      email: z.string(),
-    }),
-  ]),
-  riderName: z.string(),
-  deliveryAreas: z.array(z.string()),
-  availableWindows: z.array(z.string()),
-  vehicleType: z.string(),
-  vehiclePlateNumber: z.string(),
-  isActive: z.boolean(),
-  phoneNumber: z.string(),
-});
-
-export const RiderProfileReturnedSchema = RiderProfileSchema.extend({
-  _id: z.string(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
-
-export const RiderProfileByIdSchema = RiderProfileReturnedSchema.omit({
-  createdAt: true,
-  updatedAt: true,
-});
-
-// Unassigned Order Schema
-export const UnassignedOrderSchema = z.object({
-  saleTransactionId: z.union([
-    z.string(),
-    z.object({
-      _id: z.string(),
-      customerName: z.string(),
-    }),
-  ]),
-  mealPlanName: z.string(),
-  deliveryDate: z.string(),
-  deliveryWindow: z.string(),
-  deliveryType: z.string(),
-  deliveryArea: z.string(),
-  orderStatus: z.string(),
-  amount: z.number(),
-});
-
-// ============ Response Schemas ============
-export const GroupedUnassignedOrdersResponseSchema = z.object({
-  groupedOrders: z.array(GroupedOrderDataSchema),
-});
-
-export const UnassignedOrderReturnedSchema = UnassignedOrderSchema.extend({
-  _id: z.string(),
-  createdAt: z.string(),
-});
-
-export const UnassignedOrdersListResponseSchema = z.object({
-  rows: z.array(UnassignedOrderReturnedSchema),
-  totalCount: z.number(),
-});
-
-// Pickup list uses the same shape as unassigned orders list; reuse schema
-export const PickUpOrdersListResponseSchema =
-  UnassignedOrdersListResponseSchema;
-
-export const DeliveryTasksResponseSchema = z.object({
-  rows: z.array(DeliveryTaskSchema),
-  totalCount: z.number(),
-});
-
-export const RidersResponseSchema = z.object({
-  riders: z.array(RiderProfileSchema),
-});
-
-export const RiderOptionsReturnedSchema = RiderProfileSchema.pick({
-  userId: true,
-  riderName: true,
-});
-
-export const CreateDeliveryTasksFromGroupingResponseSchema = z.object({
-  createdTasks: z.number(),
-  tasks: z.array(DeliveryTaskSchema),
-});
-
-// ============ TypeScript Types ============
+// ============ TypeScript Types (inferred from schemas) ============
+export type Coordinates = z.infer<typeof CoordinatesSchema>;
 export type GroupedOrderKey = z.infer<typeof GroupedOrderKeySchema>;
 export type GroupedOrderData = z.infer<typeof GroupedOrderDataSchema>;
 export type DeliveryTask = z.infer<typeof DeliveryTaskSchema>;
@@ -201,6 +66,8 @@ export type RiderProfileReturnedData = z.infer<
 >;
 export type RiderProfileByIdResponse = z.infer<typeof RiderProfileByIdSchema>;
 export type UnassignedOrder = z.infer<typeof UnassignedOrderSchema>;
+export type RiderLocation = z.infer<typeof RiderLocationSchema>;
+export type OnlineRider = z.infer<typeof OnlineRiderSchema>;
 
 export type GroupedUnassignedOrdersResponse = z.infer<
   typeof GroupedUnassignedOrdersResponseSchema
@@ -253,6 +120,17 @@ export type StorePickUpFilterValue = {
   pageSize: number;
 };
 
+export type RouteOptimizerFilterValue = {
+  deliveryDate: string;
+  deliveryArea: string;
+  deliveryWindow: string;
+  assignedRiderId?: string;
+};
+
+export type RouteOptimizerFilterFormValues = z.infer<
+  typeof RouteOptimizerFilterSchema
+>;
+
 // ============ Request Body Types ============
 export type CreateDeliveryTaskBody = {
   orderIds: string[];
@@ -276,16 +154,6 @@ export type UpdateTaskStatusBody = {
   status: DeliveryTaskStatus;
 };
 
-export const AssignedRiderFilterSchema = z.object({
-  deliveryWindow: z.string().min(1, "Delivery window is required"),
-  deliveryArea: z.string().min(1, "Delivery area is required"),
-});
-
-export const PickUpFilterSchema = z.object({
-  deliveryWindow: z.string().min(1, "Delivery window is required"),
-  deliveryArea: z.string().min(1, "Delivery area is required"),
-});
-
 // ============ SSE Event Types ============
 export type DeliveryTaskSSEEvent = {
   type: "delivery_task_update";
@@ -297,6 +165,22 @@ export type DeliveryTaskSSEEvent = {
     deliveryArea: string;
     deliveryWindow: string;
     deliveryDate: string;
+  };
+};
+
+// SSE Rider Location Update Event
+export type RiderLocationUpdateEvent = {
+  type: "rider_location_update";
+  data: {
+    _id: string;
+    riderId: string;
+    userId: string | null;
+    riderName: string | null;
+    isOnline: boolean;
+    currentLocation: RiderLocation | null;
+    lastLocationUpdate: string | null;
+    trackingStartedAt: string | null;
+    deliveryAreas: string[];
   };
 };
 
@@ -334,6 +218,7 @@ export type DeliveryLabelData = {
   orderCount: number;
   specialInstructions?: string;
   qrCodeDataUrl: string;
+  routeSequence: number | null;
 };
 
 export type GenerateLabelsResponse = {
@@ -353,4 +238,52 @@ export type DeliveryByTokenResponse = {
 
 export type UpdateStatusViaQrBody = {
   status: DeliveryTaskStatus;
+};
+
+// ============ Route Optimizer Types ============
+export type RouteOptimizerTasksResponse = {
+  tasksWithCoordinates: DeliveryTask[];
+  tasksWithoutCoordinates: DeliveryTask[];
+  totalCount: number;
+};
+
+export type TaskSequenceUpdate = {
+  taskId: string;
+  routeSequence: number;
+};
+
+export type UpdateTaskSequencesBody = {
+  sequences: TaskSequenceUpdate[];
+};
+
+export type UpdateTaskSequencesResponse = {
+  tasks: DeliveryTask[];
+};
+
+export type AssignRiderWithSequencesBody = {
+  taskIds: string[];
+  riderId: string;
+  sequences?: TaskSequenceUpdate[];
+};
+
+// ============ GPS Tracking / Online Riders Types ============
+export type OnlineRidersResponse = OnlineRider[];
+export type OnlineRidersFilterValue = {
+  deliveryArea?: string;
+};
+
+// ============ Component Props Types ============
+export type DeliveryMapProps = {
+  tasks: DeliveryTask[];
+  selectedTaskId?: string | null;
+  onTaskClick?: (task: DeliveryTask) => void;
+  showRoute?: boolean;
+  className?: string;
+};
+
+export type RiderTrackingMapProps = {
+  riders: OnlineRider[];
+  selectedRiderId?: string | null;
+  onRiderClick?: (rider: OnlineRider) => void;
+  className?: string;
 };

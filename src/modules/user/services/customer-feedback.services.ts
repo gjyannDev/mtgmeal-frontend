@@ -9,7 +9,7 @@ import type {
 } from "../types/customer-feedback.types";
 
 export class CustomerFeedbackService {
-  private readonly basePath = "/customer-feedback";
+  private readonly basePath = "/api/customer-feedback";
 
   getAllFeedbacks = async (
     params?: GetAllFeedbacksParams,

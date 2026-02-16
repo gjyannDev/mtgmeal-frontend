@@ -18,11 +18,15 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+        nohover:
+          "bg-transparent border-none shadow-none hover:bg-transparent hover:text-inherit focus-visible:ring-0",
         link: "text-primary underline-offset-4 hover:underline bg-background",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        xs: "h-7 px-24 pb-5 pt-5 rounded-full has-[>svg]:px-3.5 lg:has-[>svg]:px-24 lg:py-24",
         sm: "h-7 px-24 pb-4.5 pt-4.5 rounded-full has-[>svg]:px-2.5",
+        sm3: "h-7 px-24 pb-4.5 pt-4.5 rounded-full has-[>svg]:px-2.5 lg:has-[>svg]:px-24 lg:py-24 xl:py-36",
         sm2: "h-7 px-24 pb-4.5 pt-4.5 rounded-lg has-[>svg]:px-2.5",
         md: "h-9 px-40 pb-6 pt-6 rounded-full",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
@@ -35,7 +39,7 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 function Button({

@@ -12,7 +12,7 @@ export function useNotificationStream() {
   const queryClient = useQueryClient();
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
+    null,
   );
   const reconnectAttempts = useRef(0);
 
@@ -21,7 +21,7 @@ export function useNotificationStream() {
       // Get base URL from environment
       const baseUrl =
         import.meta.env.VITE_API_URL || "http://localhost:3000/notifications";
-      const url = `${baseUrl}/notifications/stream`;
+      const url = `${baseUrl}/api/notifications/stream`;
 
       console.log("🔌 Connecting to SSE:", url);
 
@@ -89,13 +89,13 @@ export function useNotificationStream() {
         reconnectAttempts.current++;
         const delay = Math.min(
           1000 * Math.pow(2, reconnectAttempts.current),
-          30000
+          30000,
         );
 
         console.log(
           `🔄 Reconnecting in ${delay / 1000}s... (attempt ${
             reconnectAttempts.current
-          })`
+          })`,
         );
 
         reconnectTimeoutRef.current = setTimeout(() => {

@@ -18,8 +18,8 @@ export interface GetAllCustomersParams {
 }
 
 export class UserService {
-  private readonly userBasePath = "/user";
-  private readonly ordersBasePath = "/order";
+  private readonly userBasePath = "/api/user";
+  private readonly ordersBasePath = "/api/order";
 
   getUser = async (): Promise<AuthUser> => {
     return apiClient.get<AuthUser>(`${this.userBasePath}`);

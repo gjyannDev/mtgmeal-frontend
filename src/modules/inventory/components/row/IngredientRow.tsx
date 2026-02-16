@@ -8,7 +8,7 @@ import {
   getStepMinForUnit,
   parseNumeric,
 } from "@/modules/inventory/utils/inventory.utils";
-import { SelectField } from "@/my-components/form/SelectField";
+import { ComboboxField } from "@/my-components/form/ComboboxField";
 import { TextField } from "@/my-components/form/TextField";
 import { Trash2Icon } from "lucide-react";
 import { useEffect } from "react";
@@ -56,15 +56,17 @@ export default function IngredientRow({
     <Card key={fieldId} className="shadow-sm border-0">
       <CardHeader className="flex flex-row items-end justify-between space-y-0 p-5">
         <div className="flex-1">
-          <SelectField
+          <ComboboxField
             name={`ingredientEntry.${index}.ingredientId`}
             label="Ingredient"
             control={control}
             placeholder="Select ingredient"
+            searchPlaceholder="Search ingredients..."
             options={itemOptions}
             error={errors.ingredientEntry?.[index]?.ingredientId?.message}
             fullWidth
             isClearable
+            disablePortal
           />
         </div>
         <Button

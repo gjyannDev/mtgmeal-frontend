@@ -29,18 +29,19 @@ import {
 } from "@/modules/notifications/notification.schema";
 
 export class InventoryService {
-  private readonly itemBasepath = "/inventory/inventory-items";
-  private readonly mealBasepath = "/inventory/inventory-meals";
-  private readonly mealCategoryBasepath = "/inventory/inventory-meal-category";
+  private readonly itemBasepath = "/api/inventory/inventory-items";
+  private readonly mealBasepath = "/api/inventory/inventory-meals";
+  private readonly mealCategoryBasepath =
+    "/api/inventory/inventory-meal-category";
   private readonly mealPlanMealBasepath =
-    "/inventory/inventory-meal-plan-meals";
+    "/api/inventory/inventory-meal-plan-meals";
 
   createItemService = async (
-    data: CreateItemDto
+    data: CreateItemDto,
   ): Promise<ItemReturnedData> => {
     return apiClient.post<ItemReturnedData>(
       `${this.itemBasepath}/create`,
-      data
+      data,
     );
   };
 
@@ -54,32 +55,32 @@ export class InventoryService {
     if (pageSize) params.append("pageSize", String(pageSize));
 
     return apiClient.get<PaginatedItemTableResponse>(
-      `${this.itemBasepath}/get?${params.toString()}`
+      `${this.itemBasepath}/get?${params.toString()}`,
     );
   };
 
   updateItemService = async (
     id: string,
-    data: UpdateItemDto
+    data: UpdateItemDto,
   ): Promise<ItemReturnedData> => {
     return apiClient.patch<ItemReturnedData>(
       `${this.itemBasepath}/${id}/update`,
-      data
+      data,
     );
   };
 
   deleteItemService = async (id: string): Promise<ItemReturnedData> => {
     return apiClient.patch<ItemReturnedData>(
-      `${this.itemBasepath}/${id}/delete`
+      `${this.itemBasepath}/${id}/delete`,
     );
   };
 
   createMealService = async (
-    data: CreateMealDto
+    data: CreateMealDto,
   ): Promise<MealReturnedData> => {
     return apiClient.post<MealReturnedData>(
       `${this.mealBasepath}/create`,
-      data
+      data,
     );
   };
 
@@ -93,56 +94,56 @@ export class InventoryService {
     if (pageSize) params.append("pageSize", String(pageSize));
 
     return apiClient.get<PaginatedMealTableResponse>(
-      `${this.mealBasepath}/get?${params.toString()}`
+      `${this.mealBasepath}/get?${params.toString()}`,
     );
   };
 
   updateMealService = async (
     id: string,
-    data: UpdateMealDto
+    data: UpdateMealDto,
   ): Promise<MealReturnedData> => {
     return apiClient.patch<MealReturnedData>(
       `${this.mealBasepath}/${id}/update`,
-      data
+      data,
     );
   };
 
   deleteMealAndCascadeMacrosService = async (
-    id: string
+    id: string,
   ): Promise<MealReturnedData> => {
     return apiClient.patch<MealReturnedData>(
-      `${this.mealBasepath}/${id}/delete`
+      `${this.mealBasepath}/${id}/delete`,
     );
   };
 
   getAllMealCategoryOptionsService = async () => {
     return apiClient.get<MealCategoryReturnedData[]>(
-      `${this.mealCategoryBasepath}/get-all`
+      `${this.mealCategoryBasepath}/get-all`,
     );
   };
 
   assignMacrosMealPlanMealService = async (
-    data: CreateMealPlanMealDto
+    data: CreateMealPlanMealDto,
   ): Promise<MealPlanMealReturnedData> => {
     return apiClient.post<MealPlanMealReturnedData>(
       `${this.mealPlanMealBasepath}/assign-macros`,
-      data
+      data,
     );
   };
 
   updateMacrosMealPlanMealService = async (
     id: string,
-    data: UpdateMealPlanMealDto
+    data: UpdateMealPlanMealDto,
   ): Promise<MealPlanMealReturnedData> => {
     return apiClient.patch<MealPlanMealReturnedData>(
       `${this.mealPlanMealBasepath}/macro/${id}`,
-      data
+      data,
     );
   };
 
   getItemOptionsService = async () => {
     return apiClient.get<ItemReturnedData[]>(
-      `${this.itemBasepath}/get-options`
+      `${this.itemBasepath}/get-options`,
     );
   };
 
@@ -152,7 +153,7 @@ export class InventoryService {
 
   getMealPlanMacrosByIdService = async (id: string) => {
     return apiClient.get<MealPlanMealReturnedData>(
-      `${this.mealPlanMealBasepath}/macro/${id}`
+      `${this.mealPlanMealBasepath}/macro/${id}`,
     );
   };
 
@@ -161,7 +162,7 @@ export class InventoryService {
       `${this.mealPlanMealBasepath}/macros`,
       {
         params: { mealId },
-      }
+      },
     );
   };
 
@@ -174,62 +175,65 @@ export class InventoryService {
     if (pageSize) params.append("pageSize", String(pageSize));
 
     return apiClient.get<PaginatedMealCategoryTableResponse>(
-      `${this.mealCategoryBasepath}/table?${params.toString()}`
+      `${this.mealCategoryBasepath}/table?${params.toString()}`,
     );
   };
 
   createMealCategoryService = async (
-    data: CreateMealCategoryDto
+    data: CreateMealCategoryDto,
   ): Promise<MealCategoryReturnedData> => {
     return apiClient.post<MealCategoryReturnedData>(
       `${this.mealCategoryBasepath}`,
-      data
+      data,
     );
   };
 
   deleteMealCategoryService = async (
-    id: string
+    id: string,
   ): Promise<MealCategoryReturnedData> => {
     return apiClient.delete<MealCategoryReturnedData>(
-      `${this.mealCategoryBasepath}/${id}/delete`
+      `${this.mealCategoryBasepath}/${id}/delete`,
     );
   };
 
   updateMealCategoryService = async (
     id: string,
-    data: UpdateMealCategoryDto
+    data: UpdateMealCategoryDto,
   ): Promise<MealCategoryReturnedData> => {
     return apiClient.patch<MealCategoryReturnedData>(
       `${this.mealCategoryBasepath}/${id}`,
-      data
+      data,
     );
   };
 
-  getMealOptionsService = async (): Promise<MealOptionsReturnedData[]> => {
+  getMealOptionsService = async (
+    slot?: string,
+  ): Promise<MealOptionsReturnedData[]> => {
     return apiClient.get<MealOptionsReturnedData[]>(
-      `${this.mealBasepath}/get-options`
+      `${this.mealBasepath}/get-options`,
+      { params: slot ? { slot } : undefined },
     );
   };
 
   getStockAlertSummary = async (): Promise<StockAlertSummary> => {
     return apiClient.get<StockAlertSummaryResponse>(
-      "/inventory/forecast/stock-summary"
+      "/api/inventory/forecast/stock-summary",
     );
   };
 
   getStockAlertTable = async (
     pageIndex: number,
-    pageSize: number
+    pageSize: number,
   ): Promise<PaginatedAlertStockTableResponse> => {
     return apiClient.get<PaginatedAlertStockTableResponse>(
-      "/inventory/forecast/stock-summary",
+      "/api/inventory/forecast/stock-summary",
       {
         params: {
           includeItems: true,
           pageIndex,
           pageSize,
         },
-      }
+      },
     );
   };
 }

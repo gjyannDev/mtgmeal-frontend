@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
 import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -67,14 +67,13 @@ export default function DeliveryBoardTab2() {
   const deliveryWindow = watchFilter("deliveryWindow");
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: unassignedOrdersData, isLoading: isLoadingGrouped } =
-    useGetUnassignedOrdersList({
-      deliveryDate: kitchenDate,
-      deliveryArea,
-      deliveryWindow,
-      pageIndex,
-      pageSize,
-    });
+  const { data: unassignedOrdersData } = useGetUnassignedOrdersList({
+    deliveryDate: kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
   const { data: riderOptions } = useGetAvailableRidersOptions({
     deliveryArea,
     deliveryWindow,

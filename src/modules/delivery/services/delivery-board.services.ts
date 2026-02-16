@@ -23,10 +23,17 @@ import type {
   GenerateLabelsResponse,
   DeliveryByTokenResponse,
   UpdateStatusViaQrBody,
+  RouteOptimizerFilterValue,
+  RouteOptimizerTasksResponse,
+  UpdateTaskSequencesBody,
+  UpdateTaskSequencesResponse,
+  AssignRiderWithSequencesBody,
+  OnlineRidersResponse,
+  OnlineRidersFilterValue,
 } from "../types/delivery-board.types";
 
 export class DeliveryBoardService {
-  private readonly basePath = "/delivery-board";
+  private readonly basePath = "/api/delivery-board";
 
   // ============ Unassigned Orders ============
 
@@ -259,7 +266,7 @@ export class DeliveryBoardService {
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
 
     return apiClient.post<GenerateLabelsResponse>(
-      `/delivery-labels/generate?${params.toString()}`,
+      `/api/delivery-labels/generate?${params.toString()}`,
       {},
     );
   };
@@ -275,7 +282,7 @@ export class DeliveryBoardService {
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
 
     const response = await fetch(
-      `${apiClient.defaults.baseURL}/delivery-labels/download?${params.toString()}`,
+      `${apiClient.defaults.baseURL}/api/delivery-labels/download?${params.toString()}`,
       {
         method: "GET",
         headers: apiClient.defaults.headers.common as Record<string, string>,
@@ -299,15 +306,91 @@ export class DeliveryBoardService {
 
   getDeliveryByToken = async (token: string) => {
     return apiClient.get<DeliveryByTokenResponse>(
-      `/delivery-labels/scan/${token}`,
+      `/api/delivery-labels/scan/${token}`,
     );
   };
 
   updateStatusViaQr = async (token: string, body: UpdateStatusViaQrBody) => {
     return apiClient.patch<DeliveryTask>(
-      `/delivery-labels/scan/${token}/status`,
+      `/api/delivery-labels/scan/${token}/status`,
       body,
     );
+  };
+
+  // ============ Route Optimizer ============
+
+  /**
+   * Get tasks for route optimizer with coordinates
+   */
+  getTasksForRouteOptimizer = async ({
+    deliveryDate,
+    deliveryArea,
+    deliveryWindow,
+    assignedRiderId,
+  }: RouteOptimizerFilterValue) => {
+    const params = new URLSearchParams();
+    params.append("deliveryDate", toISODate(deliveryDate));
+    params.append("deliveryArea", deliveryArea);
+    params.append("deliveryWindow", deliveryWindow);
+    if (assignedRiderId) params.append("assignedRiderId", assignedRiderId);
+
+    return apiClient.get<RouteOptimizerTasksResponse>(
+      `${this.basePath}/route-optimizer/tasks?${params.toString()}`,
+    );
+  };
+
+  /**
+   * Update task sequences (after drag-and-drop reordering)
+   */
+  updateTaskSequences = async (body: UpdateTaskSequencesBody) => {
+    return apiClient.patch<UpdateTaskSequencesResponse>(
+      `${this.basePath}/route-optimizer/sequences`,
+      body,
+    );
+  };
+
+  /**
+   * Create delivery tasks without assigning rider
+   */
+  createTasksWithoutRider = async (
+    body: CreateDeliveryTasksFromGroupingBody,
+  ) => {
+    return apiClient.post<CreateDeliveryTasksFromGroupingResponse>(
+      `${this.basePath}/route-optimizer/create-tasks`,
+      {
+        ...body,
+        deliveryDate: toISODate(body.deliveryDate),
+      },
+    );
+  };
+
+  /**
+   * Assign rider to tasks with optional sequence updates
+   */
+  assignRiderWithSequences = async (body: AssignRiderWithSequencesBody) => {
+    return apiClient.post<UpdateTaskSequencesResponse>(
+      `${this.basePath}/route-optimizer/assign-with-sequences`,
+      body,
+    );
+  };
+
+  // ============ GPS Tracking / Online Riders ============
+
+  /**
+   * Get all online riders with their current locations
+   */
+  getOnlineRiders = async (filters?: OnlineRidersFilterValue) => {
+    const params = new URLSearchParams();
+    if (filters?.deliveryArea) {
+      params.append("deliveryArea", filters.deliveryArea);
+    }
+
+    const queryString = params.toString();
+    const url = queryString
+      ? `${this.basePath}/riders/online?${queryString}`
+      : `${this.basePath}/riders/online`;
+
+    return apiClient.get<OnlineRidersResponse>(url);
   };
 }
 

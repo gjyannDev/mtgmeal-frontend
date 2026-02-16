@@ -1,0 +1,1 @@
+const e={Kilogram:"kg",Gram:"g",Piece:"pc",Liter:"L",Milliliter:"ml"},t={OutOfStock:"Out of Stock",LowsStock:"Low Stock",ReorderNeeded:"Reorder Needed",Critical:"Critical - Reorder Immediately",Adequate:"Adequate Stock"};export{t as S,e as U};

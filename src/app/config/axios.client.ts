@@ -29,7 +29,7 @@ API.interceptors.response.use(
 
     if (!originalRequest) return Promise.reject(error);
 
-    if (originalRequest.url?.includes("/auth/refresh")) {
+    if (originalRequest.url?.includes("/api/auth/refresh")) {
       handleAuthFailure();
       return Promise.reject(error);
     }
@@ -46,7 +46,7 @@ API.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        await TokenRefreshClient.get("/auth/refresh");
+        await TokenRefreshClient.get("/api/auth/refresh");
         return API(originalRequest);
       } catch (err) {
         handleAuthFailure();
@@ -62,7 +62,7 @@ API.interceptors.response.use(
     }
 
     return Promise.reject({ status, ...data });
-  }
+  },
 );
 
 function handleAuthFailure() {

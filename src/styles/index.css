@@ -147,6 +147,19 @@
   --color-black-secondary: #414651;
   --color-placeholder: #717680;
   --color-placeholder-subtle: #d5d7da;
+  --color-text-white: #fff6f4;
+  --color-line-primary: #003121;
+
+  /* Style for Cards */
+  --color-card-one: #fffaf3;
+  --color-card-two: #f9fafc;
+  --color-hero-secondary: #fafafa;
+  --color-background-rev: #f5f5f5;
+  --color-red-primary: #fef3f2;
+
+  /* Color for Arrow */
+  --color-arrow-primary: #181d27;
+  --color-arrow-secondary: #a4a7ae;
 
   --sidebar-bg: var(--color-foreground);
 }
@@ -244,8 +257,6 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-
-
 }
 
 .dark {
@@ -274,4 +285,77 @@
 
 .scroll-area::-webkit-scrollbar {
   display: none;
+}
+
+/* Remove gradient from chat button */
+.rcb-chat-button,
+[class*="rcb-chat-button"] {
+  background-image: none !important;
+  background: #ed4231 !important;
+}
+
+/* Ensure icon is centered */
+.rcb-chat-button svg,
+[class*="rcb-chat-button"] svg {
+  margin: 0 !important;
+  display: block;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-12px) scale(1.05);
+  }
+}
+
+/* ── Chatbot Responsive Styles ── */
+
+/* Mobile: small screens (max 480px) */
+@media (max-width: 480px) {
+  .rcb-chat-window {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    position: fixed !important;
+  }
+
+  .rcb-chat-button,
+  [class*="rcb-chat-button"] {
+    width: 50px !important;
+    height: 50px !important;
+    bottom: 16px !important;
+    right: 16px !important;
+  }
+
+  .rcb-chat-button svg,
+  [class*="rcb-chat-button"] svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+/* Tablet: medium screens (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .rcb-chat-window {
+    width: min(360px, 90vw) !important;
+    height: min(480px, 75dvh) !important;
+    max-height: 75dvh !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Desktop / Laptop: larger screens (769px+) */
+@media (min-width: 769px) {
+  .rcb-chat-window {
+    width: 380px !important;
+    height: 500px !important;
+    max-height: 80dvh !important;
+    border-radius: 12px !important;
+  }
 }

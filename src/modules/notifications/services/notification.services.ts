@@ -7,7 +7,7 @@ import type {
 } from "@/modules/notifications/notification.schema";
 
 export class NotificationService {
-  private readonly basepath = "/notifications";
+  private readonly basepath = "/api/notifications";
 
   getNotificationsService = async ({
     pageIndex,
@@ -25,7 +25,7 @@ export class NotificationService {
     if (status) params.append("status", String(status));
 
     return apiClient.get<PaginatedNotificationResponse>(
-      `${this.basepath}?${params.toString()}`
+      `${this.basepath}?${params.toString()}`,
     );
   };
 

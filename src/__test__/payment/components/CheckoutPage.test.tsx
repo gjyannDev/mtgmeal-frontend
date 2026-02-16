@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/modules/user/hooks/address.hooks", async () => {
+vi.mock("@/modules/user/queries/address.queries", async () => {
   const actual = await vi.importActual<
-    typeof import("@/modules/user/hooks/address.hooks")
-  >("@/modules/user/hooks/address.hooks");
+    typeof import("@/modules/user/queries/address.queries")
+  >("@/modules/user/queries/address.queries");
 
   return {
     ...actual,
@@ -50,7 +50,7 @@ const createTestQueryClient = () =>
     defaultOptions: {
       queries: {
         retry: false,
-        cacheTime: 0,
+        gcTime: 0,
       },
     },
   });
@@ -59,9 +59,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
   const queryClient = createTestQueryClient();
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      {ui}
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
   );
 };
 
@@ -107,13 +105,11 @@ describe("CheckoutPage", () => {
   it("opens confirmation dialog when clicking continue", async () => {
     renderWithProviders(<CheckoutPage />);
     const continueBtn = screen.getByRole("button", {
-    name: /continue to payment/i,
+      name: /continue to payment/i,
     });
 
     expect(continueBtn).toBeInTheDocument();
 
-    await userEvent.click(
-      screen.getByTestId("checkout-continue-payment-btn")
-    );
+    await userEvent.click(screen.getByTestId("checkout-continue-payment-btn"));
   });
 });

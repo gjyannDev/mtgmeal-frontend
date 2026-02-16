@@ -5,7 +5,7 @@ import {
   useGetUnassignedPickUpOrdersTable,
   useMarkMultipleOrdersAsPickedUp,
 } from "@/modules/delivery/queries/delivery-board.queries";
-import { PickUpFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { PickUpFilterSchema } from "@/modules/delivery/delivery.schema";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -49,14 +49,13 @@ export default function StorePickUpTab() {
   const deliveryArea = watchFilter("deliveryArea");
   const deliveryWindow = watchFilter("deliveryWindow");
 
-  const { data: storePickUpOrdersData, isLoading: isLoadingGrouped } =
-    useGetUnassignedPickUpOrdersTable({
-      deliveryDate: kitchenDate,
-      deliveryArea,
-      deliveryWindow,
-      pageIndex,
-      pageSize,
-    });
+  const { data: storePickUpOrdersData } = useGetUnassignedPickUpOrdersTable({
+    deliveryDate: kitchenDate,
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  });
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { mutate: markAsPickup } = useMarkMultipleOrdersAsPickedUp();
 

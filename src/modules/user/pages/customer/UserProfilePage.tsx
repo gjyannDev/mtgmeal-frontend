@@ -1,8 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Item } from "@/components/ui/item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
-import PlaceHolderImage from "@/modules/auth/assets/images/user-placeholder.png";
 import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
 import PreferencesDetailsPage from "@/modules/user/components/profile/PreferencesDetailsPage";
 import SecurityDetailsPage from "@/modules/user/components/profile/SecurityDetailsPage";
@@ -22,22 +19,7 @@ export default function UserProfilePage() {
   ];
 
   return (
-    <section>
-      <div>
-        <Item className="flex items-center gap-3 py-12">
-          <Avatar className="h-10 w-10">
-            <AvatarImage src={PlaceHolderImage} alt="Daniela Samantha Cruz" />
-            <AvatarFallback>DS</AvatarFallback>
-          </Avatar>
-
-          <div className="flex flex-col">
-            <p className="text-sm font-semibold text-black">
-              Daniela Samantha Cruz
-            </p>
-            <p className="text-xs text-black-secondary">{user?.email}</p>
-          </div>
-        </Item>
-      </div>
+    <section className="py-24">
       <Tabs
         className="my-12"
         value={activeTab}
