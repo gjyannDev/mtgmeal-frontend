@@ -110,6 +110,21 @@ export default function CheckoutPage() {
       ) ?? 0);
   const totalPayment = subtotal + totalDeliveryFee;
 
+  const isAddressMatchingDeliveryArea = (
+    addressCity: string,
+    areaName: string,
+  ): boolean => {
+    const normalizedCity = addressCity
+      .toLowerCase()
+      .replace(/\s*city\s*/i, "")
+      .trim();
+    const normalizedArea = areaName.toLowerCase().trim();
+    return (
+      normalizedCity.includes(normalizedArea) ||
+      normalizedArea.includes(normalizedCity)
+    );
+  };
+
   const handleContinuePayment = () => {
     if (isDefaultAddressMissing) {
       toast.error("Address cannot be empty");
@@ -118,6 +133,16 @@ export default function CheckoutPage() {
 
     if (!selectedDeliveryFee) {
       toast.error("Please select delivery area");
+      return;
+    }
+
+    if (
+      getDefaultAddress &&
+      !isAddressMatchingDeliveryArea(getDefaultAddress.city, selectedAreaName)
+    ) {
+      toast.error(
+        `Your default address (${getDefaultAddress.city}) does not match the selected delivery area (${selectedAreaName}).`,
+      );
       return;
     }
 
