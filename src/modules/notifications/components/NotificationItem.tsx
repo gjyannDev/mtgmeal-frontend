@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Item, ItemContent, ItemDescription } from "@/components/ui/item";
 import { cn } from "@/lib/utils";
 import type { NotificationItemParams } from "@/modules/notifications/types/notification.types";
@@ -8,6 +9,11 @@ import {
   getPriorityClassName,
   getPriorityClassNameIcon,
 } from "@/modules/notifications/utils/notification.utils";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMarkAsRead } from "@/modules/notifications/queries/notification.queries";
+import { notificationKeys } from "@/modules/notifications/queries/notification.keys";
 
 export default function NotificationItem({
   notification,
@@ -15,6 +21,27 @@ export default function NotificationItem({
 }: NotificationItemParams) {
   const Icon = getNotificationIcon(notification.category);
   const isUnread = notification.status === "unread";
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { mutate: markAsRead } = useMarkAsRead();
+
+  const handleActionClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (notification.actionUrl) {
+      navigate(notification.actionUrl);
+    }
+
+    if (notification.status === "unread") {
+      markAsRead(notification._id, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: notificationKeys.notifications.unreadCount(),
+          });
+        },
+      });
+    }
+  };
 
   return (
     <Item
@@ -47,21 +74,34 @@ export default function NotificationItem({
             <ItemDescription className="text-sm text-gray-600 mb-2">
               {notification.message}
             </ItemDescription>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 capitalize">
-                {notification.category}
-              </span>
-              {notification.priority !== "good" &&
-                notification.priority !== "low" && (
-                  <Badge
-                    className={cn(
-                      "text-xs px-2 py-0.5 rounded-full capitalize",
-                      getPriorityClassName(notification.priority),
-                    )}
-                  >
-                    {notification.priority}
-                  </Badge>
-                )}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-500 capitalize">
+                  {notification.category}
+                </span>
+                {notification.priority !== "good" &&
+                  notification.priority !== "low" && (
+                    <Badge
+                      className={cn(
+                        "text-xs px-2 py-0.5 rounded-full capitalize",
+                        getPriorityClassName(notification.priority),
+                      )}
+                    >
+                      {notification.priority}
+                    </Badge>
+                  )}
+              </div>
+              {notification.actionUrl && notification.actionLabel && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleActionClick}
+                  className="h-7 px-2 text-xs gap-1"
+                >
+                  {notification.actionLabel}
+                  <ArrowRight className="h-3 w-3" />
+                </Button>
+              )}
             </div>
           </div>
         </div>
