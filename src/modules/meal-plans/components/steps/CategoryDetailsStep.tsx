@@ -6,12 +6,41 @@ import {
   FieldLabel,
   FieldSet,
 } from "@/components/ui/field";
-import type { FileWithPreview } from "@/hooks/use-file-upload";
+import type { FileMetadata, FileWithPreview } from "@/hooks/use-file-upload";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
-import { Controller, useFormContext } from "react-hook-form";
+import { useMemo } from "react";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import type { MealPlanCategoryFormValues } from "../../meal-plans.schema";
+
+function deriveExistingFiles(
+  images: MealPlanCategoryFormValues["thumbnailImages"],
+): FileMetadata[] {
+  return (images ?? []).reduce<FileMetadata[]>((acc, img) => {
+    const entry = img as Record<string, unknown>;
+    const hasUrl =
+      typeof entry.url === "string" && (entry.url as string).length > 0;
+
+    if (hasUrl) {
+      const fileName =
+        (entry.originalName as string) ??
+        (img.file instanceof File ? img.file.name : img.file.name) ??
+        "thumbnail.jpg";
+
+      acc.push({
+        id: img.id,
+        name: fileName,
+        size: (entry.sizeInKb as number)
+          ? (entry.sizeInKb as number) * 1024
+          : 0,
+        type: (entry.mimeType as string) ?? "image/jpeg",
+        url: entry.url as string,
+      });
+    }
+    return acc;
+  }, []);
+}
 
 export default function CategoryDetailsStep() {
   const {
@@ -19,6 +48,15 @@ export default function CategoryDetailsStep() {
     formState: { errors },
     control,
   } = useFormContext<MealPlanCategoryFormValues>();
+
+  const thumbnailValues = useWatch({ control, name: "thumbnailImages" });
+
+  const existingFiles = useMemo(
+    () => deriveExistingFiles(thumbnailValues),
+    // Only compute once on mount so initialFiles stays stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return (
     <FieldSet>
@@ -69,6 +107,7 @@ export default function CategoryDetailsStep() {
                 maxFiles={4}
                 accept="image/*"
                 multiple
+                initialFiles={existingFiles}
                 onFilesChange={(files: FileWithPreview[]) => {
                   queueMicrotask(() => field.onChange(files));
                 }}

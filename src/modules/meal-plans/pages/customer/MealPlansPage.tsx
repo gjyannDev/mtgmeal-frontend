@@ -29,9 +29,11 @@ export default function MealPansPage() {
         </p>
       </div>
       <div className="grid gap-24 md:grid-cols-2 lg:grid-cols-3">
-        {mealPlanCategory?.map((plan: MealPlanCategoryReturnedData) => (
-          <MealPlanPageCard key={plan._id} planData={plan} />
-        ))}
+        {mealPlanCategory
+          ?.filter((data) => data.status === "active")
+          .map((plan: MealPlanCategoryReturnedData) => (
+            <MealPlanPageCard key={plan._id} planData={plan} />
+          ))}
       </div>
     </section>
   );

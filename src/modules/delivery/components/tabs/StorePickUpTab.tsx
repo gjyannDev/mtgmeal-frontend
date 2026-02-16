@@ -5,7 +5,7 @@ import {
   useGetUnassignedPickUpOrdersTable,
   useMarkMultipleOrdersAsPickedUp,
 } from "@/modules/delivery/queries/delivery-board.queries";
-import { PickUpFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { PickUpFilterSchema } from "@/modules/delivery/delivery.schema";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";

@@ -5,7 +5,6 @@ import { EmptyPage } from "@/my-components/empty/EmptyPage";
 import NoDataImage from "@/assets/images/no_data.svg";
 import { SubscriptionCardSkeletonList } from "@/modules/orders/components/skeleton/SubscriptionCardSkeletonList";
 
-//TODO: Add a tab on the my orders page, with tab like All, Active, Cancelled, Completed
 export default function MyOrdersPage() {
   const { user } = useAuthUserStore();
   const {

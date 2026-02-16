@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
 import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";

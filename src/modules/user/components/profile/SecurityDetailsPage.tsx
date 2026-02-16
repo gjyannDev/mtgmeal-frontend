@@ -30,6 +30,11 @@ export default function SecurityDetailsPage() {
 
   const form = useForm<ResetPasswordSerlfServiceFormValues>({
     resolver: zodResolver(ResetPasswordSelfServiceSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
   });
 
   const {
@@ -65,7 +70,7 @@ export default function SecurityDetailsPage() {
           () => signOut(),
           () => navigate("/signin"),
         ],
-      })
+      }),
     );
   };
 
@@ -102,6 +107,16 @@ export default function SecurityDetailsPage() {
                 placeholder="Enter new password"
                 register={register}
                 error={errors.newPassword?.message}
+              />
+
+              {/* Confirm Password */}
+              <TextField
+                name="confirmPassword"
+                label="Confirm New Password"
+                type="password"
+                placeholder="Confirm your new password"
+                register={register}
+                error={errors.confirmPassword?.message}
               />
             </FieldGroup>
           </FieldSet>

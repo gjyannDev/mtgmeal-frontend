@@ -14,7 +14,7 @@ import { generateWeekDays } from "@/modules/meal-plans/utils/meal.plan.utils";
 import { mapMealPlanCategoryToOptions } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { DateRange } from "react-day-picker";
 import { useFieldArray, useForm } from "react-hook-form";
 import { DateTime } from "luxon";
@@ -69,8 +69,6 @@ export default function WeeklyMenuForm({
   const handleOnSubmit = (data: WeeklyMenuFormValues) => {
     const dto = WeeklyMenuSchema.parse(data);
     onSubmit(dto);
-
-    navigate("/admin/weekly-menu-builder");
   };
 
   const handleDateRange = (range?: DateRange) => {
@@ -88,8 +86,16 @@ export default function WeeklyMenuForm({
     });
   };
 
+  const isInitialMount = useRef(mode === "update");
+
   useEffect(() => {
     if (!weekStart || !weekEnd) return;
+
+    // In update mode, skip the first run so we don't overwrite existing slot data
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
 
     const generatedDays = generateWeekDays(weekStart, weekEnd);
     const normalizedDays: WeeklyMenuFormValues["days"] = generatedDays.map(
@@ -97,7 +103,7 @@ export default function WeeklyMenuForm({
         date:
           typeof d.date === "string" ? d.date : format(d.date, "yyyy-MM-dd"),
         slots: [],
-      })
+      }),
     );
 
     setValue("days", normalizedDays, {
@@ -180,9 +186,9 @@ export default function WeeklyMenuForm({
                   <p>Week of</p>
                   <h2 className="font-display">
                     {`${DateTime.fromISO(weekStart).toFormat(
-                      "LLLL dd, yyyy"
+                      "LLLL dd, yyyy",
                     )}  -  ${DateTime.fromISO(weekEnd).toFormat(
-                      "LLLL dd, yyyy"
+                      "LLLL dd, yyyy",
                     )}`}
                   </h2>
                 </div>
@@ -191,7 +197,7 @@ export default function WeeklyMenuForm({
 
             {!hasValidWeekRange ? (
               <EmptyStateSmallPage
-                icon={<Calendar1 size={40} />}
+                icon={Calendar1}
                 title="Select a week to start"
                 description="Choose a start and end date to generate days and select meals."
               />

@@ -42,7 +42,7 @@ import type {
   DeliveryTask,
   RouteOptimizerFilterFormValues,
 } from "@/modules/delivery/types/delivery-board.types";
-import { RouteOptimizerFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { RouteOptimizerFilterSchema } from "@/modules/delivery/delivery.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 const DELIVERY_WINDOWS = [

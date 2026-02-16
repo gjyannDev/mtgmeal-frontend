@@ -175,7 +175,9 @@ export const useAssignMacrosMealPlanMeal = () => {
     mutationFn: async (data: MealPlanMealFormValues) => {
       const payloads = transformCreateMealPlanMealPayloads(data);
       await Promise.all(
-        payloads.map((p) => inventoryService.assignMacrosMealPlanMealService(p))
+        payloads.map((p) =>
+          inventoryService.assignMacrosMealPlanMealService(p),
+        ),
       );
     },
     onSuccess: (_, variables) => {
@@ -288,7 +290,7 @@ export const useDeleteMealAndCascadeMacros = () => {
 };
 
 export const useGetTableMealCategoryData = (
-  filters: MealCategoryTableFilterValue
+  filters: MealCategoryTableFilterValue,
 ) => {
   return useQuery<
     PaginatedMealCategoryTableResponse,
@@ -360,12 +362,13 @@ export const useUpdateMealCategory = () => {
   });
 };
 
-export const useGetMealOptions = () => {
+export const useGetMealOptions = (slot?: string) => {
   return useQuery<MealOptionsReturnedData[], Error, SelectOption[]>({
-    queryKey: inventoryKeys.meals.lists(),
-    queryFn: inventoryService.getMealOptionsService,
+    queryKey: inventoryKeys.meals.list(slot ? { slot } : undefined),
+    queryFn: () => inventoryService.getMealOptionsService(slot),
     select: (data) => mapMealOptions(data),
     staleTime: 1000 * 60 * 3,
+    enabled: !!slot,
   });
 };
 

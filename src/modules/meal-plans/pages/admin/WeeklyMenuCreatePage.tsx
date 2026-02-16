@@ -2,10 +2,12 @@ import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import WeeklyMenuForm from "@/modules/meal-plans/components/form/WeeklyMenuForm";
 import { type WeeklyMenuFormValues } from "@/modules/meal-plans/meal-plans.schema";
 import { useCreateWeeklyMenu } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { navigate } from "@/lib/navigation";
 
 export default function WeeklyMenuCreatePage() {
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Weekly Menu",
+    onClose: () => navigate("/admin/weekly-menu-builder"),
   });
 
   const { mutate: createWeeklyMenu } = useCreateWeeklyMenu();
@@ -21,7 +23,7 @@ export default function WeeklyMenuCreatePage() {
             }));
             createWeeklyMenu(
               { ...data, days: normalizedDays },
-              buildCallbacks("create", data.weekStart)
+              buildCallbacks("create", data.weekStart),
             );
           }}
           mode="create"

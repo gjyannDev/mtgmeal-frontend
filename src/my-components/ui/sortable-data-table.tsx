@@ -174,14 +174,14 @@ export function SortableDataTable<TData extends { _id: string }>({
               >
                 {noDataMessage ? (
                   <EmptyStateSmallPage
-                    icon={<List size={40} />}
+                    icon={List}
                     title="No Data Found"
                     description={noDataMessage}
                     className="border-none"
                   />
                 ) : (
                   <EmptyStateSmallPage
-                    icon={<List size={40} />}
+                    icon={List}
                     title="No Results Found"
                     description="Try adjusting your filters or search criteria."
                     className="border-none"

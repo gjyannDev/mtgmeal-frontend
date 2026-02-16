@@ -5,6 +5,7 @@ import { useVerifyEmail } from "../hooks/auth.hooks";
 import { useEffect } from "react";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { useQueryClient } from "@tanstack/react-query";
+import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
 
 export default function VerifyEmailPage() {
   const { code } = useParams();
@@ -18,6 +19,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     if (isSuccess && user) {
       setUser(user);
+      syncGuestCartToUser(user._id);
       queryClient.invalidateQueries({ queryKey: ["auth"] });
 
       const timer = setTimeout(() => {

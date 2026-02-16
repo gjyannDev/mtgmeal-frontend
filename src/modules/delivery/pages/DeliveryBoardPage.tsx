@@ -28,7 +28,7 @@ import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { formatDate } from "@/utils/date.utils";
 import { tabTriggerClass } from "@/constants/classNames";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
 import { z } from "zod";
 
 const DeliveryBoardFilterSchema = AssignedRiderFilterSchema.extend({

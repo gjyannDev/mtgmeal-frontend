@@ -49,6 +49,12 @@ class AddressService {
       data,
     );
   };
+
+  deleteAddressService = async (addressId: string): Promise<void> => {
+    return apiClient.delete<void>(
+      `${this.basepath}/address/delete?addressId=${addressId}`,
+    );
+  };
 }
 
 export const addressService = new AddressService();
