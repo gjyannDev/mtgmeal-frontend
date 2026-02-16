@@ -1,8 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
-import type { OnlineRider } from "@/modules/delivery/types/delivery-board.types";
+import type {
+  OnlineRider,
+  RiderTrackingMapProps,
+} from "@/modules/delivery/types/delivery-board.types";
 import "leaflet/dist/leaflet.css";
+import {
+  getRiderDisplayName,
+  getShiftDuration,
+  getTimeSinceUpdate,
+} from "@/modules/delivery/utils/delivery.utils";
 
 // Fix for default marker icons in React-Leaflet
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })
@@ -66,12 +74,42 @@ function MapBoundsUpdater({ riders }: { riders: OnlineRider[] }) {
   return null;
 }
 
-type RiderTrackingMapProps = {
+function SelectedRiderZoom({
+  riders,
+  selectedRiderId,
+}: {
   riders: OnlineRider[];
   selectedRiderId?: string | null;
-  onRiderClick?: (rider: OnlineRider) => void;
-  className?: string;
-};
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!selectedRiderId) return;
+
+    const selectedRider = riders.find((r) => r._id === selectedRiderId);
+    if (
+      !selectedRider ||
+      !selectedRider.currentLocation?.latitude ||
+      !selectedRider.currentLocation?.longitude
+    ) {
+      return;
+    }
+
+    map.flyTo(
+      [
+        selectedRider.currentLocation.latitude,
+        selectedRider.currentLocation.longitude,
+      ],
+      16,
+      {
+        duration: 1.5,
+        easeLinearity: 0.25,
+      },
+    );
+  }, [selectedRiderId, riders, map]);
+
+  return null;
+}
 
 export default function RiderTrackingMap({
   riders,
@@ -93,40 +131,6 @@ export default function RiderTrackingMap({
   // Default center (Manila, Philippines)
   const defaultCenter: [number, number] = [14.5995, 120.9842];
 
-  // Get rider display name
-  const getRiderDisplayName = (rider: OnlineRider) => {
-    if (rider.riderName) return rider.riderName;
-    if (typeof rider.userId === "object" && rider.userId) {
-      const user = rider.userId;
-      if (user.firstName || user.lastName) {
-        return `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
-      }
-      return user.email ?? "Unknown Rider";
-    }
-    return "Unknown Rider";
-  };
-
-  // Format time since last update
-  const getTimeSinceUpdate = (lastUpdate: string | null) => {
-    if (!lastUpdate) return "Unknown";
-    const diff = Date.now() - new Date(lastUpdate).getTime();
-    const seconds = Math.floor(diff / 1000);
-    if (seconds < 60) return `${seconds}s ago`;
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes}m ago`;
-    const hours = Math.floor(minutes / 60);
-    return `${hours}h ago`;
-  };
-
-  // Format shift duration
-  const getShiftDuration = (startedAt: string | null) => {
-    if (!startedAt) return "Unknown";
-    const diff = Date.now() - new Date(startedAt).getTime();
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hours}h ${minutes}m`;
-  };
-
   return (
     <div className={`relative ${className}`}>
       <MapContainer
@@ -142,6 +146,10 @@ export default function RiderTrackingMap({
         />
 
         <MapBoundsUpdater riders={validRiders} />
+        <SelectedRiderZoom
+          riders={validRiders}
+          selectedRiderId={selectedRiderId}
+        />
 
         {/* Rider markers */}
         {validRiders.map((rider) => (
