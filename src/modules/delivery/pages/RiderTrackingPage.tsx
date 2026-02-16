@@ -74,7 +74,11 @@ export default function RiderTrackingPage() {
   }, [sseRiders, filterDeliveryArea]);
 
   const handleRiderClick = (rider: OnlineRider) => {
-    setSelectedRider(rider);
+    if (selectedRider?._id === rider._id) {
+      setSelectedRider(null);
+    } else {
+      setSelectedRider(rider);
+    }
   };
 
   return (
