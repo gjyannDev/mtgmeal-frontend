@@ -27,6 +27,7 @@ export const DKVTableFilterSchema = z.object({
     }),
   deliveryWindow: z.string().optional(),
   deliveryArea: z.string().optional(),
+  customerNotes: z.string().optional(),
 });
 
 // Order ingredient snapshot
@@ -80,6 +81,7 @@ export const OrderSchema = z.object({
   paymentIntentId: z.string(),
   kitchenDate: z.string(),
   meals: z.array(OrderMealSchema).default([]),
+  customerNotes: z.string().optional(),
 });
 
 export const SaleTransactionPopulatedOrderSchema = z.object({

@@ -3,7 +3,12 @@ import { SelectField } from "@/my-components/form/SelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
-import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import {
+  type ColumnFiltersState,
+  getCoreRowModel,
+  getFilteredRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useGetDKVOrdersTableData } from "../../queries/orders.queries";
@@ -13,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
 import { ChefHat, CookingPot } from "lucide-react";
 import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
+import { Input } from "@/components/ui/input";
 
 export default function TodayViewTab() {
   const {
@@ -24,15 +30,18 @@ export default function TodayViewTab() {
   const kitchenDate = watch("kitchenDate");
   const deliveryArea = watch("deliveryArea");
   const deliveryWindow = watch("deliveryWindow");
+  const customerNotes = watch("customerNotes");
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: DKVData } = useGetDKVOrdersTableData({
     kitchenDate,
     deliveryArea,
     deliveryWindow,
+    customerNotes: customerNotes || undefined,
     pageIndex,
     pageSize,
   });
@@ -44,9 +53,11 @@ export default function TodayViewTab() {
     pageCount: DKVData
       ? Math.ceil(DKVData.ordersData.totalCount / pageSize)
       : 0,
-    state: { pagination: { pageIndex, pageSize } },
+    state: { pagination: { pageIndex, pageSize }, columnFilters },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -134,7 +145,38 @@ export default function TodayViewTab() {
                 value="customerOrders"
                 className="flex flex-col gap-12"
               >
-                <h3 className="font-display">Today Customer Orders Table</h3>
+                <div className="flex flex-col gap-3">
+                  <h3 className="font-display">Today Customer Orders Table</h3>
+                  <div className="flex flex-row gap-24 items-center">
+                    <SelectField
+                      name="customerNotes"
+                      label="Customer Notes"
+                      control={control}
+                      placeholder="All Orders"
+                      options={[
+                        { value: "with_notes", label: "With Notes" },
+                        { value: "without_notes", label: "Without Notes" },
+                      ]}
+                      error={errors.customerNotes?.message}
+                      width="w-[188px]"
+                      isClearable
+                    />
+                    <Input
+                      placeholder="Search customer name..."
+                      value={
+                        (customerOrdersTable
+                          .getColumn("customerName")
+                          ?.getFilterValue() as string) ?? ""
+                      }
+                      onChange={(event) =>
+                        customerOrdersTable
+                          .getColumn("customerName")
+                          ?.setFilterValue(event.target.value)
+                      }
+                      className="max-w-sm w-[272px] self-end"
+                    />
+                  </div>
+                </div>
                 <DataTable
                   table={customerOrdersTable}
                   noDataMessage={

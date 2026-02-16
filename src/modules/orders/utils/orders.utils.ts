@@ -7,7 +7,7 @@ import type {
 } from "../types/orders.types";
 
 export const transformedDKVOrdersTableData = (
-  data: OrderTableData[]
+  data: OrderTableData[],
 ): DailyKitchenViewTableData[] => {
   return data.map((item) => ({
     id: item._id,
@@ -22,11 +22,12 @@ export const transformedDKVOrdersTableData = (
     deliveryDate: item.deliveryDate,
     kitchenDate: item.kitchenDate,
     deliveryArea: item.deliveryArea,
+    customerNotes: item.customerNotes || "",
   }));
 };
 
 export function transformOrdersSubscriptionData(
-  data: OrdersSubscriptionReturnedRes[]
+  data: OrdersSubscriptionReturnedRes[],
 ): TransformedOrder[] {
   return data.map((order, idx) => ({
     day: idx + 1,

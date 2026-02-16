@@ -34,12 +34,14 @@ export type DailyKitchenViewTableData = {
   kitchenDate: string;
   deliveryDate: string;
   deliveryArea: string;
+  customerNotes: string;
 };
 
 export type DKVOrdersTableFilterValue = {
   kitchenDate?: string;
   deliveryArea?: string;
   deliveryWindow?: string;
+  customerNotes?: string;
   pageIndex: number;
   pageSize: number;
 };

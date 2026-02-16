@@ -12,6 +12,7 @@ export const orderKeys = {
       kitchenDate?: string;
       deliveryArea?: string;
       deliveryWindow?: string;
+      customerNotes?: string;
     }) => [...orderKeys.order.list(), filters] as const,
 
     list: (filters?: unknown) => [...orderKeys.order.lists(), filters] as const,

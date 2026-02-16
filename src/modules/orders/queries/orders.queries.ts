@@ -39,6 +39,7 @@ export const useGetDKVOrdersTableData = (
         kitchenDate: filters.kitchenDate,
         deliveryArea: filters.deliveryArea,
         deliveryWindow: filters.deliveryWindow,
+        customerNotes: filters.customerNotes,
         pageIndex: filters.pageIndex,
         pageSize: filters.pageSize,
       }),

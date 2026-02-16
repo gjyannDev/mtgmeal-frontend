@@ -22,6 +22,7 @@ export class OrderService {
     kitchenDate,
     deliveryArea,
     deliveryWindow,
+    customerNotes,
     pageIndex,
     pageSize,
   }: DKVOrdersTableFilterValue) => {
@@ -30,6 +31,7 @@ export class OrderService {
     if (kitchenDate) params.append("kitchenDate", kitchenDate);
     if (deliveryArea) params.append("deliveryArea", deliveryArea);
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+    if (customerNotes) params.append("customerNotes", customerNotes);
     if (pageIndex) params.append("pageIndex", String(pageIndex));
     if (pageSize) params.append("pageSize", String(pageSize));
 

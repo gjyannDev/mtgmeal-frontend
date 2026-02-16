@@ -36,4 +36,8 @@ export const kitchenViewColumns: ColumnDef<DailyKitchenViewTableData>[] = [
     accessorKey: "deliveryArea",
     header: "Area Name",
   },
+  {
+    accessorKey: "customerNotes",
+    header: "Customer Notes",
+  },
 ];
