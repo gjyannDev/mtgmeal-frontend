@@ -45,6 +45,15 @@ export function AppSidebar() {
   const { data: unreadData } = useUnreadCount();
   const unreadCount = unreadData?.count || 0;
 
+  const userRole = user?.role ?? "admin";
+
+  const filteredMainItems = MAIN_ITEMS.filter(
+    (item) => !item.roles || item.roles.includes(userRole),
+  );
+  const filteredSecondaryItems = SECONDARY_ITEMS.filter(
+    (item) => !item.roles || item.roles.includes(userRole),
+  );
+
   const handleSignOut = () => {
     signOut(undefined, {
       onSuccess: () => {
@@ -71,7 +80,7 @@ export function AppSidebar() {
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu className="flex flex-col gap-1">
-                {MAIN_ITEMS.map((item) => {
+                {filteredMainItems.map((item) => {
                   const Icon = item.icon;
 
                   if (item.children) {
@@ -129,7 +138,7 @@ export function AppSidebar() {
               <SidebarSeparator className="my-5 opacity-40" />
 
               <SidebarMenu className="flex flex-col gap-1">
-                {SECONDARY_ITEMS.map((item) => {
+                {filteredSecondaryItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.key}>

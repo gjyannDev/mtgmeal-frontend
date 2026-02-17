@@ -26,7 +26,11 @@ function RoleGuard({ requiredRole, signInPath }: RoleGuardParams) {
     );
   }
 
-  if (user.role !== requiredRole) {
+  const allowedRoles = Array.isArray(requiredRole)
+    ? requiredRole
+    : [requiredRole];
+
+  if (!allowedRoles.includes(user.role)) {
     return <UnauthorizedPage />;
   }
 

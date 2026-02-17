@@ -8,16 +8,20 @@ export default function SignInPage() {
 
   const intent: UserRole = pathname.startsWith("/admin")
     ? "admin"
-    : pathname.startsWith("/rider")
-    ? "rider"
-    : "customer";
+    : pathname.startsWith("/kitchen")
+      ? "kitchen"
+      : pathname.startsWith("/rider")
+        ? "rider"
+        : "customer";
 
   const handleHeaderChangePerRole = (): string => {
     return intent === "customer"
       ? "Sign in to your account"
       : intent === "admin"
-      ? "Admin Dashboard Sign in"
-      : "Rider Dashboard Sign in";
+        ? "Admin Dashboard Sign in"
+        : intent === "kitchen"
+          ? "Kitchen Staff Sign in"
+          : "Rider Dashboard Sign in";
   };
 
   return (

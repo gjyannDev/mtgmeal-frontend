@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import {
   useAdminSignIn,
   useCustomerSignIn,
+  useKitchenSignIn,
   useSignUp,
 } from "@/modules/auth/hooks/auth.hooks";
 import type {
@@ -34,9 +35,11 @@ export default function AuthForm() {
   const formType = pathname.startsWith("/signup");
   const role: UserRole = pathname.startsWith("/admin")
     ? "admin"
-    : pathname.startsWith("/rider")
-      ? "rider"
-      : "customer";
+    : pathname.startsWith("/kitchen")
+      ? "kitchen"
+      : pathname.startsWith("/rider")
+        ? "rider"
+        : "customer";
   const navigate = useNavigate();
   const checkIfCustomer = !formType && role === UserRoleEnum.customer;
   const schema = formType ? signUpSchema : signInSchema;
@@ -58,6 +61,8 @@ export default function AuthForm() {
     useCustomerSignIn();
   const { mutate: customerSignUp, isPending: isSigningUp } = useSignUp();
   const { mutate: adminSignIn, isPending: isAdminSigningIn } = useAdminSignIn();
+  const { mutate: kitchenSignIn, isPending: isKitchenSigningIn } =
+    useKitchenSignIn();
 
   const handleOnSubmit = (data: z.infer<typeof schema>) => {
     if (!formType) {
@@ -85,6 +90,20 @@ export default function AuthForm() {
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/admin");
+          },
+          onError: () => {
+            toast.error("Sign in failed! Please check your credentials.");
+          },
+        });
+      } else if (role === UserRoleEnum.kitchen) {
+        kitchenSignIn(data as SignInParams, {
+          onSuccess: async () => {
+            toast.success("Welcome back, Kitchen Staff!");
+
+            clearUser();
+
+            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            navigate("/kitchen");
           },
           onError: () => {
             toast.error("Sign in failed! Please check your credentials.");
@@ -173,10 +192,18 @@ export default function AuthForm() {
         size="sm"
         className="w-full"
         disabled={
-          isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
+          isSigningIn ||
+          isSigningUp ||
+          isSubmitting ||
+          isAdminSigningIn ||
+          isKitchenSigningIn
         }
       >
-        {isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
+        {isSigningIn ||
+        isSigningUp ||
+        isSubmitting ||
+        isAdminSigningIn ||
+        isKitchenSigningIn
           ? formType
             ? "Signing up..."
             : "Signing in..."

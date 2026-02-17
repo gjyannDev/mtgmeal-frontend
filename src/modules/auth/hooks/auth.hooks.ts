@@ -3,6 +3,7 @@ import {
   adminSignIn,
   customerSignUp,
   changePasswordSelfService,
+  kitchenSignIn,
   resetPassword,
   resetPasswordByUserId,
   sendPasswordResetEmail,
@@ -30,6 +31,15 @@ export const useCustomerSignIn = () => {
 export const useAdminSignIn = () => {
   return useMutation<UserReturnedData, Error, SignInParams>({
     mutationFn: adminSignIn,
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useKitchenSignIn = () => {
+  return useMutation<UserReturnedData, Error, SignInParams>({
+    mutationFn: kitchenSignIn,
     onError: (err) => {
       console.error(err);
     },

@@ -72,6 +72,14 @@ export const adminSignIn = async ({ email, password }: SignInParams) => {
   );
 };
 
+export const kitchenSignIn = async ({ email, password }: SignInParams) => {
+  const params = { email, password };
+  return apiClient.post<UserReturnedData, typeof params>(
+    "/api/auth/kitchen/signin",
+    params,
+  );
+};
+
 export const resetPasswordByUserId = async ({
   userId,
   password,

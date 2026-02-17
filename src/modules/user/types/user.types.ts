@@ -4,7 +4,7 @@ import type { AddressReturnedData, UserReturnedSchema } from "../user.schema";
 export type UserRole = "customer" | "admin" | "rider" | "kitchen";
 
 export interface RoleGuardParams {
-  requiredRole: UserRole;
+  requiredRole: UserRole | UserRole[];
   signInPath: string;
 }
 
