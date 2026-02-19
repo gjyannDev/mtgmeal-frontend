@@ -122,7 +122,7 @@ export default function AuthForm() {
     customerSignUp(data as SignUpParams, {
       onSuccess: () => {
         toast.success("Account created!");
-        navigate("/email/verify");
+        navigate("/email/verify", { state: { email: data.email } });
       },
       onError: () => {
         toast.error("Sign up failed! Please check your credentials.");

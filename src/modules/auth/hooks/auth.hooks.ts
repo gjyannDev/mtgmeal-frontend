@@ -4,6 +4,7 @@ import {
   customerSignUp,
   changePasswordSelfService,
   kitchenSignIn,
+  resendVerificationEmail,
   resetPassword,
   resetPasswordByUserId,
   sendPasswordResetEmail,
@@ -66,6 +67,15 @@ export const useVerifyEmail = (verificationCode: string) => {
 export const useSendPasswordResetEmail = () => {
   return useMutation({
     mutationFn: (email: string) => sendPasswordResetEmail(email),
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useResendVerificationEmail = () => {
+  return useMutation({
+    mutationFn: (email: string) => resendVerificationEmail(email),
     onError: (err) => {
       console.error(err);
     },
