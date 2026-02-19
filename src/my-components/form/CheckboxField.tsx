@@ -40,14 +40,15 @@ export function CheckboxField<TFieldValues extends FieldValues>({
   const fallbackId = id ?? String(name);
 
   return (
-    <div className={className ?? ""}>
+    <div className={`flex flex-col gap-1 ${className ?? ""}`}>
       <Controller
         name={name}
         control={control}
         render={({ field }) => {
           const checked = Boolean(field.value);
           return (
-            <div className={hideLabel ? "" : "flex items-start gap-3"}>
+            <div className={hideLabel ? "" : "flex flex-row items-start gap-3"}>
+              {" "}
               <Checkbox
                 id={fallbackId}
                 className={checkboxClassName}
