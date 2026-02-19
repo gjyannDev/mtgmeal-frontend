@@ -5,6 +5,7 @@ import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -16,14 +17,93 @@ import { useCheckoutSelectionStore } from "../../stores/plan-selection.store";
 import type { MealPlanOption } from "../../types/meal.plan.types";
 import { useUserCart } from "@/modules/meal-plans/stores/use-user-cart";
 import { generateUUID } from "@/utils/utils";
+import {
+  useGetAppSettings,
+  useGetDeliveryAreas,
+} from "@/modules/user/queries/app-settings.queries";
+import { useGetWeeklySubscriptionCounts } from "@/modules/orders/queries/orders.queries";
+import { AccordionField } from "@/my-components/ui/AccordionField";
+import { Badge } from "@/components/ui/badge";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
   const { data: mealPlan } = useGetAllMealPlanCategoryById(id ?? "");
+  const { data: appSettings } = useGetAppSettings();
+  const { data: weeklyCounts } = useGetWeeklySubscriptionCounts();
   const setMealPlanSelection = useCheckoutSelectionStore(
-    (s) => s.setMealPlanSelection
+    (s) => s.setMealPlanSelection,
   );
   const { setCart } = useUserCart();
+
+  const allowNewSubscriptions =
+    appSettings?.subscriptionSettings?.allowNewSubscriptions ?? true;
+  const maxPerWeek =
+    appSettings?.subscriptionSettings?.maxActiveSubscriptionsPerWeek ?? 500;
+
+  const fullWeekDates = useMemo(() => {
+    const set = new Set<string>();
+    if (!weeklyCounts) return set;
+    for (const wc of weeklyCounts) {
+      if (wc.count >= maxPerWeek) {
+        set.add(wc.weekStart);
+      }
+    }
+    return set;
+  }, [weeklyCounts, maxPerWeek]);
+
+  const { data: deliveryAreas } = useGetDeliveryAreas();
+
+  const nextMondays = useMemo(() => {
+    const mondays: string[] = [];
+    const today = new Date();
+    const current = new Date(today);
+
+    while (current.getDay() !== 1) {
+      current.setDate(current.getDate() + 1);
+    }
+
+    while (mondays.length < 3) {
+      const year = current.getFullYear();
+      const month = String(current.getMonth() + 1).padStart(2, "0");
+      const day = String(current.getDate()).padStart(2, "0");
+      const iso = `${year}-${month}-${day}`;
+
+      if (!fullWeekDates.has(iso)) {
+        const formatted = current.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+        mondays.push(formatted);
+      }
+
+      current.setDate(current.getDate() + 7);
+    }
+
+    return mondays;
+  }, [fullWeekDates]);
+
+  const disabledDays = useMemo(() => {
+    const matchers: import("react-day-picker").Matcher[] = [
+      (date: Date) => date.getDay() !== 1,
+      { before: new Date() },
+    ];
+
+    if (fullWeekDates.size > 0) {
+      matchers.push((date: Date) => {
+        if (date.getDay() !== 1) return false;
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        const iso = `${year}-${month}-${day}`;
+
+        return fullWeekDates.has(iso);
+      });
+    }
+
+    return matchers;
+  }, [fullWeekDates]);
 
   const defaultOption = mealPlan?.options[0];
   const defaultDays = mealPlan?.dayBundles[0];
@@ -67,7 +147,7 @@ export default function MealPlanDetailsPage() {
     if (!option) return;
 
     const priceObj = option.pricesPerBundle.find(
-      (pb) => pb.days === values.days
+      (pb) => pb.days === values.days,
     );
 
     if (!priceObj) return;
@@ -95,7 +175,7 @@ export default function MealPlanDetailsPage() {
     if (!option) return;
 
     const priceObj = option.pricesPerBundle.find(
-      (pb) => pb.days === values.days
+      (pb) => pb.days === values.days,
     );
     if (!priceObj) return;
 
@@ -123,17 +203,14 @@ export default function MealPlanDetailsPage() {
 
   const handleSetCart = handleSubmit(onAddToCart);
 
-  //TODO: Add a condition when loading is still true and show skeleton if true
-
-  //TODO: Also check if mealPlan data is empty then show something else, to have a good UI / UX Experience
   return (
-    <div className="flex flex-col gap-8 lg:gap-12">
+    <div className="flex flex-col gap-8 lg:gap-12 md:mb-32">
       <Link to="/meal-plans">
         <ArrowLeft className="h-28 w-28" />
       </Link>
       <section className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 xl:gap-40">
         {/* left Content */}
-        <div className="flex flex-col md:sticky md:top-24 self-start md:mb-32 z-20">
+        <div className="flex flex-col md:sticky md:top-24 self-start z-20">
           <img
             src={mealPlan?.thumbnailImages[0].url}
             className="w-full max-w-[756px] h-[496px] rounded-2xl shadow-md object-cover"
@@ -341,21 +418,26 @@ export default function MealPlanDetailsPage() {
 
             {/* Start Date */}
             <section className="space-y-1 mt-24">
-              {/* TODO: need to add more validation for it so the format is always correct */}
               <DateSelectField
                 control={form.control}
                 name="startDate"
-                label="Start Date"
+                label="Start Date (Mondays only)"
                 error={errors.startDate?.message}
+                disabled={disabledDays}
               />
+              <p className="text-xs text-muted-foreground">
+                Subscriptions start on Mondays only. Grayed-out Mondays are
+                fully booked.
+              </p>
             </section>
 
             {/* Action Buttons */}
-            <div className="flex gap-2 mt-40 mb-56">
+            <div className="flex gap-2 mt-40">
               <Button
                 type="button"
                 size="sm"
                 className="flex-3"
+                disabled={!allowNewSubscriptions}
                 onClick={handleSetCart}
               >
                 Add to Order
@@ -366,12 +448,183 @@ export default function MealPlanDetailsPage() {
                 size="sm"
                 variant="outline"
                 className="flex-1"
+                disabled={!allowNewSubscriptions}
               >
                 Subscribe Now
               </Button>
             </div>
+            {!allowNewSubscriptions && (
+              <p className="text-sm text-destructive font-medium -mt-32 mb-56">
+                New subscriptions are currently not available. Please check back
+                later.
+              </p>
+            )}
           </form>
-          {/* Add accordion to put details accoroding to the meal plan */}
+          {/* Plan Details Accordion */}
+          <section>
+            <AccordionField
+              defaultValue="included"
+              sections={[
+                {
+                  value: "included",
+                  trigger: "What's Included",
+                  content: (
+                    <div className="flex flex-col gap-3">
+                      <div className="font-body text-sm">
+                        <p className="text-black">
+                          <strong>{selectedOption?.mealsPerDay ?? 0}</strong>{" "}
+                          meals per day
+                        </p>
+                        <p className="text-black">
+                          <strong>{selectedOption?.calories ?? 0}</strong> kcal
+                          average per day
+                        </p>
+                        <p className="text-black">
+                          <strong>{selectedDays}</strong> days total
+                          subscription
+                        </p>
+                      </div>
+                      {mealPlan?.description && (
+                        <p className="text-sm text-muted-foreground">
+                          {mealPlan.description}
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  value: "delivery",
+                  trigger: "Delivery Areas & Fees",
+                  content: (
+                    <div className="flex flex-col gap-3">
+                      {deliveryAreas && deliveryAreas.length > 0 ? (
+                        <>
+                          <p className="text-xs text-muted-foreground">
+                            Available delivery areas:
+                          </p>
+                          <ul className="space-y-2">
+                            {deliveryAreas.map((area) => (
+                              <li
+                                key={area._id}
+                                className="flex justify-between items-center text-sm border-b border-gray-100 pb-2"
+                              >
+                                <span className="font-medium text-black">
+                                  {area.areaName}
+                                </span>
+                                <span className="text-black-secondary">
+                                  ₱ {area.deliveryFee.toLocaleString()}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            Delivery fees are added at checkout.
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          No delivery areas available at this time.
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  value: "schedule",
+                  trigger: "Schedule & Start Rules",
+                  content: (
+                    <div className="flex flex-col gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-black mb-1">
+                          Start Day Rules
+                        </p>
+                        <ul className="text-sm space-y-1 list-disc pl-5 text-black-secondary">
+                          <li>Subscriptions start on Mondays only</li>
+                          <li>
+                            Delivery occurs Monday through Friday during your
+                            selected window
+                          </li>
+                          <li>
+                            Night delivery cutoff: 10:00 AM one day before start
+                            date
+                          </li>
+                        </ul>
+                      </div>
+                      {nextMondays.length > 0 && (
+                        <div>
+                          <p className="text-sm font-semibold text-black mb-1">
+                            Next Available Mondays
+                          </p>
+                          <ul className="text-sm space-y-1 text-black-secondary">
+                            {nextMondays.map((monday, idx) => (
+                              <li key={idx} className="flex items-center gap-2">
+                                <span className="w-2 h-2 bg-green-500 rounded-full" />
+                                {monday}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Grayed-out Mondays on the calendar are at full capacity.
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  value: "terms",
+                  trigger: "Subscription Terms",
+                  badge: !allowNewSubscriptions ? (
+                    <Badge variant="destructive" className="text-xs">
+                      Unavailable
+                    </Badge>
+                  ) : undefined,
+                  content: (
+                    <div className="flex flex-col gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-black mb-1">
+                          Subscription Status
+                        </p>
+                        <p className="text-sm text-black-secondary">
+                          New subscriptions are currently:{" "}
+                          <strong
+                            className={
+                              allowNewSubscriptions
+                                ? "text-green-600"
+                                : "text-destructive"
+                            }
+                          >
+                            {allowNewSubscriptions
+                              ? "Available"
+                              : "Unavailable"}
+                          </strong>
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-black mb-1">
+                          Cancellation Policy
+                        </p>
+                        <p className="text-sm text-black-secondary">
+                          You can cancel your subscription at any time.
+                          Cancellation requests are processed within 24-48
+                          hours.
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-black mb-1">
+                          Need Help?
+                        </p>
+                        <p className="text-sm text-black-secondary">
+                          Contact support for assistance with your subscription,
+                          delivery, or meal preferences.
+                        </p>
+                      </div>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
         </div>
       </section>
     </div>

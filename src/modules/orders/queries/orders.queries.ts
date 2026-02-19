@@ -14,6 +14,7 @@ import type {
   PaginatedCancellationRequestResponse,
   PaginatedDeliveredOrderResponse,
   ProcessCancellationRequestDto,
+  WeeklySubscriptionCount,
 } from "../types/orders.types";
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 import { orderService } from "@/modules/orders/services/orders.services";
@@ -160,5 +161,15 @@ export const useGetDeliveredOrderById = (taskId: string) => {
     queryFn: () => orderService.getDeliveredOrderById(taskId),
     enabled: !!taskId,
     staleTime: 1000 * 60 * 3,
+  });
+};
+
+// ==================== SUBSCRIPTION QUERIES ====================
+
+export const useGetWeeklySubscriptionCounts = () => {
+  return useQuery<WeeklySubscriptionCount[], Error>({
+    queryKey: orderKeys.subscription.weeklyCounts(),
+    queryFn: () => orderService.getWeeklySubscriptionCounts(),
+    staleTime: 1000 * 60 * 2, // 2 minutes
   });
 };

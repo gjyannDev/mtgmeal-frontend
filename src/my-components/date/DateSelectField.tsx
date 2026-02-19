@@ -10,6 +10,7 @@ import {
 import { formatDate, isValidDate } from "@/utils/date.utils";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
+import type { Matcher } from "react-day-picker";
 import {
   Controller,
   type Control,
@@ -22,6 +23,8 @@ type SubscriptionDateProps<TFieldValues extends FieldValues> = {
   name: Path<TFieldValues>;
   label?: string;
   error?: string;
+  /** react-day-picker Matcher(s) to disable specific dates */
+  disabled?: Matcher | Matcher[];
 };
 
 export function DateSelectField<TFieldValues extends FieldValues>({
@@ -29,6 +32,7 @@ export function DateSelectField<TFieldValues extends FieldValues>({
   name,
   label,
   error,
+  disabled,
 }: SubscriptionDateProps<TFieldValues>) {
   const [open, setOpen] = useState(false);
 
@@ -89,6 +93,7 @@ export function DateSelectField<TFieldValues extends FieldValues>({
                     mode="single"
                     selected={selectedDate}
                     captionLayout="dropdown"
+                    disabled={disabled}
                     onSelect={(date) => {
                       if (date) {
                         field.onChange(formatDate(date));

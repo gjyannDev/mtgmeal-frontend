@@ -153,3 +153,8 @@ export type DeliveredOrdersFilterValue = {
   pageIndex: number;
   pageSize: number;
 };
+
+export type WeeklySubscriptionCount = {
+  weekStart: string;
+  count: number;
+};

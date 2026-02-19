@@ -11,6 +11,7 @@ import type {
   ProcessCancellationRequestDto,
   CancellationRequestData,
   DeliveredOrderData,
+  WeeklySubscriptionCount,
 } from "../types/orders.types";
 import { apiClient } from "@/app/api/api.client";
 
@@ -136,6 +137,12 @@ export class OrderService {
   getDeliveredOrderById = (taskId: string): Promise<DeliveredOrderData> => {
     return apiClient.get<DeliveredOrderData>(
       `${this.adminBasePath}/delivered-orders/${taskId}`,
+    );
+  };
+
+  getWeeklySubscriptionCounts = (): Promise<WeeklySubscriptionCount[]> => {
+    return apiClient.get<WeeklySubscriptionCount[]>(
+      `${this.orderBasePath}/subscriptions/weekly-counts`,
     );
   };
 }

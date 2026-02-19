@@ -41,6 +41,12 @@ export const orderKeys = {
       [...orderKeys.cancellationRequest.details(), id] as const,
   },
 
+  subscription: {
+    all: () => [...orderKeys.all, "subscription"] as const,
+    weeklyCounts: () =>
+      [...orderKeys.subscription.all(), "weekly-counts"] as const,
+  },
+
   deliveredOrder: {
     all: () => [...orderKeys.all, "delivered-orders"] as const,
 
