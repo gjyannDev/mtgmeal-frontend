@@ -1,5 +1,6 @@
 import { navigate } from "@/lib/navigation";
 import type { Flow } from "react-chatbotify";
+import { chatbotService } from "../services/chatbot.services";
 
 export const chatbotFlow: Flow = {
   start: {
@@ -12,17 +13,78 @@ export const chatbotFlow: Flow = {
 
   main_menu: {
     message: "How can I assist you today?",
-    options: ["View Meal Plans", "Track My Order", "Contact Support", "FAQs"],
+    options: [
+      "View Meal Plans",
+      "Track My Order",
+      "Ask a Question",
+      "Contact Support",
+      "FAQs",
+    ],
     path: (params) => {
       if (params.userInput === "View Meal Plans") return "view_meal_plans";
       if (params.userInput === "FAQs") return "handle_FAQs";
       if (params.userInput === "Track My Order") return "track_order";
+      if (params.userInput === "Ask a Question") return "ask_question_intro";
       if (params.userInput === "Contact Support") return "contact_support";
       return "main_menu";
     },
     chatDisabled: true,
   },
 
+  // ── Ask a Question (AI-Powered) Flow ──
+  ask_question_intro: {
+    message:
+      "🤖 You're now chatting with BotMeal AI!\n\nAsk me anything about our meal plans, delivery, payments, subscriptions, or cancellations.\n\nType your question below:",
+    path: "ask_question_process",
+    chatDisabled: false,
+    function: () => {
+      chatbotService.clearHistory();
+    },
+  },
+
+  ask_question_process: {
+    transition: { duration: 0 },
+    chatDisabled: true,
+    message: async (params) => {
+      const userQuestion = params.userInput;
+
+      if (!userQuestion || userQuestion.trim() === "") {
+        await params.goToPath("ask_question");
+        return "Please type a question so I can help you! 😊";
+      }
+
+      try {
+        const answer = await chatbotService.askQuestion(userQuestion);
+        await params.goToPath("ask_question_result");
+        return answer;
+      } catch {
+        await params.goToPath("ask_question_error");
+        return "😔 Sorry, I couldn't process your question right now.";
+      }
+    },
+  },
+
+  ask_question_result: {
+    message: "Was that helpful? 😊",
+    options: ["Ask Another Question", "Back to Menu"],
+    chatDisabled: true,
+    path: (params) => {
+      if (params.userInput === "Ask Another Question")
+        return "ask_question_intro";
+      return "main_menu";
+    },
+  },
+
+  ask_question_error: {
+    message: "Would you like to try again or contact support?",
+    options: ["Try Again", "Contact Support", "Back to Menu"],
+    chatDisabled: true,
+    path: (params) => {
+      if (params.userInput === "Try Again") return "ask_question_intro";
+      if (params.userInput === "Contact Support") return "contact_support";
+      return "main_menu";
+    },
+  },
   // ── View Meal Plans Flow ──
   view_meal_plans: {
     message:
@@ -49,8 +111,6 @@ export const chatbotFlow: Flow = {
       "🥗 Life Style Plan\n\nPerfect for balanced daily nutrition!\n\n• Includes breakfast, snack & main meals\n• 3 to 7 meals per day\n• Multiple calorie options\n• Fresh meals delivered Mon–Fri\n\nWould you like to view this plan?",
     options: ["View Life Style Plan", "See Other Plans", "Back to Menu"],
     path: (params) => {
-      if (params.userInput === "View Life Style Plan")
-        return "redirect_lifestyle";
       if (params.userInput === "See Other Plans") return "view_meal_plans";
       if (params.userInput === "Back to Menu") return "main_menu";
       return "lifestyle_plan";
@@ -58,36 +118,14 @@ export const chatbotFlow: Flow = {
     chatDisabled: true,
   },
 
-  redirect_lifestyle: {
-    message:
-      "Great choice! 🎉 I'm taking you to the Life Style Plan page now...",
-    function: () => {
-      window.location.href = "/meal-plans/lifestyle";
-    },
-    chatDisabled: true,
-  },
-
   high_protein_plan: {
     message:
       "💪 High Protein Plan\n\nIdeal for muscle gain & fitness goals!\n\n• Focused on protein-rich main meals\n• 2 to 4 meals per day\n• No breakfast/snack — just power meals\n• Perfect for athletes & fitness enthusiasts\n\nWould you like to view this plan?",
-    options: ["View High Protein Plan", "See Other Plans", "Back to Menu"],
+    options: ["See Other Plans", "Back to Menu"],
     path: (params) => {
-      if (params.userInput === "View High Protein Plan")
-        return "redirect_high_protein";
       if (params.userInput === "See Other Plans") return "view_meal_plans";
       if (params.userInput === "Back to Menu") return "main_menu";
       return "high_protein_plan";
-    },
-    chatDisabled: true,
-  },
-
-  redirect_high_protein: {
-    message: "Awesome! 💪 I'm taking you to the High Protein Plan page now...",
-    path: "main_menu",
-    function: () => {
-      setTimeout(() => {
-        navigate("/meal-plans/695bf20f5388d293cad2a281");
-      }, 1000);
     },
     chatDisabled: true,
   },
@@ -146,28 +184,34 @@ export const chatbotFlow: Flow = {
     chatDisabled: true,
   },
 
-  // ── Contact Support Flow ──
   contact_support: {
     message:
       "Need to reach our team? Here's how:\n\n📧 Email: support@mtgmeal.com\n\nYou can also submit feedback directly from your account:\n• 💬 General inquiries\n• 🛠️ Technical support\n• 📝 Complaints\n• 💡 Suggestions\n\nWe typically respond within 24 hours!",
-    options: ["Submit Feedback", "Back to Menu"],
-    path: (params) => {
-      if (params.userInput === "Submit Feedback") return "redirect_feedback";
-      if (params.userInput === "Back to Menu") return "main_menu";
-      return "contact_support";
-    },
+    options: ["Submit Feedback", "Redirect to Agent", "Back to Menu"],
     chatDisabled: true,
+    path: "process_contact_option",
   },
 
-  redirect_feedback: {
-    message: "Taking you to the feedback page... 📝",
-    path: "main_menu",
-    function: () => {
-      setTimeout(() => {
-        navigate("/contact");
-      }, 1000);
-    },
+  process_contact_option: {
+    transition: { duration: 0 },
     chatDisabled: true,
+    path: async (params) => {
+      if (params.userInput === "Submit Feedback") {
+        setTimeout(() => {
+          navigate("/contact");
+        }, 1000);
+
+        return "contact_support";
+      }
+      if (params.userInput === "Redirect to Agent") {
+        window.open("https://your-agent-url.com", "_blank");
+        return "contact_support";
+      }
+      if (params.userInput === "Back to Menu") {
+        return "main_menu";
+      }
+      return "contact_support";
+    },
   },
 
   post_selection: {
@@ -175,6 +219,7 @@ export const chatbotFlow: Flow = {
     options: [
       "View Meal Plans",
       "Track My Order",
+      "Ask a Question",
       "Contact Support",
       "FAQs",
       "Back to Menu",
@@ -182,6 +227,7 @@ export const chatbotFlow: Flow = {
     path: (params) => {
       if (params.userInput === "View Meal Plans") return "view_meal_plans";
       if (params.userInput === "Track My Order") return "track_order";
+      if (params.userInput === "Ask a Question") return "ask_question_intro";
       if (params.userInput === "Contact Support") return "contact_support";
       if (params.userInput === "FAQs") return "handle_FAQs";
       if (params.userInput === "Back to Menu") return "main_menu";
