@@ -120,6 +120,7 @@ export default function AdminSettingsPage() {
     values: settings?.subscriptionSettings ?? {
       maxActiveSubscriptionsPerWeek: 500,
       allowNewSubscriptions: true,
+      subscriptionCutoffTime: "03:00",
     },
   });
 
@@ -347,6 +348,25 @@ export default function AdminSettingsPage() {
                       </FormItem>
                     )}
                   />
+
+                  <div className="max-w-xs">
+                    <TextField
+                      name="subscriptionCutoffTime"
+                      label="Subscription Cutoff Time"
+                      type="time"
+                      register={subscriptionForm.register}
+                      error={
+                        subscriptionForm.formState.errors.subscriptionCutoffTime
+                          ?.message
+                      }
+                      placeholder="03:00"
+                    />
+                    <p className="text-sm text-muted-foreground mt-2">
+                      The cutoff time on Monday after which customers can no
+                      longer subscribe for that week (e.g., 03:00 means 3:00
+                      AM).
+                    </p>
+                  </div>
 
                   <Button
                     type="submit"
