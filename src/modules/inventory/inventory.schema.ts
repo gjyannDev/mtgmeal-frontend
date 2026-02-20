@@ -57,6 +57,25 @@ export type CreateItemDto = z.output<typeof ItemSchema>;
 export type UpdateItemDto = z.output<typeof UpdateItemDtoSchema>;
 export type ItemReturnedData = z.infer<typeof ItemReturnedSchema>;
 
+// Stock Adjustment Zod Schema
+export const StockAdjustmentTypeEnum = {
+  StockIn: "stock_in",
+  StockOut: "stock_out",
+} as const;
+
+export const StockAdjustmentSchema = z.object({
+  itemId: z.string().min(1, "Item ID is required."),
+  type: z.enum(["stock_in", "stock_out"]),
+  quantity: z
+    .number({ invalid_type_error: "Quantity is required." })
+    .positive("Quantity must be greater than 0."),
+  reason: z.string().min(1, "Reason is required.").trim(),
+  notes: z.string().optional(),
+});
+
+export type StockAdjustmentFormValues = z.infer<typeof StockAdjustmentSchema>;
+export type StockAdjustmentDto = z.output<typeof StockAdjustmentSchema>;
+
 // Meal Library Zod Schema
 export const MealIngredientSchema = z.object({
   ingredientId: ObjectIdStringSchema,
@@ -168,7 +187,7 @@ export const MealPlanMealSchema = z.object({
 
 export const UpdateMealPlanMealSchema = MealPlanMealSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
-  { message: "At least one field must be provided for update" }
+  { message: "At least one field must be provided for update" },
 );
 
 export const MealPlanMealReturnedSchema = MealPlanMealSchema.extend({

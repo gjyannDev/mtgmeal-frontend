@@ -33,6 +33,7 @@ import {
   type PaginatedItemTableResponse,
   type PaginatedMealCategoryTableResponse,
   type PaginatedMealTableResponse,
+  type StockAdjustmentFormValues,
 } from "../inventory.schema";
 import { inventoryService } from "../services/inventory.services";
 import type {
@@ -389,5 +390,21 @@ export const useStockAlertTable = (pageIndex: number, pageSize: number) => {
     staleTime: 1 * 60 * 1000,
     gcTime: 5 * 60 * 1000,
     placeholderData: (prev) => prev,
+  });
+};
+
+export const useAdjustStock = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["adjust-stock"],
+    mutationFn: async (values: StockAdjustmentFormValues) => {
+      return inventoryService.adjustStockService(values);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: inventoryKeys.items.all(),
+      });
+    },
   });
 };

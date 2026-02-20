@@ -7,6 +7,7 @@ import type {
   MealPlanMealFormValues,
   MealPlanMealReturnedData,
   MealTableData,
+  StockAdjustmentFormValues,
 } from "@/modules/inventory/inventory.schema";
 
 export const UnitEnum = {
@@ -136,4 +137,13 @@ export type MealCategorySheetParams = {
   mode: string;
   initialData?: MealCategoryTableData;
   onClose: () => void;
+};
+
+export type StockAdjustmentSheetParams = {
+  item: ItemTableData;
+  onClose: () => void;
+};
+
+export type StockAdjustmentMutationParams = {
+  values: StockAdjustmentFormValues;
 };

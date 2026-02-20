@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import ItemSheet from "@/modules/inventory/components/sheet/ItemSheet";
+import StockAdjustmentSheet from "@/modules/inventory/components/sheet/StockAdjustmentSheet";
 import { useDeleteItem } from "@/modules/inventory/queries/inventory.queries";
 import type { ItemDropDownProps } from "@/modules/inventory/types/inventory.types";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -168,8 +169,10 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
-            {/* Put your StockAdjustmentSheet component here */}
-            <div>Stock Adjustment Form goes here</div>
+            <StockAdjustmentSheet
+              item={item}
+              onClose={() => setAdjustOpen(false)}
+            />
           </div>
         </SheetContent>
       </Sheet>
