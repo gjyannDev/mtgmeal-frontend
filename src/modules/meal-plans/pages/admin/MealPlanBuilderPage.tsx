@@ -7,6 +7,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import MealPlanCategoryCard from "../../components/cards/admin/MealPlanCategoryCard";
@@ -16,14 +17,42 @@ import { useGetAllMealPlanCategory } from "../../queries/meal.plan.queries";
 
 export default function MealPlanBuilderPage() {
   const [open, setOpen] = useState(false);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const { data: mealPlanCategory } = useGetAllMealPlanCategory();
 
+  const handleRequestClose = () => {
+    setShowCloseConfirm(true);
+  };
+
+  const handleConfirmClose = () => {
+    setShowCloseConfirm(false);
+    setOpen(false);
+  };
+
+  const handleSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      handleRequestClose();
+    } else {
+      setOpen(true);
+    }
+  };
+
   return (
     <section className="flex flex-col gap-24">
+      <CustomDialog
+        open={showCloseConfirm}
+        onOpenChange={setShowCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmClose}
+      />
       <div className="flex justify-between">
         <div></div>
-        <Sheet open={open} onOpenChange={setOpen}>
+        <Sheet open={open} onOpenChange={handleSheetOpenChange}>
           <SheetTrigger asChild>
             <Button variant="default" size="sm">
               <PlusIcon />
@@ -45,7 +74,7 @@ export default function MealPlanBuilderPage() {
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
-                <MealPlanCategorySheet onClose={() => setOpen(false)} />
+                <MealPlanCategorySheet onClose={handleRequestClose} />
               </div>
             </div>
           </SheetContent>

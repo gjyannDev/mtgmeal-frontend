@@ -27,6 +27,17 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const [showUpdateCloseConfirm, setShowUpdateCloseConfirm] = useState(false);
+
+  const handleUpdateSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setShowUpdateCloseConfirm(true);
+    else setUpdateOpen(true);
+  };
+
+  const handleConfirmUpdateClose = () => {
+    setShowUpdateCloseConfirm(false);
+    setUpdateOpen(false);
+  };
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Item",
@@ -95,12 +106,25 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <CustomDialog
+        open={showUpdateCloseConfirm}
+        onOpenChange={setShowUpdateCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmUpdateClose}
+      />
+
       {/* Update Item Sheet outside menu */}
-      <Sheet open={updateOpen} onOpenChange={setUpdateOpen}>
+      <Sheet open={updateOpen} onOpenChange={handleUpdateSheetOpenChange}>
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">
-              <SheetTitle className="text-lg font-display">Update Item</SheetTitle>
+              <SheetTitle className="text-lg font-display">
+                Update Item
+              </SheetTitle>
               <SheetDescription className="text-sm text-black-secondary font-body">
                 Update item by providing new details.
               </SheetDescription>
@@ -111,7 +135,7 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
             <ItemSheet
               mode="edit"
               initialData={item}
-              onClose={() => setUpdateOpen(false)}
+              onClose={() => setShowUpdateCloseConfirm(true)}
             />
           </div>
         </SheetContent>
@@ -134,7 +158,9 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">
-              <SheetTitle className="text-lg font-display">Stock Adjustment</SheetTitle>
+              <SheetTitle className="text-lg font-display">
+                Stock Adjustment
+              </SheetTitle>
               <SheetDescription className="text-sm text-black-secondary font-body">
                 Adjust stock for <strong>{item.itemName}</strong>.
               </SheetDescription>

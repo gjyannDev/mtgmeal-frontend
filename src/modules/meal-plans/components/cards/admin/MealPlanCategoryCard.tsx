@@ -26,6 +26,17 @@ export default function MealPlanCategoryCard({
 }: MealPlanCategoryCardProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [showEditCloseConfirm, setShowEditCloseConfirm] = useState(false);
+
+  const handleEditSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setShowEditCloseConfirm(true);
+    else setEditOpen(true);
+  };
+
+  const handleConfirmEditClose = () => {
+    setShowEditCloseConfirm(false);
+    setEditOpen(false);
+  };
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Meal Plan Category",
@@ -83,7 +94,18 @@ export default function MealPlanCategoryCard({
       </Card>
 
       {/* Edit Sheet */}
-      <Sheet open={editOpen} onOpenChange={setEditOpen}>
+      <CustomDialog
+        open={showEditCloseConfirm}
+        onOpenChange={setShowEditCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmEditClose}
+      />
+
+      <Sheet open={editOpen} onOpenChange={handleEditSheetOpenChange}>
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">
@@ -101,7 +123,7 @@ export default function MealPlanCategoryCard({
               <MealPlanCategorySheet
                 mode="update"
                 initialData={planData}
-                onClose={() => setEditOpen(false)}
+                onClose={() => setShowEditCloseConfirm(true)}
               />
             </div>
           </div>

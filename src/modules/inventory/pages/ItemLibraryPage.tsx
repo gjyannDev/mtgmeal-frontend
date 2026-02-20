@@ -8,6 +8,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import {
@@ -27,6 +28,17 @@ export default function ItemLibraryPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+
+  const handleSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setShowCloseConfirm(true);
+    else setOpen(true);
+  };
+
+  const handleConfirmClose = () => {
+    setShowCloseConfirm(false);
+    setOpen(false);
+  };
 
   const { data: itemData } = useGetItemTableData({ pageIndex, pageSize });
 
@@ -51,12 +63,22 @@ export default function ItemLibraryPage() {
 
   return (
     <div className="flex flex-col">
+      <CustomDialog
+        open={showCloseConfirm}
+        onOpenChange={setShowCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmClose}
+      />
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap">
           <h2 className="font-display text-accent">Total Items</h2>
           <p className="font-body text-2xl">{itemData?.totalCount}</p>
         </div>
-        <Sheet open={open} onOpenChange={setOpen}>
+        <Sheet open={open} onOpenChange={handleSheetOpenChange}>
           <SheetTrigger asChild>
             <Button variant="default" size="sm">
               <PlusIcon />
@@ -78,7 +100,10 @@ export default function ItemLibraryPage() {
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
-                <ItemSheet mode="create" onClose={() => setOpen(false)} />
+                <ItemSheet
+                  mode="create"
+                  onClose={() => setShowCloseConfirm(true)}
+                />
               </div>
             </div>
           </SheetContent>

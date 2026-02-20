@@ -17,7 +17,8 @@ import type { StaffUser, RiderProfile } from "../../types/user.types";
 import type { SelectOption } from "@/modules/inventory/types/inventory.types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { useEffect } from "react";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { useEffect, useState } from "react";
 
 interface EditRiderDialogProps {
   open: boolean;
@@ -63,13 +64,24 @@ export function EditRiderDialog({
     }
   }, [user, open, reset]);
 
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+
+  const handleRequestClose = () => {
+    setShowCloseConfirm(true);
+  };
+
+  const handleConfirmClose = () => {
+    setShowCloseConfirm(false);
+    reset();
+    onClose();
+  };
+
   const handleFormSubmit = (data: UpdateRiderUserFormValues) => {
     onSubmit(data);
   };
 
-  const handleClose = () => {
-    reset();
-    onClose();
+  const handleSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) handleRequestClose();
   };
 
   const deliveryWindowOptions = [
@@ -78,210 +90,224 @@ export function EditRiderDialog({
   ];
 
   return (
-    <Sheet open={open} onOpenChange={handleClose}>
-      <SheetContent className="flex flex-col p-0 sm:max-w-sm">
-        <div className="p-4.5 border-b sticky top-0 bg-background z-10">
-          <SheetHeader className="flex flex-col gap-0">
-            <SheetTitle className="text-lg font-display">
-              Edit Rider User
-            </SheetTitle>
-            <SheetDescription className="text-sm text-black-secondary font-body">
-              Update rider account and delivery profile information.
-            </SheetDescription>
-          </SheetHeader>
-        </div>
+    <>
+      <CustomDialog
+        open={showCloseConfirm}
+        onOpenChange={setShowCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmClose}
+      />
+      <Sheet open={open} onOpenChange={handleSheetOpenChange}>
+        <SheetContent className="flex flex-col p-0 sm:max-w-sm">
+          <div className="p-4.5 border-b sticky top-0 bg-background z-10">
+            <SheetHeader className="flex flex-col gap-0">
+              <SheetTitle className="text-lg font-display">
+                Edit Rider User
+              </SheetTitle>
+              <SheetDescription className="text-sm text-black-secondary font-body">
+                Update rider account and delivery profile information.
+              </SheetDescription>
+            </SheetHeader>
+          </div>
 
-        <div className="overflow-y-auto scroll-area flex-1 px-6 py-20">
-          <form
-            id="edit-rider-form"
-            onSubmit={handleSubmit(handleFormSubmit)}
-            className="space-y-6"
-          >
-            {/* Account Information */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm text-muted-foreground">
-                Account Information
-              </h4>
+          <div className="overflow-y-auto scroll-area flex-1 px-6 py-20">
+            <form
+              id="edit-rider-form"
+              onSubmit={handleSubmit(handleFormSubmit)}
+              className="space-y-6"
+            >
+              {/* Account Information */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm text-muted-foreground">
+                  Account Information
+                </h4>
 
-              <TextField
-                name="email"
-                label="Email"
-                type="email"
-                placeholder="Enter email"
-                register={register}
-                error={errors.email?.message}
-                disabled
-              />
-            </div>
+                <TextField
+                  name="email"
+                  label="Email"
+                  type="email"
+                  placeholder="Enter email"
+                  register={register}
+                  error={errors.email?.message}
+                  disabled
+                />
+              </div>
 
-            {/* Rider Profile */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm text-muted-foreground">
-                Rider Profile
-              </h4>
-              <div className="flex flex-col gap-12">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
-                    name="profile.riderName"
-                    label="Rider Name"
-                    placeholder="Enter rider name"
-                    register={register}
-                    error={errors.profile?.riderName?.message}
-                  />
-                  <TextField
-                    name="profile.phoneNumber"
-                    label="Phone Number"
-                    placeholder="Enter phone number"
-                    register={register}
-                    error={errors.profile?.phoneNumber?.message}
-                  />
-                </div>
+              {/* Rider Profile */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm text-muted-foreground">
+                  Rider Profile
+                </h4>
+                <div className="flex flex-col gap-12">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField
+                      name="profile.riderName"
+                      label="Rider Name"
+                      placeholder="Enter rider name"
+                      register={register}
+                      error={errors.profile?.riderName?.message}
+                    />
+                    <TextField
+                      name="profile.phoneNumber"
+                      label="Phone Number"
+                      placeholder="Enter phone number"
+                      register={register}
+                      error={errors.profile?.phoneNumber?.message}
+                    />
+                  </div>
 
-                {/* Delivery Areas */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-medium">Delivery Areas</Label>
-                  <Controller
-                    name="profile.deliveryAreas"
-                    control={control}
-                    render={({ field }) => (
-                      <div className="max-h-88 overflow-y-auto border rounded-md p-3 scroll-area grid grid-cols-2 gap-3">
-                        {deliveryAreaOptions.map((option) => (
-                          <div
-                            key={option.value}
-                            className="flex items-center space-x-2"
-                          >
-                            <Checkbox
-                              id={`area-${option.value}`}
-                              checked={field.value?.includes(option.value)}
-                              onCheckedChange={(checked) => {
-                                const currentValue = field.value || [];
-                                if (checked) {
-                                  field.onChange([
-                                    ...currentValue,
-                                    option.value,
-                                  ]);
-                                } else {
-                                  field.onChange(
-                                    currentValue.filter(
-                                      (value) => value !== option.value,
-                                    ),
-                                  );
-                                }
-                              }}
-                            />
-                            <label
-                              htmlFor={`area-${option.value}`}
-                              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  {/* Delivery Areas */}
+                  <div className="flex flex-col gap-2">
+                    <Label className="text-sm font-medium">
+                      Delivery Areas
+                    </Label>
+                    <Controller
+                      name="profile.deliveryAreas"
+                      control={control}
+                      render={({ field }) => (
+                        <div className="max-h-88 overflow-y-auto border rounded-md p-3 scroll-area grid grid-cols-2 gap-3">
+                          {deliveryAreaOptions.map((option) => (
+                            <div
+                              key={option.value}
+                              className="flex items-center space-x-2"
                             >
-                              {option.label}
-                            </label>
-                          </div>
-                        ))}
-                      </div>
+                              <Checkbox
+                                id={`area-${option.value}`}
+                                checked={field.value?.includes(option.value)}
+                                onCheckedChange={(checked) => {
+                                  const currentValue = field.value || [];
+                                  if (checked) {
+                                    field.onChange([
+                                      ...currentValue,
+                                      option.value,
+                                    ]);
+                                  } else {
+                                    field.onChange(
+                                      currentValue.filter(
+                                        (value) => value !== option.value,
+                                      ),
+                                    );
+                                  }
+                                }}
+                              />
+                              <label
+                                htmlFor={`area-${option.value}`}
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                              >
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    />
+                    {errors.profile?.deliveryAreas?.message && (
+                      <p className="text-sm text-destructive">
+                        {errors.profile.deliveryAreas.message}
+                      </p>
                     )}
-                  />
-                  {errors.profile?.deliveryAreas?.message && (
-                    <p className="text-sm text-destructive">
-                      {errors.profile.deliveryAreas.message}
-                    </p>
-                  )}
-                </div>
+                  </div>
 
-                {/* Delivery Windows */}
-                <div className="flex flex-col gap-2">
-                  <Label className="text-sm font-medium">
-                    Delivery Windows
-                  </Label>
-                  <Controller
-                    name="profile.availableWindows"
-                    control={control}
-                    render={({ field }) => (
-                      <div className="space-y-2">
-                        {deliveryWindowOptions.map((option) => (
-                          <div
-                            key={option.value}
-                            className="flex items-center space-x-2"
-                          >
-                            <Checkbox
-                              id={`window-${option.value}`}
-                              checked={field.value?.includes(option.value)}
-                              onCheckedChange={(checked) => {
-                                const currentValue = field.value || [];
-                                if (checked) {
-                                  field.onChange([
-                                    ...currentValue,
-                                    option.value,
-                                  ]);
-                                } else {
-                                  field.onChange(
-                                    currentValue.filter(
-                                      (value) => value !== option.value,
-                                    ),
-                                  );
-                                }
-                              }}
-                            />
-                            <label
-                              htmlFor={`window-${option.value}`}
-                              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  {/* Delivery Windows */}
+                  <div className="flex flex-col gap-2">
+                    <Label className="text-sm font-medium">
+                      Delivery Windows
+                    </Label>
+                    <Controller
+                      name="profile.availableWindows"
+                      control={control}
+                      render={({ field }) => (
+                        <div className="space-y-2">
+                          {deliveryWindowOptions.map((option) => (
+                            <div
+                              key={option.value}
+                              className="flex items-center space-x-2"
                             >
-                              {option.label}
-                            </label>
-                          </div>
-                        ))}
-                      </div>
+                              <Checkbox
+                                id={`window-${option.value}`}
+                                checked={field.value?.includes(option.value)}
+                                onCheckedChange={(checked) => {
+                                  const currentValue = field.value || [];
+                                  if (checked) {
+                                    field.onChange([
+                                      ...currentValue,
+                                      option.value,
+                                    ]);
+                                  } else {
+                                    field.onChange(
+                                      currentValue.filter(
+                                        (value) => value !== option.value,
+                                      ),
+                                    );
+                                  }
+                                }}
+                              />
+                              <label
+                                htmlFor={`window-${option.value}`}
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                              >
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    />
+                    {errors.profile?.availableWindows?.message && (
+                      <p className="text-sm text-destructive">
+                        {errors.profile.availableWindows.message}
+                      </p>
                     )}
-                  />
-                  {errors.profile?.availableWindows?.message && (
-                    <p className="text-sm text-destructive">
-                      {errors.profile.availableWindows.message}
-                    </p>
-                  )}
-                </div>
+                  </div>
 
-                {/* Vehicle Type and Plate Number */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
-                    name="profile.vehicleType"
-                    label="Vehicle Type"
-                    placeholder="e.g., Motorcycle, Car"
-                    register={register}
-                    error={errors.profile?.vehicleType?.message}
-                  />
-                  <TextField
-                    name="profile.vehiclePlateNumber"
-                    label="Vehicle Plate Number"
-                    placeholder="Enter plate number"
-                    register={register}
-                    error={errors.profile?.vehiclePlateNumber?.message}
-                  />
+                  {/* Vehicle Type and Plate Number */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField
+                      name="profile.vehicleType"
+                      label="Vehicle Type"
+                      placeholder="e.g., Motorcycle, Car"
+                      register={register}
+                      error={errors.profile?.vehicleType?.message}
+                    />
+                    <TextField
+                      name="profile.vehiclePlateNumber"
+                      label="Vehicle Plate Number"
+                      placeholder="Enter plate number"
+                      register={register}
+                      error={errors.profile?.vehiclePlateNumber?.message}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          </form>
+            </form>
 
-          <div className="flex justify-end items-center gap-2 font-body mt-24">
-            <div className="flex justify-end gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleClose}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                form="edit-rider-form"
-                size="sm"
-                disabled={isLoading}
-              >
-                {isLoading ? "Updating..." : "Update Rider"}
-              </Button>
+            <div className="flex justify-end items-center gap-2 font-body mt-24">
+              <div className="flex justify-end gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestClose}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  form="edit-rider-form"
+                  size="sm"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Updating..." : "Update Rider"}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
