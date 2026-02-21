@@ -19,6 +19,7 @@ export default function IngredientRow({
   fieldId,
   itemOptions,
   onRemove,
+  hideRemove = false,
 }: IngredientRowParams) {
   const {
     control,
@@ -66,19 +67,22 @@ export default function IngredientRow({
             error={errors.ingredientEntry?.[index]?.ingredientId?.message}
             fullWidth
             isClearable
+            className="w-full"
             disablePortal
           />
         </div>
-        <Button
-          data-testid="remove-ing-btn"
-          variant="ghost"
-          size="icon"
-          type="button"
-          onClick={onRemove}
-          className="shrink-0"
-        >
-          <Trash2Icon className="h-4 w-4" />
-        </Button>
+        {!hideRemove && (
+          <Button
+            data-testid="remove-ing-btn"
+            variant="ghost"
+            size="icon"
+            type="button"
+            onClick={onRemove}
+            className="shrink-0"
+          >
+            <Trash2Icon className="h-4 w-4" />
+          </Button>
+        )}
       </CardHeader>
 
       {!!selectedId && (

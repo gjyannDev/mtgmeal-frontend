@@ -35,7 +35,7 @@ export function CreateAdminDialog({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CreateAdminUserFormValues>({
     resolver: zodResolver(CreateAdminUserSchema),
     defaultValues: {
@@ -52,7 +52,12 @@ export function CreateAdminDialog({
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const handleRequestClose = () => {
-    setShowCloseConfirm(true);
+    if (isDirty) {
+      setShowCloseConfirm(true);
+    } else {
+      reset();
+      onClose();
+    }
   };
 
   const handleConfirmClose = () => {

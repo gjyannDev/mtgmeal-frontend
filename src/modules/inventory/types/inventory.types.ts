@@ -1,4 +1,5 @@
 import type {
+  IngredientValueType,
   ItemFormValues,
   ItemTableData,
   MealCategoryFormValues,
@@ -103,6 +104,7 @@ export type IngredientRowParams = {
   fieldId: string;
   itemOptions: ItemOption[];
   onRemove: () => void;
+  hideRemove?: boolean;
 };
 
 export type ItemDropDownProps = {
@@ -146,4 +148,20 @@ export type StockAdjustmentSheetParams = {
 
 export type StockAdjustmentMutationParams = {
   values: StockAdjustmentFormValues;
+};
+
+export type AddIngredientDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  onAdd: (ingredient: IngredientValueType) => void;
+  itemOptions: ItemOption[];
+  initialData?: IngredientValueType;
+};
+
+export type IngredientListItemProps = {
+  ingredient: IngredientValueType;
+  itemOptions: ItemOption[];
+  onRemove: () => void;
+  onEdit?: () => void;
+  mode: string;
 };

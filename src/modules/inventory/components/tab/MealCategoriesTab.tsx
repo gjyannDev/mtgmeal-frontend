@@ -97,7 +97,7 @@ export default function MealCategoriesTab() {
               <div className="ml-1.5">
                 <MealCategorySheet
                   mode="create"
-                  onClose={() => setShowCloseConfirm(true)}
+                  onClose={() => setOpen(false)}
                 />
               </div>
             </div>

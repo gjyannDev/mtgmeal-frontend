@@ -42,7 +42,7 @@ export function EditRiderDialog({
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<UpdateRiderUserFormValues>({
     resolver: zodResolver(UpdateRiderUserSchema),
   });
@@ -67,7 +67,12 @@ export function EditRiderDialog({
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const handleRequestClose = () => {
-    setShowCloseConfirm(true);
+    if (isDirty) {
+      setShowCloseConfirm(true);
+    } else {
+      reset();
+      onClose();
+    }
   };
 
   const handleConfirmClose = () => {

@@ -67,7 +67,7 @@ export const StockAdjustmentSchema = z.object({
   itemId: z.string().min(1, "Item ID is required."),
   type: z.enum(["stock_in", "stock_out"]),
   quantity: z
-    .number({ invalid_type_error: "Quantity is required." })
+    .number({ error: "Quantity is required." })
     .positive("Quantity must be greater than 0."),
   reason: z.string().min(1, "Reason is required.").trim(),
   notes: z.string().optional(),
@@ -213,6 +213,15 @@ export const MealWithPlanMacrosSchema = MealSchema.extend({
   mealPlanMacros: z
     .array(MealPlanMealEntrySchema)
     .min(1, { message: "At least one meal plan macro is required" }),
+});
+
+export const AddIngredientDialogSchema = z.object({
+  mealName: z.string().default(""),
+  mealCategoryId: z.string().default(""),
+  mealPlanMacros: z.array(MealPlanMealEntrySchema).default([]),
+  ingredientEntry: z
+    .array(MealIngredientSchema)
+    .min(1, "Ingredient is required"),
 });
 
 export type MealWithPlanMacrosFormValues = z.infer<

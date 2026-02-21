@@ -124,7 +124,7 @@ export default function MealActionDropdown({ meal }: MealDropDownProps) {
             <MealSheet
               mode="edit"
               initialData={meal}
-              onClose={() => setShowUpdateCloseConfirm(true)}
+              onClose={() => setUpdateOpen(false)}
             />
           </div>
         </SheetContent>

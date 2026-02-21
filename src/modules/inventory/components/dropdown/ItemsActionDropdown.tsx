@@ -136,7 +136,7 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
             <ItemSheet
               mode="edit"
               initialData={item}
-              onClose={() => setShowUpdateCloseConfirm(true)}
+              onClose={() => setUpdateOpen(false)}
             />
           </div>
         </SheetContent>

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
-import IngredientRow from "@/modules/inventory/components/row/IngredientRow";
+import { AddIngredientDialog } from "@/modules/inventory/components/dialog/AddIngredientDialog";
+import IngredientListItem from "@/modules/inventory/components/row/IngredientListItem";
 import MacrosRow from "@/modules/inventory/components/row/MacrosRow";
 import {
   MealWithPlanMacrosSchema,
@@ -22,7 +23,7 @@ import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   FormProvider,
   useFieldArray,
@@ -46,7 +47,7 @@ export default function MealSheet({
   const defaultMealCategoryId =
     typeof initialData?.mealCategoryId === "string"
       ? initialData.mealCategoryId
-      : initialData?.mealCategoryId?._id ?? "";
+      : (initialData?.mealCategoryId?._id ?? "");
   const mealId = initialData?._id ?? "";
 
   const { buildCallbacks } = useMutationCallbacks({
@@ -64,6 +65,11 @@ export default function MealSheet({
   const { data: macrosInitialsEntries } = useGetAllMacrosPerMealId(mealId);
   const { mutateAsync: updateMeal } = useUpdateMeal();
   const { mutateAsync: updateMacro } = useUpdateMacrosMealPlanMeal();
+
+  const [isAddIngredientOpen, setIsAddIngredientOpen] = useState(false);
+  const [editIngredientIndex, setEditIngredientIndex] = useState<number | null>(
+    null,
+  );
 
   const formValues = useMemo<MealWithPlanMacrosFormValues>(() => {
     const macros = (macrosInitialsEntries ?? []).map((m) => ({
@@ -115,6 +121,7 @@ export default function MealSheet({
     fields: ingredientsFields,
     append: appendIngredients,
     remove: removeIngredients,
+    update: updateIngredient,
   } = useFieldArray({
     name: "ingredientEntry",
     control,
@@ -142,15 +149,12 @@ export default function MealSheet({
   };
 
   const handleAppendIngredients = () => {
-    appendIngredients({
-      ingredientId: "",
-      quantity: 0,
-      unit: "g",
-    });
+    setEditIngredientIndex(null);
+    setIsAddIngredientOpen(true);
   };
 
   const handleOnInvalid = (
-    formErrors: FieldErrors<MealWithPlanMacrosFormValues>
+    formErrors: FieldErrors<MealWithPlanMacrosFormValues>,
   ) => {
     const ingredientArrayError =
       formErrors.ingredientEntry?.message ??
@@ -184,7 +188,7 @@ export default function MealSheet({
 
       const updatedMeal = await updateMeal(
         { id: initialData._id, values: mealPayload },
-        buildCallbacks("update", data.mealName)
+        buildCallbacks("update", data.mealName),
       );
 
       const entries = data.mealPlanMacros ?? [];
@@ -197,10 +201,10 @@ export default function MealSheet({
       initialMacros.forEach((m) => existingMap.set(m.mealPlanId, m._id));
 
       const updates = entries.filter((e) =>
-        existingMap.has(e.mealPlanCategoryId)
+        existingMap.has(e.mealPlanCategoryId),
       );
       const creates = entries.filter(
-        (e) => !existingMap.has(e.mealPlanCategoryId)
+        (e) => !existingMap.has(e.mealPlanCategoryId),
       );
 
       await Promise.all(
@@ -208,8 +212,8 @@ export default function MealSheet({
           updateMacro({
             id: existingMap.get(e.mealPlanCategoryId)!,
             values: { mealId: updatedMeal._id, entries: [e] },
-          })
-        )
+          }),
+        ),
       );
 
       // Create new macros for new plan selections
@@ -222,7 +226,7 @@ export default function MealSheet({
 
     const createdMeal = await createMeal(
       mealPayload,
-      buildCallbacks("create", data.mealName)
+      buildCallbacks("create", data.mealName),
     );
 
     await assignMacros({
@@ -292,10 +296,10 @@ export default function MealSheet({
             <div className="space-y-4">
               {macrosFields.map((field, index) => {
                 const selectedId = watch(
-                  `mealPlanMacros.${index}.mealPlanCategoryId`
+                  `mealPlanMacros.${index}.mealPlanCategoryId`,
                 );
                 const selectedPlan = mealPlanCategories?.find(
-                  (c) => c._id === selectedId
+                  (c) => c._id === selectedId,
                 );
 
                 return (
@@ -334,17 +338,47 @@ export default function MealSheet({
                 {errors.ingredientEntry.message as string}
               </p>
             )}
-            <div className="flex flex-col gap-16">
-              {ingredientsFields.map((field, index) => (
-                <IngredientRow
-                  key={field.id}
-                  fieldId={field.id}
-                  index={index}
-                  itemOptions={itemOptions ?? []}
-                  onRemove={() => removeIngredients(index)}
-                />
-              ))}
+            <div className="flex flex-col gap-2">
+              {ingredientsFields.length === 0 ? (
+                <p className="text-sm text-black-secondary font-body py-2">
+                  No ingredients added yet.
+                </p>
+              ) : (
+                ingredientsFields.map((field, index) => (
+                  <IngredientListItem
+                    key={field.id}
+                    ingredient={watch(`ingredientEntry.${index}`)}
+                    itemOptions={itemOptions ?? []}
+                    onRemove={() => removeIngredients(index)}
+                    onEdit={() => {
+                      setEditIngredientIndex(index);
+                      setIsAddIngredientOpen(true);
+                    }}
+                    mode={isEditMode ? "edit" : "add"}
+                  />
+                ))
+              )}
             </div>
+            <AddIngredientDialog
+              open={isAddIngredientOpen}
+              onClose={() => {
+                setIsAddIngredientOpen(false);
+                setEditIngredientIndex(null);
+              }}
+              onAdd={(ingredient) => {
+                if (editIngredientIndex !== null) {
+                  updateIngredient(editIngredientIndex, ingredient);
+                } else {
+                  appendIngredients(ingredient);
+                }
+              }}
+              itemOptions={itemOptions ?? []}
+              initialData={
+                editIngredientIndex !== null
+                  ? watch(`ingredientEntry.${editIngredientIndex}`)
+                  : undefined
+              }
+            />
           </FieldGroup>
         </FieldSet>
         <div className="flex justify-end gap-2">

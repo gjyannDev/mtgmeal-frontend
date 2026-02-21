@@ -102,10 +102,7 @@ export default function MealItemsTab() {
 
             <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
               <div className="ml-1.5">
-                <MealSheet
-                  mode="create"
-                  onClose={() => setShowCloseConfirm(true)}
-                />
+                <MealSheet mode="create" onClose={() => setOpen(false)} />
               </div>
             </div>
           </SheetContent>

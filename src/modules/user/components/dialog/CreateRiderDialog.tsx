@@ -39,7 +39,7 @@ export function CreateRiderDialog({
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CreateRiderUserFormValues>({
     resolver: zodResolver(CreateRiderUserSchema),
     defaultValues: {
@@ -60,7 +60,12 @@ export function CreateRiderDialog({
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const handleRequestClose = () => {
-    setShowCloseConfirm(true);
+    if (isDirty) {
+      setShowCloseConfirm(true);
+    } else {
+      reset();
+      onClose();
+    }
   };
 
   const handleConfirmClose = () => {

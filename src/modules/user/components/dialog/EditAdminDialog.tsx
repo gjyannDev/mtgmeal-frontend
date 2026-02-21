@@ -36,7 +36,7 @@ export function EditAdminDialog({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<UpdateAdminUserFormValues>({
     resolver: zodResolver(UpdateAdminUserSchema),
   });
@@ -57,7 +57,12 @@ export function EditAdminDialog({
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const handleRequestClose = () => {
-    setShowCloseConfirm(true);
+    if (isDirty) {
+      setShowCloseConfirm(true);
+    } else {
+      reset();
+      onClose();
+    }
   };
 
   const handleConfirmClose = () => {
