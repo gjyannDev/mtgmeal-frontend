@@ -91,3 +91,24 @@ export interface GetStaffUsersParams {
   page?: number;
   limit?: number;
 }
+
+export interface ResolvedAddress {
+  line1: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  coordinates: {
+    latitude: number;
+    longitude: number;
+    accuracy: "rooftop" | "street" | "city" | "none";
+  };
+}
+
+export interface AddressSearchFieldProps {
+  label?: string;
+  placeholder?: string;
+  error?: string;
+  onAddressSelect: (address: ResolvedAddress) => void;
+  disabled?: boolean;
+}

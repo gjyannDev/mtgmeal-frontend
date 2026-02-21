@@ -105,6 +105,7 @@ export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
                 </Button>
               </SheetTrigger>
               <AddressDetailsForm
+                open={open}
                 onClose={() => setOpen(false)}
                 mode="create"
               />
