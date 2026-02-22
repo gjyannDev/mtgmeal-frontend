@@ -307,6 +307,7 @@ export const CancellationRequestSchema = z.object({
   daysRemaining: z.number(),
   totalAmount: z.number(),
   amountUsed: z.number(),
+  cancellationFee: z.number(),
   refundAmount: z.number(),
   paymentIntentId: z.string(),
   status: z.string(),

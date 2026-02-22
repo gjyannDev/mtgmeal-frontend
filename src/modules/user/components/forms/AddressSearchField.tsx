@@ -36,7 +36,7 @@ function mapLookupToAddress(result: HereLookupResult): ResolvedAddress | null {
     // PH provinces come back as county or state
     state: address.state ?? address.county ?? "",
     postalCode: address.postalCode ?? "",
-    country: address.countryName ?? "Philippines",
+    country: address.countryName ?? "PH",
     coordinates: {
       latitude: position.lat,
       longitude: position.lng,

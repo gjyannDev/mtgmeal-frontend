@@ -32,6 +32,7 @@ interface CancelSubscriptionDialogProps {
   totalDays: number;
   daysRemaining: number;
   estimatedRefund: number;
+  cancellationFee: number;
   onSuccess?: () => void;
 }
 
@@ -56,6 +57,7 @@ export function CancelSubscriptionDialog({
   totalDays,
   daysRemaining,
   estimatedRefund,
+  cancellationFee,
   onSuccess,
 }: CancelSubscriptionDialogProps) {
   const [open, setOpen] = useState(false);
@@ -127,6 +129,11 @@ export function CancelSubscriptionDialog({
               <span className="text-muted-foreground">Days Remaining:</span>
               <span className="font-medium text-right">
                 {daysRemaining} days
+              </span>
+
+              <span className="text-muted-foreground">Cancellation Fee:</span>
+              <span className="font-medium text-right text-red-600">
+                ₱{formatCurrencyAmount(cancellationFee)}
               </span>
             </div>
 

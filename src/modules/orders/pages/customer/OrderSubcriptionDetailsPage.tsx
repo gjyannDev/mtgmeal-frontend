@@ -34,6 +34,14 @@ const statusConfig: Record<
     label: "Scheduled",
     className: "text-muted-foreground",
   },
+  in_kitchen: {
+    label: "In Kitchen",
+    className: "text-orange-500",
+  },
+  prepared: {
+    label: "Prepared",
+    className: "text-blue-600",
+  },
   delivered: {
     label: "Delivered",
     className: "text-green-600",
@@ -84,9 +92,13 @@ export default function OrderSubcriptionDetailsPage() {
     // Calculate using actual transaction amount
     const totalAmount = typeof tx === "string" ? 0 : (tx?.amount ?? 0);
     const pricePerDay = totalDays > 0 ? totalAmount / totalDays : 0;
-    const estimatedRefund = daysRemaining * pricePerDay;
+    const cancellationFee = 50000;
+    const estimatedRefund = Math.max(
+      0,
+      daysRemaining * pricePerDay - cancellationFee,
+    );
 
-    return { daysRemaining, estimatedRefund };
+    return { daysRemaining, estimatedRefund, cancellationFee };
   }, [subscription, orders, tx]);
 
   if (!subscription) return null;
@@ -233,6 +245,7 @@ export default function OrderSubcriptionDetailsPage() {
                         totalDays={subscription.daysOccurences}
                         daysRemaining={refundEstimate.daysRemaining}
                         estimatedRefund={refundEstimate.estimatedRefund}
+                        cancellationFee={refundEstimate.cancellationFee ?? 0}
                         onSuccess={() => navigate("/my-orders")}
                       />
                     </div>
