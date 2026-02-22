@@ -28,6 +28,7 @@ export const DKVTableFilterSchema = z.object({
   deliveryWindow: z.string().optional(),
   deliveryArea: z.string().optional(),
   customerNotes: z.string().optional(),
+  targetStatus: z.enum(["in_kitchen", "prepared"]).optional(),
 });
 
 // Order ingredient snapshot

@@ -65,6 +65,8 @@ export type OrdersRawData = {
 
 export const OrderStatusEnum = {
   Scheduled: "scheduled",
+  InKitchen: "in_kitchen",
+  Prepared: "prepared",
   Delivered: "delivered",
   Cancelled: "cancelled",
 } as const;

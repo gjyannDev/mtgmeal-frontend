@@ -145,6 +145,14 @@ export class OrderService {
       `${this.orderBasePath}/subscriptions/weekly-counts`,
     );
   };
+
+  // ============ Bulk Order Status Services ============
+  bulkUpdateOrderStatus = (data: {
+    orderIds: string[];
+    orderStatus: "in_kitchen" | "prepared";
+  }) => {
+    return apiClient.patch(`${this.adminBasePath}/orders/bulk-status`, data);
+  };
 }
 
 export const orderService = new OrderService();

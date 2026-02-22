@@ -111,8 +111,9 @@ export default function SalesTransactionsPage() {
               placeholder="Select payment method"
               options={[
                 { value: "gcash", label: "Gcash" },
-                { value: "maya", label: "Paymaya" },
+                { value: "paymaya", label: "Paymaya" },
                 { value: "card", label: "Card" },
+                { value: "qrph", label: "Qrph" },
               ]}
               error={errors.paymentMethodUsed?.message}
               width="w-[188px]"

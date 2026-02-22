@@ -173,3 +173,20 @@ export const useGetWeeklySubscriptionCounts = () => {
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
 };
+
+// ============ Bulk Order Status Mutations ============
+export const useBulkUpdateOrderStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: {
+      orderIds: string[];
+      orderStatus: "in_kitchen" | "prepared";
+    }) => orderService.bulkUpdateOrderStatus(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.order.lists(),
+      });
+    },
+  });
+};

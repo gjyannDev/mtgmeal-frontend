@@ -5,13 +5,17 @@ import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import {
   type ColumnFiltersState,
+  type RowSelectionState,
   getCoreRowModel,
   getFilteredRowModel,
   useReactTable,
 } from "@tanstack/react-table";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { useGetDKVOrdersTableData } from "../../queries/orders.queries";
+import {
+  useGetDKVOrdersTableData,
+  useBulkUpdateOrderStatus,
+} from "../../queries/orders.queries";
 import { kitchenViewColumns } from "../table/kitchen-view.columns";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,6 +23,9 @@ import { tabTriggerClass } from "@/constants/classNames";
 import { ChefHat, CookingPot } from "lucide-react";
 import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 export default function TodayViewTab() {
   const {
@@ -31,10 +38,21 @@ export default function TodayViewTab() {
   const deliveryArea = watch("deliveryArea");
   const deliveryWindow = watch("deliveryWindow");
   const customerNotes = watch("customerNotes");
+  const targetStatus = watch("targetStatus");
 
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Orders",
+    onClose: () => {
+      setIsDialogOpen(false);
+      setRowSelection({});
+    },
+  });
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: DKVData } = useGetDKVOrdersTableData({
@@ -45,6 +63,7 @@ export default function TodayViewTab() {
     pageIndex,
     pageSize,
   });
+  const { mutate: bulkUpdateStatus } = useBulkUpdateOrderStatus();
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
   const customerOrdersTable = useReactTable({
@@ -53,11 +72,13 @@ export default function TodayViewTab() {
     pageCount: DKVData
       ? Math.ceil(DKVData.ordersData.totalCount / pageSize)
       : 0,
-    state: { pagination: { pageIndex, pageSize }, columnFilters },
+    state: { pagination: { pageIndex, pageSize }, columnFilters, rowSelection },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
+    onRowSelectionChange: setRowSelection,
+    getRowId: (row) => row.id,
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -87,8 +108,32 @@ export default function TodayViewTab() {
     },
   });
 
+  const selectedRows = customerOrdersTable.getSelectedRowModel().rows;
+  const selectedCount = selectedRows.length;
+
+  const handleBulkUpdateStatus = () => {
+    if (!targetStatus) return;
+
+    const orderIds = selectedRows.map((r) => r.original.id);
+
+    bulkUpdateStatus(
+      { orderIds, orderStatus: targetStatus },
+      buildCallbacks("update", `${orderIds.length} order(s)`),
+    );
+  };
+
   return (
     <div>
+      <CustomDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title="Update Order Status"
+        description={`Are you sure you want to update ${selectedCount} order${selectedCount > 1 ? "s" : ""} to "${targetStatus === "in_kitchen" ? "In Kitchen" : "Prepared"}"?`}
+        confirmText="Confirm"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={handleBulkUpdateStatus}
+      />
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
       <div className="flex flex-col gap-24 pt-12">
@@ -117,8 +162,30 @@ export default function TodayViewTab() {
               width="w-[188px]"
               isClearable
             />
+            <div className="flex items-end gap-12">
+              <SelectField
+                name="targetStatus"
+                label="Target Status"
+                control={control}
+                placeholder="Target status"
+                options={[
+                  { value: "in_kitchen", label: "In Kitchen" },
+                  { value: "prepared", label: "Prepared" },
+                ]}
+                error={errors.targetStatus?.message}
+                width="w-[188px]"
+                isClearable
+              />
+              <Button
+                size="sm2"
+                type="button"
+                onClick={() => setIsDialogOpen(true)}
+                disabled={selectedCount === 0 || !targetStatus}
+              >
+                Update Status
+              </Button>
+            </div>
           </div>
-          <div></div>
         </div>
         <div className="flex flex-col gap-12">
           <div className="space-y-3">
@@ -143,7 +210,7 @@ export default function TodayViewTab() {
               </TabsList>
               <TabsContent
                 value="customerOrders"
-                className="flex flex-col gap-12"
+                className="flex flex-col gap-24"
               >
                 <div className="flex flex-col gap-3">
                   <h3 className="font-display">Today Customer Orders Table</h3>
