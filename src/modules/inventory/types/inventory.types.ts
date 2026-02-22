@@ -82,6 +82,7 @@ export interface SelectOption {
 export interface ItemOption {
   label: string;
   value: string;
+  unit?: string;
   default?: boolean;
 }
 
