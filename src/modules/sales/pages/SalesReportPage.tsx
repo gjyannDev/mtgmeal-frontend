@@ -19,7 +19,14 @@ import { mapToChartData } from "@/utils/chart-helper.utils";
 import { reportDurationOptions } from "@/utils/select-options.utils";
 import { formatCurrencyAmount } from "@/utils/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Calculator, CreditCard, SquareDivide } from "lucide-react";
+import {
+  Calculator,
+  CreditCard,
+  RefreshCcw,
+  RotateCcw,
+  SquareDivide,
+  TrendingUp,
+} from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Spinner } from "@/components/ui/spinner";
@@ -155,7 +162,7 @@ export default function SalesReportPage() {
               />
             </div>
           </div>
-          <div className="flex flex-row justify-around">
+          <div className="grid grid-cols-1 gap-16 sm:grid-cols-2 lg:grid-cols-3">
             <ReportsCard
               label="Total Revenue"
               value={formatCurrencyAmount(
@@ -174,6 +181,25 @@ export default function SalesReportPage() {
                 analyticsData?.totalRevenue.averageOrderValue ?? 0,
               )}
               icon={SquareDivide}
+            />
+            <ReportsCard
+              label="Total Refunds"
+              value={formatCurrencyAmount(
+                analyticsData?.totalRevenue.totalRefunds ?? 0,
+              )}
+              icon={RefreshCcw}
+            />
+            <ReportsCard
+              label="Refund Count"
+              value={analyticsData?.totalRevenue.totalRefundCount ?? 0}
+              icon={RotateCcw}
+            />
+            <ReportsCard
+              label="Net Revenue"
+              value={formatCurrencyAmount(
+                analyticsData?.totalRevenue.netRevenue ?? 0,
+              )}
+              icon={TrendingUp}
             />
           </div>
         </div>
