@@ -129,7 +129,7 @@ export default function ItemLibraryPage() {
               itemData?.rows.length === 0 ? "No items found." : undefined
             }
           />
-          <DataTablePagination table={table} />
+          <DataTablePagination table={table} showSelected={false} />
         </div>
       </div>
     </div>

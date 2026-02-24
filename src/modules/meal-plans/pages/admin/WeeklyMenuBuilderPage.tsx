@@ -67,7 +67,7 @@ export default function WeeklyMenuBuilderPage() {
               : undefined
           }
         />
-        <DataTablePagination table={table} />
+        <DataTablePagination table={table} showSelected={false} />
       </div>
     </section>
   );

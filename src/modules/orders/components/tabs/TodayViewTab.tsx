@@ -263,7 +263,10 @@ export default function TodayViewTab() {
                     !kitchenDate ? "Please select a date." : undefined
                   }
                 />
-                <DataTablePagination table={aggregatedIngredientsTable} />
+                <DataTablePagination
+                  table={aggregatedIngredientsTable}
+                  showSelected={false}
+                />
               </TabsContent>
             </Tabs>
           </div>

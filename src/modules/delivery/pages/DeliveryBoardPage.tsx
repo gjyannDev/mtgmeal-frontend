@@ -209,7 +209,10 @@ export default function DeliveryBoardPage() {
               table={unAssignedOrdersTable}
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
-            <DataTablePagination table={unAssignedOrdersTable} />
+            <DataTablePagination
+              table={unAssignedOrdersTable}
+              showSelected={false}
+            />
           </TabsContent>
           <TabsContent
             value="deliveryTask"
@@ -220,7 +223,10 @@ export default function DeliveryBoardPage() {
               table={deliveryTaskTable}
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
-            <DataTablePagination table={deliveryTaskTable} />
+            <DataTablePagination
+              table={deliveryTaskTable}
+              showSelected={false}
+            />
           </TabsContent>
         </Tabs>
       </div>

@@ -113,7 +113,7 @@ export default function MealCategoriesTab() {
               : undefined
           }
         />
-        <DataTablePagination table={table} />
+        <DataTablePagination table={table} showSelected={false} />
       </div>
     </div>
   );

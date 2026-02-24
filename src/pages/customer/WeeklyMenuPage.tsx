@@ -1,4 +1,4 @@
-import WeeklyMenuImageOne from "@/assets/images/WeeklyMenuImageOne.png";
+﻿import WeeklyMenuImageOne from "@/assets/images/WeeklyMenuImageOne.png";
 import ImageTwo from "@/assets/images/WeeklyMenuImageTwo.png";
 import ImageThree from "@/assets/images/WeeklyMenuImageThree.png";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ export default function WeeklyMenuPage() {
   return (
     <main>
       <section
-        className="full-bleed bg-cover bg-center w-full h-[288px] md:h-[300px] lg:h-[420px] xl:h-[500px]"
+        className="full-bleed bg-cover bg-center h-[288px] md:h-[300px] lg:h-[420px] xl:h-[500px]"
         style={{ backgroundImage: `url(${WeeklyMenuImageOne})` }}
       >
         <div className="main-container pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256 gap-0.5">

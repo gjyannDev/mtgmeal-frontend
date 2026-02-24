@@ -131,7 +131,7 @@ export default function MealItemsTab() {
               mealData?.rows.length === 0 ? "No Meals found." : undefined
             }
           />
-          <DataTablePagination table={table} />
+          <DataTablePagination table={table} showSelected={false} />
         </div>
       </div>
     </div>

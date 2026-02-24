@@ -119,14 +119,14 @@ export default function WeeklyMenuForm({
         className="flex flex-col gap-24 font-body"
       >
         <FieldSet>
-          <FieldGroup className="flex flex-row gap-72">
+          <FieldGroup className="flex flex-col gap-8 sm:flex-row sm:gap-72">
             <div className="flex flex-col gap">
               <h1 className="font-display">Menu Details</h1>
               <p className="font-body text-black-secondary text-sm">
                 Enter details of the menu
               </p>
             </div>
-            <div className="flex flex-col gap-24">
+            <div className="flex flex-col gap-24 w-full sm:max-w-lg">
               {/* Meal Plan  */}
               <SelectField
                 name="mealPlanId"
@@ -139,7 +139,7 @@ export default function WeeklyMenuForm({
                 isClearable
               />
 
-              <div className="flex flex-row gap-24">
+              <div className="flex flex-col gap-16 sm:flex-row sm:gap-24">
                 {/* Status */}
                 <SelectField
                   name="status"
@@ -202,7 +202,7 @@ export default function WeeklyMenuForm({
                 description="Choose a start and end date to generate days and select meals."
               />
             ) : (
-              <div className="grid grid-cols-5 gap-16">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 lg:gap-16">
                 {dayFields.map((day, index) => (
                   <WeeklyMenuDayCard
                     key={day.id}

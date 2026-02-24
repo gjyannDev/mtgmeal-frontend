@@ -128,7 +128,7 @@ export default function SalesTransactionsPage() {
       </div>
       <div className="space-y-3">
         <DataTable table={table} />
-        <DataTablePagination table={table} />
+        <DataTablePagination table={table} showSelected={false} />
       </div>
     </section>
   );

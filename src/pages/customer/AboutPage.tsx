@@ -6,7 +6,7 @@ export default function AboutPage() {
   return (
     <main className="">
       <section
-        className="full-bleed bg-cover bg-center w-full h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px]"
+        className="full-bleed bg-cover bg-center h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px]"
         style={{ backgroundImage: `url(${AboutImageOne})` }}
       >
         <div className="main-container pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256">
