@@ -90,10 +90,18 @@ export const kitchenRoutes: RouteObject = {
               }),
             },
             {
-              path: "rider-tracking",
+              path: "inventory/item-library",
               lazy: async () => ({
                 Component: (
-                  await import("@/modules/delivery/pages/RiderTrackingPage")
+                  await import("@/modules/inventory/pages/ItemLibraryPage")
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/meal-library",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/MealLibraryPage")
                 ).default,
               }),
             },
@@ -110,30 +118,6 @@ export const kitchenRoutes: RouteObject = {
               lazy: async () => ({
                 Component: (
                   await import("@/modules/user/pages/admin/AdminSettingsPage")
-                ).default,
-              }),
-            },
-            {
-              path: "my-orders",
-              lazy: async () => ({
-                Component: (
-                  await import("@/modules/orders/pages/admin/AdminMyOrderPage")
-                ).default,
-              }),
-            },
-            {
-              path: "my-orders/delivered/:taskId",
-              lazy: async () => ({
-                Component: (
-                  await import("@/modules/orders/pages/admin/DeliveredOrderDetailPage")
-                ).default,
-              }),
-            },
-            {
-              path: "my-orders/cancellations/:requestId",
-              lazy: async () => ({
-                Component: (
-                  await import("@/modules/orders/pages/admin/CancellationRequestDetailPage")
                 ).default,
               }),
             },

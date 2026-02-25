@@ -36,18 +36,21 @@ import { EmptyPage } from "@/my-components/empty/EmptyPage";
 import NoDataImage from "@/assets/images/no_data.svg";
 import { useQueryClient } from "@tanstack/react-query";
 import { notificationKeys } from "@/modules/notifications/queries/notification.keys";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export default function NotificationPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const queryClient = useQueryClient();
   const pageSizeOptions = generatePageSizeOptions(5, 50, 5);
+  const { user } = useAuthUserStore();
+  const isKitchen = user?.role === "kitchen";
 
   const form = useForm<NotificationFiltlerFormValues>({
     resolver: zodResolver(NotificationFiltlerFormSchema),
     defaultValues: {
       status: "",
-      category: "",
+      category: isKitchen ? "stock" : "",
       priority: "",
     },
   });
@@ -117,15 +120,17 @@ export default function NotificationPage() {
             width="w-[140px]"
             isClearable
           />
-          <SelectField
-            name="category"
-            control={control}
-            placeholder="category"
-            options={notificationCategoryOptions}
-            error={errors.category?.message}
-            width="w-[140px]"
-            isClearable
-          />
+          {!isKitchen && (
+            <SelectField
+              name="category"
+              control={control}
+              placeholder="category"
+              options={notificationCategoryOptions}
+              error={errors.category?.message}
+              width="w-[140px]"
+              isClearable
+            />
+          )}
           <SelectField
             name="priority"
             control={control}

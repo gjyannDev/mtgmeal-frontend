@@ -1,5 +1,6 @@
 import {
   Bell,
+  Box,
   ClipboardList,
   Home,
   Settings,
@@ -39,9 +40,13 @@ export const KITCHEN_HEADER_CONFIG: Record<
     title: "Route Optimizer",
     description: "Optimize delivery routes with map visualization.",
   },
-  "/kitchen/rider-tracking": {
-    title: "Rider Tracking",
-    description: "Real-time location tracking of online riders.",
+  "/kitchen/inventory/item-library": {
+    title: "Item Library",
+    description: "Create and Manage inventory items.",
+  },
+  "/kitchen/inventory/meal-library": {
+    title: "Meal Library",
+    description: "Create and Manage inventory meals",
   },
   "/kitchen/notifications": {
     title: "Notifications",
@@ -51,16 +56,6 @@ export const KITCHEN_HEADER_CONFIG: Record<
     title: "Settings",
     description:
       "Configure your application settings, business information, and delivery areas.",
-  },
-  "/kitchen/my-orders": {
-    title: "My Orders",
-    description:
-      "View delivered orders and manage subscription cancellation requests",
-  },
-  "/kitchen/my-orders/cancellations/:requestId": {
-    title: "My Orders",
-    description:
-      "View delivered orders and manage subscription cancellation requests",
   },
 };
 
@@ -93,21 +88,8 @@ export const KITCHEN_MAIN_ITEMS = [
   {
     title: "Orders",
     key: "orders",
+    url: "/kitchen/daily-kitchen-view",
     icon: ClipboardList,
-    children: [
-      {
-        title: "Daily Kitchen View",
-        description: "Description",
-        key: "daily-view",
-        url: "/kitchen/daily-kitchen-view",
-      },
-      {
-        title: "My Orders",
-        description: "Description",
-        key: "my-orders",
-        url: "/kitchen/my-orders",
-      },
-    ],
   },
   {
     title: "Delivery",
@@ -126,11 +108,24 @@ export const KITCHEN_MAIN_ITEMS = [
         key: "route-optimizer",
         url: "/kitchen/route-optimizer",
       },
+    ],
+  },
+  {
+    title: "Inventory",
+    key: "inventory",
+    icon: Box,
+    children: [
       {
-        title: "Rider Tracking",
-        description: "Live rider locations",
-        key: "rider-tracking",
-        url: "/kitchen/rider-tracking",
+        title: "Items Library",
+        description: "Description",
+        key: "inventory-items",
+        url: "/kitchen/inventory/item-library",
+      },
+      {
+        title: "Meal Library",
+        description: "Description",
+        key: "inventory-meals",
+        url: "/kitchen/inventory/meal-library",
       },
     ],
   },

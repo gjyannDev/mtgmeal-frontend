@@ -171,7 +171,7 @@ export const MAIN_ITEMS = [
     title: "Inventory",
     key: "inventory",
     icon: Box,
-    roles: ["admin"] as UserRole[],
+    roles: ["admin", "kitchen"] as UserRole[],
     children: [
       {
         title: "Items Library",

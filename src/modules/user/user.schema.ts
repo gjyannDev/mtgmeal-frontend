@@ -85,6 +85,7 @@ export const UserSchema = z.object({
     UserRoleEnum.admin,
     UserRoleEnum.customer,
     UserRoleEnum.rider,
+    UserRoleEnum.kitchen,
   ] as const),
   healthProfile: HealthProfileSchema.nullable().optional(),
   onboardingCompleted: z.boolean().default(false),
