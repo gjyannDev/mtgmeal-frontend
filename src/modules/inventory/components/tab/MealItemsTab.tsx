@@ -40,7 +40,12 @@ export default function MealItemsTab() {
     setOpen(false);
   };
 
-  const { data: mealData } = useGetMealTableData({
+  const {
+    data: mealData,
+    isLoading: isMealLoading,
+    isError: isMealError,
+    fetchStatus,
+  } = useGetMealTableData({
     pageIndex,
     pageSize,
   });
@@ -127,6 +132,9 @@ export default function MealItemsTab() {
         <div className="space-y-3">
           <DataTable
             table={table}
+            isLoading={isMealLoading}
+            isError={isMealError || (fetchStatus === "idle" && !mealData)}
+            errorMessage="Failed to load meals."
             noDataMessage={
               mealData?.rows.length === 0 ? "No Meals found." : undefined
             }

@@ -18,7 +18,11 @@ export default function WeeklyMenuBuilderPage() {
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  const { data: weeklyMenuData } = useGetWeeklyMenuTableData({
+  const {
+    data: weeklyMenuData,
+    isLoading: isMenuLoading,
+    isError: isMenuError,
+  } = useGetWeeklyMenuTableData({
     pageIndex,
     pageSize,
   });
@@ -61,6 +65,9 @@ export default function WeeklyMenuBuilderPage() {
       <div className="space-y-3">
         <DataTable
           table={table}
+          isLoading={isMenuLoading}
+          isError={isMenuError}
+          errorMessage="Failed to load weekly menus."
           noDataMessage={
             weeklyMenuData?.rows.length === 0
               ? "No weekly menu found."

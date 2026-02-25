@@ -40,7 +40,11 @@ export default function ItemLibraryPage() {
     setOpen(false);
   };
 
-  const { data: itemData } = useGetItemTableData({ pageIndex, pageSize });
+  const {
+    data: itemData,
+    isLoading: isItemLoading,
+    isError: isItemError,
+  } = useGetItemTableData({ pageIndex, pageSize });
 
   const table = useReactTable({
     data: itemData?.rows ?? [],
@@ -125,6 +129,9 @@ export default function ItemLibraryPage() {
         <div className="space-y-3">
           <DataTable
             table={table}
+            isLoading={isItemLoading}
+            isError={isItemError}
+            errorMessage="Failed to load items."
             noDataMessage={
               itemData?.rows.length === 0 ? "No items found." : undefined
             }

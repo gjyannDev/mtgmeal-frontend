@@ -33,7 +33,11 @@ export default function MealCategoriesTab() {
     setOpen(false);
   };
 
-  const { data: mealCategoryData } = useGetTableMealCategoryData({
+  const {
+    data: mealCategoryData,
+    isLoading: isCategoryLoading,
+    isError: isCategoryError,
+  } = useGetTableMealCategoryData({
     pageIndex,
     pageSize,
   });
@@ -107,6 +111,9 @@ export default function MealCategoriesTab() {
       <div className="space-y-3">
         <DataTable
           table={table}
+          isLoading={isCategoryLoading}
+          isError={isCategoryError}
+          errorMessage="Failed to load meal categories."
           noDataMessage={
             mealCategoryData?.rows.length === 0
               ? "No Meal Category found."

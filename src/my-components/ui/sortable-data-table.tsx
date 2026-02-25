@@ -1,4 +1,6 @@
 import { ReactSortable } from "react-sortablejs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -10,7 +12,7 @@ import {
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import type { Table as RTTable, Row } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
-import { GripVertical, List } from "lucide-react";
+import { AlertCircle, GripVertical, List } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMemo } from "react";
 
@@ -22,6 +24,9 @@ interface SortableDataTableProps<TData extends { _id: string }> {
   data: TData[];
   onReorder: (newData: TData[]) => void;
   noDataMessage?: string;
+  isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string;
   selectedRowId?: string | null;
   onRowClick?: (row: TData) => void;
   /** Show drag handle column */
@@ -35,6 +40,9 @@ export function SortableDataTable<TData extends { _id: string }>({
   data,
   onReorder,
   noDataMessage,
+  isLoading = false,
+  isError = false,
+  errorMessage,
   selectedRowId,
   onRowClick,
   showDragHandle = true,
@@ -112,7 +120,54 @@ export function SortableDataTable<TData extends { _id: string }>({
         </TableHeader>
 
         {/* ===== TABLE BODY with Sortable ===== */}
-        {sortableData.length > 0 ? (
+        {isLoading ? (
+          <TableBody>
+            {(() => {
+              const totalCols =
+                table.getAllColumns().length + (showDragHandle ? 1 : 0);
+              const widthPattern = [
+                "w-3/4",
+                "w-1/2",
+                "w-2/3",
+                "w-5/6",
+                "w-1/3",
+              ];
+              return Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i} className="hover:bg-transparent">
+                  {Array.from({ length: totalCols }).map((_, j) => (
+                    <TableCell
+                      key={j}
+                      className="px-4 py-3 border-b border-gray-200"
+                    >
+                      <Skeleton
+                        className={`h-4 ${widthPattern[(i + j) % widthPattern.length]} rounded-md`}
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ));
+            })()}
+          </TableBody>
+        ) : isError ? (
+          <TableBody>
+            <TableRow>
+              <TableCell
+                colSpan={
+                  table.getAllColumns().length + (showDragHandle ? 1 : 0)
+                }
+                className="h-32 border-b border-gray-200 px-6"
+              >
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    {errorMessage ??
+                      "Failed to load data. Please check your network connection and try again."}
+                  </AlertDescription>
+                </Alert>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        ) : sortableData.length > 0 ? (
           <ReactSortable
             list={sortableData}
             setList={handleSetList}

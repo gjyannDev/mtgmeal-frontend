@@ -55,7 +55,11 @@ export default function TodayViewTab() {
   });
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: DKVData } = useGetDKVOrdersTableData({
+  const {
+    data: DKVData,
+    isLoading: isDKVLoading,
+    isError: isDKVError,
+  } = useGetDKVOrdersTableData({
     kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -246,6 +250,9 @@ export default function TodayViewTab() {
                 </div>
                 <DataTable
                   table={customerOrdersTable}
+                  isLoading={isDKVLoading}
+                  isError={isDKVError}
+                  errorMessage="Failed to load customer orders."
                   noDataMessage={
                     !kitchenDate ? "Please select a date." : undefined
                   }
@@ -259,6 +266,9 @@ export default function TodayViewTab() {
                 <h3 className="font-display">Order Ingredient Totals Table</h3>
                 <DataTable
                   table={aggregatedIngredientsTable}
+                  isLoading={isDKVLoading}
+                  isError={isDKVError}
+                  errorMessage="Failed to load aggregated ingredients."
                   noDataMessage={
                     !kitchenDate ? "Please select a date." : undefined
                   }

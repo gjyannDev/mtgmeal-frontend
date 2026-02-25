@@ -49,7 +49,11 @@ export default function StorePickUpTab() {
   const deliveryArea = watchFilter("deliveryArea");
   const deliveryWindow = watchFilter("deliveryWindow");
 
-  const { data: storePickUpOrdersData } = useGetUnassignedPickUpOrdersTable({
+  const {
+    data: storePickUpOrdersData,
+    isLoading: isPickUpLoading,
+    isError: isPickUpError,
+  } = useGetUnassignedPickUpOrdersTable({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -146,6 +150,9 @@ export default function StorePickUpTab() {
         <div className="space-y-3">
           <DataTable
             table={pickUpOrdersTable}
+            isLoading={isPickUpLoading}
+            isError={isPickUpError}
+            errorMessage="Failed to load pickup orders."
             noDataMessage={
               storePickUpOrdersData?.rows.length === 0
                 ? "No items found."

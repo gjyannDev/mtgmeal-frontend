@@ -43,7 +43,11 @@ export default function SalesTransactionsPage() {
   const transactionDate = watch("transactionDate");
   const paymentMethodUsed = watch("paymentMethodUsed");
 
-  const { data: saleTransactions } = useGetSalesTransactions({
+  const {
+    data: saleTransactions,
+    isLoading: isSalesLoading,
+    isError: isSalesError,
+  } = useGetSalesTransactions({
     transactionDate,
     paymentMethodUsed,
     pageIndex,
@@ -127,7 +131,12 @@ export default function SalesTransactionsPage() {
         </Button>
       </div>
       <div className="space-y-3">
-        <DataTable table={table} />
+        <DataTable
+          table={table}
+          isLoading={isSalesLoading}
+          isError={isSalesError}
+          errorMessage="Failed to load sales transactions."
+        />
         <DataTablePagination table={table} showSelected={false} />
       </div>
     </section>

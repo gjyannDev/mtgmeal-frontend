@@ -65,14 +65,22 @@ export default function DeliveryBoardTab2() {
     useCreateTasksWithoutRider();
 
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: unassignedOrdersData } = useGetUnassignedOrdersList({
+  const {
+    data: unassignedOrdersData,
+    isLoading: isUnassignedLoading,
+    isError: isUnassignedError,
+  } = useGetUnassignedOrdersList({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
     pageIndex,
     pageSize,
   });
-  const { data: deliveryTaskData } = useGetDeliveryTasks({
+  const {
+    data: deliveryTaskData,
+    isLoading: isDeliveryTaskLoading,
+    isError: isDeliveryTaskError,
+  } = useGetDeliveryTasks({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -247,6 +255,9 @@ export default function DeliveryBoardTab2() {
             <h3 className="font-display">Unassigned Orders Table</h3>
             <DataTable
               table={unAssignedOrdersTable}
+              isLoading={isUnassignedLoading}
+              isError={isUnassignedError}
+              errorMessage="Failed to load unassigned orders."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
             <DataTablePagination table={unAssignedOrdersTable} />
@@ -255,6 +266,9 @@ export default function DeliveryBoardTab2() {
             <h3 className="font-display">Delivery Task Table</h3>
             <DataTable
               table={deliveryTaskTable}
+              isLoading={isDeliveryTaskLoading}
+              isError={isDeliveryTaskError}
+              errorMessage="Failed to load delivery tasks."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
             <DataTablePagination table={deliveryTaskTable} />

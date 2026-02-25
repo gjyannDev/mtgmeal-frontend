@@ -23,7 +23,11 @@ export default function AdminDashboardPage() {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const { data: pieChartAlertSummary } = useStockAlertSummary();
-  const { data: stockAlertTableData } = useStockAlertTable(pageIndex, pageSize);
+  const {
+    data: stockAlertTableData,
+    isLoading: isStockLoading,
+    isError: isStockError,
+  } = useStockAlertTable(pageIndex, pageSize);
 
   const stockAlertData = [
     {
@@ -111,6 +115,9 @@ export default function AdminDashboardPage() {
             <CardContent>
               <DataTable
                 table={table}
+                isLoading={isStockLoading}
+                isError={isStockError}
+                errorMessage="Failed to load stock alerts."
                 noDataMessage={
                   stockAlertTableData?.rows.length === 0
                     ? "No items found."
