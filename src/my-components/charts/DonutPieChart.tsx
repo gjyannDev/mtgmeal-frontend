@@ -1,5 +1,7 @@
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, AlertCircle } from "lucide-react";
 import { Pie, PieChart, Sector } from "recharts";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -41,6 +43,10 @@ export type ChartPieDonutActiveProps = {
   activeOuterRadiusOffset?: number;
   maxHeight?: string;
   hideTooltipLabel?: boolean;
+  isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string;
+  noDataMessage?: string;
 };
 
 type PieActiveShapeProps = {
@@ -72,7 +78,77 @@ export function ChartPieDonutActive({
   activeOuterRadiusOffset = 10,
   maxHeight = "300px",
   hideTooltipLabel = true,
+  isLoading = false,
+  isError = false,
+  errorMessage,
+  noDataMessage,
 }: ChartPieDonutActiveProps) {
+  const maxHeightNum = parseInt(maxHeight, 10) || 300;
+
+  if (isLoading) {
+    return (
+      <Card className={`flex flex-col ${className || ""}`}>
+        {(title || description) && (
+          <CardHeader className="items-center pb-0">
+            {title && <Skeleton className="h-5 w-32" />}
+            {description && <Skeleton className="mt-1 h-4 w-48" />}
+          </CardHeader>
+        )}
+        <CardContent className="flex-1 pb-0 flex items-center justify-center py-6">
+          <div className="relative flex items-center justify-center">
+            <Skeleton
+              className="rounded-full"
+              style={{ height: maxHeightNum, width: maxHeightNum }}
+            />
+            <div
+              className="absolute rounded-full bg-background"
+              style={{ height: innerRadius * 2, width: innerRadius * 2 }}
+            />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className={`flex flex-col ${className || ""}`}>
+        {(title || description) && (
+          <CardHeader className="items-center pb-0">
+            {title && <CardTitle>{title}</CardTitle>}
+            {description && <CardDescription>{description}</CardDescription>}
+          </CardHeader>
+        )}
+        <CardContent className="flex-1 pb-0 py-4">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              {errorMessage ?? "Failed to load chart data. Please try again."}
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!chartData || chartData.length === 0) {
+    return (
+      <Card className={`flex flex-col ${className || ""}`}>
+        {(title || description) && (
+          <CardHeader className="items-center pb-0">
+            {title && <CardTitle>{title}</CardTitle>}
+            {description && <CardDescription>{description}</CardDescription>}
+          </CardHeader>
+        )}
+        <CardContent className="flex items-center justify-center py-12">
+          <p className="text-sm text-muted-foreground">
+            {noDataMessage ?? "No data available to display."}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className={`flex flex-col ${className || ""}`}>
       {(title || description) && (

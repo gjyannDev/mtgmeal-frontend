@@ -1,7 +1,9 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, AlertCircle } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import {
   Card,
@@ -42,6 +44,10 @@ export type ChartBarLabelProps = {
   xAxisFormatter?: (value: string) => string;
   height?: number | string;
   hideTooltipLabel?: boolean;
+  isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string;
+  noDataMessage?: string;
 };
 
 export function ChartBarLabel({
@@ -60,7 +66,74 @@ export function ChartBarLabel({
   xAxisFormatter = (value) => String(value),
   height = 350,
   hideTooltipLabel = false,
+  isLoading = false,
+  isError = false,
+  errorMessage,
+  noDataMessage,
 }: ChartBarLabelProps) {
+  if (isLoading) {
+    return (
+      <Card className={className}>
+        {(title || description) && (
+          <CardHeader>
+            {title && <Skeleton className="h-5 w-40" />}
+            {description && <Skeleton className="mt-1 h-4 w-56" />}
+          </CardHeader>
+        )}
+        <CardContent>
+          <div className="flex items-end gap-3 px-2" style={{ height }}>
+            {[55, 80, 45, 70, 90, 60, 75, 50, 85, 65].map((h, i) => (
+              <Skeleton
+                key={i}
+                className="flex-1 rounded-md"
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className={className}>
+        {(title || description) && (
+          <CardHeader>
+            {title && <CardTitle>{title}</CardTitle>}
+            {description && <CardDescription>{description}</CardDescription>}
+          </CardHeader>
+        )}
+        <CardContent>
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              {errorMessage ?? "Failed to load chart data. Please try again."}
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!chartData || chartData.length === 0) {
+    return (
+      <Card className={className}>
+        {(title || description) && (
+          <CardHeader>
+            {title && <CardTitle>{title}</CardTitle>}
+            {description && <CardDescription>{description}</CardDescription>}
+          </CardHeader>
+        )}
+        <CardContent className="flex items-center justify-center py-12">
+          <p className="text-sm text-muted-foreground">
+            {noDataMessage ?? "No data available to display."}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className={className}>
       {(title || description) && (

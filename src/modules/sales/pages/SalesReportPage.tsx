@@ -29,7 +29,6 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Spinner } from "@/components/ui/spinner";
 
 export default function SalesReportPage() {
   const form = useForm<AnalyticsFilterValueTypes>({
@@ -91,7 +90,11 @@ export default function SalesReportPage() {
     };
   }, [reportDuration, startDate, endDate]);
 
-  const { data: analyticsData, isLoading } = useGetSalesAnalytics(queryParams);
+  const {
+    data: analyticsData,
+    isLoading,
+    isError,
+  } = useGetSalesAnalytics(queryParams);
 
   const dailySalesChartData = mapToChartData(analyticsData?.dailySales ?? [], {
     nameKey: "_id",
@@ -116,14 +119,6 @@ export default function SalesReportPage() {
       valueFormatter: (val) => Number(val) / 100,
     },
   );
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <Spinner className="h-8 w-8" />
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -223,6 +218,10 @@ export default function SalesReportPage() {
                 });
               }}
               height={250}
+              isLoading={isLoading}
+              isError={isError}
+              errorMessage="Failed to load daily sales data."
+              noDataMessage="No sales data for the selected period."
             />
           </div>
           <div className="flex gap-24">
@@ -236,6 +235,10 @@ export default function SalesReportPage() {
                 xAxisKey="name"
                 title="Top Meal Plans"
                 height={300}
+                isLoading={isLoading}
+                isError={isError}
+                errorMessage="Failed to load top meal plans data."
+                noDataMessage="No meal plan sales data for the selected period."
               />
             </div>
             <div className="w-1/2">
@@ -248,6 +251,10 @@ export default function SalesReportPage() {
                 maxHeight="262px"
                 showFooter={true}
                 footerDescription="Showing the most active customers."
+                isLoading={isLoading}
+                isError={isError}
+                errorMessage="Failed to load customer data."
+                noDataMessage="No active customer data for the selected period."
               />
             </div>
           </div>

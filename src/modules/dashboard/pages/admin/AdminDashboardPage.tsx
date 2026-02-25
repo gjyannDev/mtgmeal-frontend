@@ -22,7 +22,11 @@ export default function AdminDashboardPage() {
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  const { data: pieChartAlertSummary } = useStockAlertSummary();
+  const {
+    data: pieChartAlertSummary,
+    isLoading: isPieLoading,
+    isError: isPieError,
+  } = useStockAlertSummary();
   const {
     data: stockAlertTableData,
     isLoading: isStockLoading,
@@ -131,29 +135,20 @@ export default function AdminDashboardPage() {
           </Card>
         </div>
         <div className="w-1/2">
-          {stockAlertData.length > 0 ? (
-            <ChartPieLabel
-              chartData={stockAlertData}
-              chartConfig={stockConfig}
-              title="Stock Alert Overview"
-              description="Current inventory status"
-              dataKey="value"
-              nameKey="name"
-              showFooter={true}
-              showLegend={true}
-            />
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>Stock Alert Overview</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  No stock alert data available. All items have zero counts.
-                </p>
-              </CardContent>
-            </Card>
-          )}
+          <ChartPieLabel
+            chartData={stockAlertData}
+            chartConfig={stockConfig}
+            title="Stock Alert Overview"
+            description="Current inventory status"
+            dataKey="value"
+            nameKey="name"
+            showFooter={true}
+            showLegend={true}
+            isLoading={isPieLoading}
+            isError={isPieError}
+            errorMessage="Failed to load stock alert data."
+            noDataMessage="No stock alert data available."
+          />
         </div>
       </div>
     </div>
