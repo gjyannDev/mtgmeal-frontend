@@ -63,7 +63,7 @@ export function formatToShortDateLuxon(input: string, addDays = 0): string {
 
 export function getCurrentFormattedDate(
   format = "LLLL dd, yyyy",
-  zone = "Asia/Manila"
+  zone = "Asia/Manila",
 ): string {
   return DateTime.now().setZone(zone).toFormat(format);
 }
@@ -93,12 +93,12 @@ export const areConsecutiveMonFri = (dates: Date[]) => {
   const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
   const dayMs = 24 * 60 * 60 * 1000;
   const spanDays = Math.round(
-    (sorted[sorted.length - 1].getTime() - sorted[0].getTime()) / dayMs
+    (sorted[sorted.length - 1].getTime() - sorted[0].getTime()) / dayMs,
   );
   if (spanDays !== 4) return false;
   for (let i = 1; i < sorted.length; i++) {
     const diffDays = Math.round(
-      (sorted[i].getTime() - sorted[i - 1].getTime()) / dayMs
+      (sorted[i].getTime() - sorted[i - 1].getTime()) / dayMs,
     );
     if (diffDays !== 1) return false;
   }
@@ -147,7 +147,7 @@ export const validateWeekBoundaries = (
   weekStart: unknown,
   weekEnd: unknown,
   days: Array<DayLike>,
-  ctx: z.RefinementCtx
+  ctx: z.RefinementCtx,
 ) => {
   if (!days || days.length === 0) return;
   const ws = toMidnight(weekStart);
@@ -185,4 +185,19 @@ export const buildMonToFriDays = (monday: Date | string) => {
     date: new Date(base.getTime() + i * dayMs).toISOString(),
     slots: [] as Array<{ slot: string; mealId: string }>,
   }));
+};
+
+export const getCurrentTime = (): Date => {
+  if (import.meta.env.DEV) {
+    const params = new URLSearchParams(window.location.search);
+    const forceNow = params.get("forceNow");
+    if (forceNow) {
+      const date = new Date(forceNow);
+      if (!isNaN(date.getTime())) {
+        console.log(`[DEV] Forcing current time to: ${date.toLocaleString()}`);
+        return date;
+      }
+    }
+  }
+  return new Date();
 };

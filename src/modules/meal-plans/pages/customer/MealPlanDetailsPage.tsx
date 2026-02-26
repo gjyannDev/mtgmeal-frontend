@@ -25,25 +25,8 @@ import { useGetWeeklySubscriptionCounts } from "@/modules/orders/queries/orders.
 import { AccordionField } from "@/my-components/ui/AccordionField";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-
-/**
- * Dev-only helper: Get current time, with optional override via URL param
- * Usage: /meal-plans/:id?forceNow=2026-02-16T04:00 (Sunday 4 AM)
- */
-const getCurrentTime = (): Date => {
-  if (import.meta.env.DEV) {
-    const params = new URLSearchParams(window.location.search);
-    const forceNow = params.get("forceNow");
-    if (forceNow) {
-      const date = new Date(forceNow);
-      if (!isNaN(date.getTime())) {
-        console.log(`[DEV] Forcing current time to: ${date.toLocaleString()}`);
-        return date;
-      }
-    }
-  }
-  return new Date();
-};
+import { useCalendarDays } from "@/modules/meal-plans/hooks/useCalendarDays";
+import { useMealPlanCutOff } from "@/modules/meal-plans/hooks/useMealPlanCutOff";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
@@ -55,6 +38,7 @@ export default function MealPlanDetailsPage() {
     (s) => s.setMealPlanSelection,
   );
   const { setCart } = useUserCart();
+  const { data: deliveryAreas } = useGetDeliveryAreas();
 
   const defaultOption = mealPlan?.options[0];
   const defaultDays = mealPlan?.dayBundles[0];
@@ -90,80 +74,6 @@ export default function MealPlanDetailsPage() {
     appSettings?.subscriptionSettings?.maxActiveSubscriptionsPerWeek ?? 500;
   const cutoffTime =
     appSettings?.subscriptionSettings?.subscriptionCutoffTime ?? "03:00";
-
-  /** Returns true if today is Monday and the current time is past the cutoff */
-  const isTodayMondayPastCutoff = useMemo(() => {
-    const now = getCurrentTime();
-    if (now.getDay() !== 1) return false;
-    const [cutoffHour, cutoffMinute] = cutoffTime.split(":").map(Number);
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const cutoffMinutes = cutoffHour * 60 + cutoffMinute;
-    return currentMinutes >= cutoffMinutes;
-  }, [cutoffTime]);
-
-  /** Check if the selected start date is today's Monday */
-  const isStartDateTodayMonday = useMemo(() => {
-    if (!selectedStartDate) return false;
-    const now = getCurrentTime();
-    if (now.getDay() !== 1) return false;
-
-    const startDate = new Date(selectedStartDate);
-    return (
-      startDate.getFullYear() === now.getFullYear() &&
-      startDate.getMonth() === now.getMonth() &&
-      startDate.getDate() === now.getDate()
-    );
-  }, [selectedStartDate]);
-
-  /**
-   * PM delivery is disabled if:
-   * 1. Today is Monday past cutoff AND selecting today's Monday (can't prepare today)
-   * 2. Today is Sunday past cutoff AND selecting tomorrow's Monday (can't prepare on Sunday for Monday PM delivery)
-   */
-  const isPMDeliveryDisabled = useMemo(() => {
-    if (!selectedStartDate) return false;
-
-    const now = getCurrentTime();
-    const [cutoffHour, cutoffMinute] = cutoffTime.split(":").map(Number);
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const cutoffMinutes = cutoffHour * 60 + cutoffMinute;
-    const isPastCutoff = currentMinutes >= cutoffMinutes;
-
-    const startDate = new Date(selectedStartDate);
-    const todayDay = now.getDay(); // 0=Sunday, 1=Monday
-
-    // Case 1: Today is Monday, selecting today's Monday, past cutoff
-    if (todayDay === 1 && isPastCutoff && isStartDateTodayMonday) {
-      return true;
-    }
-
-    // Case 2: Today is Sunday, selecting tomorrow's Monday, past cutoff
-    // PM delivery for Monday needs Sunday prep, so block if Sunday past cutoff
-    if (todayDay === 0 && isPastCutoff) {
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-
-      const isTomorrowMonday = tomorrow.getDay() === 1;
-      const isSelectingTomorrowMonday =
-        startDate.getFullYear() === tomorrow.getFullYear() &&
-        startDate.getMonth() === tomorrow.getMonth() &&
-        startDate.getDate() === tomorrow.getDate();
-
-      if (isTomorrowMonday && isSelectingTomorrowMonday) {
-        return true;
-      }
-    }
-
-    return false;
-  }, [selectedStartDate, cutoffTime, isStartDateTodayMonday]);
-
-  useEffect(() => {
-    if (isPMDeliveryDisabled && selectedDeliveryWindow === "PM") {
-      setValue("deliveryWindow", "AM", { shouldValidate: true });
-      toast.error("PM delivery is not available");
-    }
-  }, [isPMDeliveryDisabled, selectedDeliveryWindow, setValue]);
-
   const fullWeekDates = useMemo(() => {
     const set = new Set<string>();
     if (!weeklyCounts) return set;
@@ -175,81 +85,15 @@ export default function MealPlanDetailsPage() {
     return set;
   }, [weeklyCounts, maxPerWeek]);
 
-  const { data: deliveryAreas } = useGetDeliveryAreas();
+  const { isTodayMondayPastCutoff, isPMDeliveryDisabled } = useMealPlanCutOff({
+    cutoffTime,
+    selectedStartDate,
+  });
 
-  const nextMondays = useMemo(() => {
-    const mondays: string[] = [];
-    const today = getCurrentTime();
-    const current = new Date(today);
-
-    while (current.getDay() !== 1) {
-      current.setDate(current.getDate() + 1);
-    }
-
-    // If today is Monday but past cutoff, skip to next Monday
-    if (
-      isTodayMondayPastCutoff &&
-      current.getFullYear() === today.getFullYear() &&
-      current.getMonth() === today.getMonth() &&
-      current.getDate() === today.getDate()
-    ) {
-      current.setDate(current.getDate() + 7);
-    }
-
-    while (mondays.length < 3) {
-      const year = current.getFullYear();
-      const month = String(current.getMonth() + 1).padStart(2, "0");
-      const day = String(current.getDate()).padStart(2, "0");
-      const iso = `${year}-${month}-${day}`;
-
-      if (!fullWeekDates.has(iso)) {
-        const formatted = current.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        });
-        mondays.push(formatted);
-      }
-
-      current.setDate(current.getDate() + 7);
-    }
-
-    return mondays;
-  }, [fullWeekDates, isTodayMondayPastCutoff]);
-
-  const disabledDays = useMemo(() => {
-    const matchers: import("react-day-picker").Matcher[] = [
-      (date: Date) => date.getDay() !== 1,
-      { before: getCurrentTime() },
-    ];
-
-    // Disable today's Monday if past the subscription cutoff time
-    if (isTodayMondayPastCutoff) {
-      const today = getCurrentTime();
-      matchers.push((date: Date) => {
-        return (
-          date.getFullYear() === today.getFullYear() &&
-          date.getMonth() === today.getMonth() &&
-          date.getDate() === today.getDate()
-        );
-      });
-    }
-
-    if (fullWeekDates.size > 0) {
-      matchers.push((date: Date) => {
-        if (date.getDay() !== 1) return false;
-
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        const iso = `${year}-${month}-${day}`;
-
-        return fullWeekDates.has(iso);
-      });
-    }
-
-    return matchers;
-  }, [fullWeekDates, isTodayMondayPastCutoff]);
+  const { nextMondays, disabledDays } = useCalendarDays({
+    fullWeekDates,
+    isTodayMondayPastCutoff,
+  });
 
   const selectedOption: MealPlanOption | undefined =
     mealPlan?.options.find((opt) => opt.label === selectedOptionLabel) ??
@@ -322,6 +166,13 @@ export default function MealPlanDetailsPage() {
   };
 
   const handleSetCart = handleSubmit(onAddToCart);
+
+  useEffect(() => {
+    if (isPMDeliveryDisabled && selectedDeliveryWindow === "PM") {
+      setValue("deliveryWindow", "AM", { shouldValidate: true });
+      toast.error("PM delivery is not available");
+    }
+  }, [isPMDeliveryDisabled, selectedDeliveryWindow, setValue]);
 
   return (
     <div className="flex flex-col gap-8 lg:gap-12 md:mb-32">

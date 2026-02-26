@@ -79,6 +79,7 @@ export function AddressSearchField({
       setInputValue(item.title);
 
       const result = await hereGeocodingService.lookup(item.id);
+
       if (result) {
         const mapped = mapLookupToAddress(result);
         if (mapped) {
@@ -89,6 +90,7 @@ export function AddressSearchField({
           setIsOpen(true);
         }
       }
+
       setIsLookingUp(false);
     },
     [onAddressSelect],
