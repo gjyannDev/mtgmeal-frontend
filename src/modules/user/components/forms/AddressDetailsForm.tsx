@@ -20,7 +20,6 @@ import {
 import {
   AddressSchema,
   UpdateAddressDtoSchema,
-  type AddressReturnedData,
   type CreateAddressDto,
   type UpdateAddressDto,
 } from "../../user.schema";
@@ -30,13 +29,7 @@ import { MapPicker, type MapPickerCoordinates } from "@/components/map-picker";
 import { AddressSearchField } from "./AddressSearchField";
 import { hereGeocodingService } from "../../services/here-geocoding.services";
 import type { ResolvedAddress } from "@/modules/user/types/user.types";
-
-export type AddressDetailsParams = {
-  onClose: () => void;
-  mode: "create" | "edit";
-  initialData?: AddressReturnedData;
-  open?: boolean;
-};
+import type { AddressDetailsParams } from "@/modules/meal-plans/types/meal.plan.types";
 
 export default function AddressDetailsForm({
   onClose,
@@ -69,7 +62,7 @@ export default function AddressDetailsForm({
       city: initialData?.city ?? "",
       state: initialData?.state ?? "",
       postalCode: initialData?.postalCode ?? "",
-      country: initialData?.country ?? "",
+      country: "PH",
       isDefault: initialData?.isDefault ?? false,
       coordinates: initialData?.coordinates ?? null,
     },
@@ -104,7 +97,7 @@ export default function AddressDetailsForm({
           city: address.city || currentValues.city,
           state: address.state || currentValues.state,
           postalCode: address.postalCode || currentValues.postalCode,
-          country: address.country || currentValues.country,
+          country: "PH",
           coordinates: {
             latitude: address.coordinates.latitude,
             longitude: address.coordinates.longitude,
@@ -153,7 +146,7 @@ export default function AddressDetailsForm({
           state:
             result.address.state ?? result.address.county ?? latestValues.state,
           postalCode: result.address.postalCode || latestValues.postalCode,
-          country: result.address.countryName || latestValues.country,
+          country: "PH",
         },
         { keepDirty: true, keepTouched: true },
       );
@@ -196,7 +189,7 @@ export default function AddressDetailsForm({
       city: initialData.city ?? "",
       state: initialData.state ?? "",
       postalCode: initialData.postalCode ?? "",
-      country: initialData.country ?? "",
+      country: "PH",
       isDefault: initialData.isDefault ?? false,
       coordinates: initialData.coordinates ?? null,
     });
@@ -213,7 +206,7 @@ export default function AddressDetailsForm({
         city: initialData?.city ?? "",
         state: initialData?.state ?? "",
         postalCode: initialData?.postalCode ?? "",
-        country: initialData?.country ?? "",
+        country: "PH",
         isDefault: initialData?.isDefault ?? false,
         coordinates: initialData?.coordinates ?? null,
       });
@@ -347,6 +340,7 @@ export default function AddressDetailsForm({
                 <TextField
                   name="country"
                   label="Country"
+                  disabled={true}
                   placeholder="Enter country"
                   register={register}
                   error={errors.country?.message}

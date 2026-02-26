@@ -24,7 +24,9 @@ import { useGetOrderSubscription } from "@/modules/orders/queries/orders.queries
 import { transformOrdersSubscriptionData } from "@/modules/orders/utils/orders.utils";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { CancelSubscriptionDialog } from "@/modules/orders/components/dialog/CancelSubscriptionDialog";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+
+const PAGE_SIZE = 10;
 
 const statusConfig: Record<
   (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum],
@@ -101,9 +103,13 @@ export default function OrderSubcriptionDetailsPage() {
     return { daysRemaining, estimatedRefund, cancellationFee };
   }, [subscription, orders, tx]);
 
+  const [showAll, setShowAll] = useState(false);
+
   if (!subscription) return null;
 
   const isActive = subscription.subscriptionStatus === "active";
+  const visibleOrders = showAll ? orders : orders.slice(0, PAGE_SIZE);
+  const hasMore = orders.length > PAGE_SIZE;
 
   return (
     <div className="min-h-screen">
@@ -271,7 +277,7 @@ export default function OrderSubcriptionDetailsPage() {
                       description="There are no orders yet. They’ll be generated automatically once the weekly menu is ready."
                     />
                   ) : (
-                    orders.map((order) => {
+                    visibleOrders.map((order) => {
                       const config = statusConfig[
                         order.status as keyof typeof statusConfig
                       ] || {
@@ -303,13 +309,18 @@ export default function OrderSubcriptionDetailsPage() {
                   )}
                 </div>
               </div>
-              {orders.length !== 0 ? (
-                <div className="">
-                  <button className="text-sm text-muted-foreground hover:underline">
-                    Show more
+              {hasMore && (
+                <div className="mt-2">
+                  <button
+                    className="text-sm text-muted-foreground hover:underline"
+                    onClick={() => setShowAll((prev) => !prev)}
+                  >
+                    {showAll
+                      ? `Show less (days 1–${PAGE_SIZE})`
+                      : `Show more (days ${PAGE_SIZE + 1}–${orders.length})`}
                   </button>
                 </div>
-              ) : null}
+              )}
             </CardContent>
           </Card>
         </div>

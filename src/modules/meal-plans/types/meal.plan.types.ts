@@ -1,3 +1,4 @@
+import type { AddressReturnedData } from "@/modules/user/user.schema";
 import type {
   MealPlanCategoryFormValues,
   MealPlanCategoryReturnedData,
@@ -128,4 +129,11 @@ export type UpdateMealPlanCategoryMutationParams = {
 export type UpdateWeeklyMenuMutationParams = {
   id: string;
   data: UpdateWeeklyMenuDto;
+};
+
+export type AddressDetailsParams = {
+  onClose: () => void;
+  mode: "create" | "edit";
+  initialData?: AddressReturnedData;
+  open?: boolean;
 };
