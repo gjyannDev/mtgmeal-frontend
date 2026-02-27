@@ -47,7 +47,6 @@ export function CustomDialog({
   onCancel,
   trigger,
   hideCancel = false,
-  isLoading,
 }: CustomDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

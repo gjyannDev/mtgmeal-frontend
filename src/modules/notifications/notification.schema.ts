@@ -1,4 +1,3 @@
-import { StockAlertCategoryEnum } from "@/modules/inventory/types/inventory.types";
 import {
   NotificationCategory,
   NotificationPriority,
