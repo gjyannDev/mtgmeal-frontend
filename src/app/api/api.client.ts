@@ -40,6 +40,15 @@ class ApiClient {
     const res = await api.delete<ApiResponse<T>>(url);
     return res.data.data;
   }
+
+  /**
+   * Download a binary response (e.g. PDF) as a Blob.
+   * Bypasses the standard ApiResponse unwrapping.
+   */
+  async downloadBlob(url: string): Promise<Blob> {
+    const res = await api.get(url, { responseType: "blob" });
+    return res.data as Blob;
+  }
 }
 
 export const apiClient = new ApiClient();

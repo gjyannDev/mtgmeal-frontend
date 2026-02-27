@@ -23,13 +23,15 @@ import type {
 } from "@/modules/orders/types/orders.types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
-import { ChefHat, CookingPot } from "lucide-react";
+import { ChefHat, CookingPot, FileDown, Loader2 } from "lucide-react";
 import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
 import { Button } from "@/components/ui/button";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { TableSearchInput } from "@/my-components/input/TableSearchInput";
 import { KitchenOrderDetailDialog } from "@/modules/orders/components/dialog/KitchenOrderDetailDialog";
+import { orderService } from "@/modules/orders/services/orders.services";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -58,6 +60,7 @@ export default function TodayViewTab() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] =
     useState<DailyKitchenViewTableData | null>(null);
+  const [isDownloadingReport, setIsDownloadingReport] = useState(false);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Orders",
@@ -141,6 +144,34 @@ export default function TodayViewTab() {
     );
   };
 
+  const handleDownloadAllergyReport = async () => {
+    if (!kitchenDate) return;
+
+    setIsDownloadingReport(true);
+    try {
+      const blob = await orderService.downloadAllergyReport({
+        kitchenDate,
+        deliveryArea: deliveryArea || undefined,
+        deliveryWindow: deliveryWindow || undefined,
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `allergy-exclusion-sheet-${kitchenDate}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success("Allergy report downloaded successfully.");
+    } catch {
+      toast.error("Failed to download allergy report.");
+    } finally {
+      setIsDownloadingReport(false);
+    }
+  };
+
   return (
     <div>
       <Dialog
@@ -172,7 +203,7 @@ export default function TodayViewTab() {
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
       <div className="flex flex-col gap-24 pt-12">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-20 items-start justify-between">
           <div className="flex gap-32">
             <SelectField
               name="deliveryArea"
@@ -197,29 +228,44 @@ export default function TodayViewTab() {
               width="w-[188px]"
               isClearable
             />
-            <div className="flex items-end gap-12">
-              <SelectField
-                name="targetStatus"
-                label="Target Status"
-                control={control}
-                placeholder="Target status"
-                options={[
-                  { value: "in_kitchen", label: "In Kitchen" },
-                  { value: "prepared", label: "Prepared" },
-                ]}
-                error={errors.targetStatus?.message}
-                width="w-[188px]"
-                isClearable
-              />
+            <div className="flex items-end">
               <Button
                 size="sm2"
                 type="button"
-                onClick={() => setIsDialogOpen(true)}
-                disabled={selectedCount === 0 || !targetStatus}
+                onClick={handleDownloadAllergyReport}
+                disabled={!kitchenDate || isDownloadingReport}
               >
-                Update Status
+                {isDownloadingReport ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <FileDown />
+                )}
+                Allergy Report
               </Button>
             </div>
+          </div>
+          <div className="flex items-end gap-12">
+            <SelectField
+              name="targetStatus"
+              label="Target Status"
+              control={control}
+              placeholder="Target status"
+              options={[
+                { value: "in_kitchen", label: "In Kitchen" },
+                { value: "prepared", label: "Prepared" },
+              ]}
+              error={errors.targetStatus?.message}
+              width="w-[188px]"
+              isClearable
+            />
+            <Button
+              size="sm2"
+              type="button"
+              onClick={() => setIsDialogOpen(true)}
+              disabled={selectedCount === 0 || !targetStatus}
+            >
+              Update Status
+            </Button>
           </div>
         </div>
         <div className="flex flex-col gap-12">

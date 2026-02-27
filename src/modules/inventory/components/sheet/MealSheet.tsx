@@ -19,8 +19,10 @@ import {
 } from "@/modules/inventory/queries/inventory.queries";
 import type { MealSheetParams } from "@/modules/inventory/types/inventory.types";
 import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { MultiSelectTagField } from "@/my-components/form/MultiSelectTagField";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
+import { ALLERGEN_TAGS } from "@/constants/allergenTags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -84,6 +86,7 @@ export default function MealSheet({
       mealCategoryId: defaultMealCategoryId,
       mealName: initialData?.mealName ?? "",
       ingredientEntry: initialData?.ingredientEntry ?? [],
+      allergenTags: initialData?.allergenTags ?? [],
       mealPlanMacros: macros,
     };
   }, [defaultMealCategoryId, initialData, macrosInitialsEntries]);
@@ -92,12 +95,13 @@ export default function MealSheet({
     resolver: zodResolver(MealWithPlanMacrosSchema),
     defaultValues: {
       mealCategoryId: defaultMealCategoryId,
-      mealName: "",
-      ingredientEntry: [],
+      mealName: initialData?.mealName ?? "",
+      ingredientEntry: initialData?.ingredientEntry ?? [],
+      allergenTags: initialData?.allergenTags ?? [],
       mealPlanMacros: [],
     },
     values: formValues,
-    resetOptions: { keepDirtyValues: true, keepErrors: true },
+    resetOptions: { keepErrors: true },
   });
 
   const {
@@ -178,6 +182,7 @@ export default function MealSheet({
       mealCategoryId: data.mealCategoryId,
       mealName: data.mealName,
       ingredientEntry: data.ingredientEntry,
+      allergenTags: data.allergenTags,
     };
 
     if (isEditMode) {
@@ -268,6 +273,16 @@ export default function MealSheet({
                 isClearable
               />
             </div>
+            <MultiSelectTagField
+              name="allergenTags"
+              label="Allergen Tags"
+              control={control}
+              options={ALLERGEN_TAGS.map((t) => ({
+                value: t,
+                label: t.charAt(0).toUpperCase() + t.slice(1),
+              }))}
+              description="Select allergens present in this meal"
+            />
           </FieldGroup>
           <FieldGroup className="flex flex-col gap-3">
             <div className="flex flex-row justify-between">

@@ -94,6 +94,7 @@ export const MealSchema = z.object({
   ingredientEntry: z
     .array(MealIngredientSchema)
     .min(1, { message: "At least one ingredient is required" }),
+  allergenTags: z.array(z.string()),
 });
 
 export const PopulatedMealCategorySchema = z.object({
@@ -111,6 +112,7 @@ export const MealReturnedSchema = z.object({
     .min(1, { message: "Meal name is required" })
     .transform((val) => val.trim()),
   ingredientEntry: z.array(MealIngredientSchema).default([]),
+  allergenTags: z.array(z.string()).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -209,7 +211,16 @@ export const MealPlanMealFormSchema = z.object({
   entries: z.array(MealPlanMealEntrySchema).min(1),
 });
 
-export const MealWithPlanMacrosSchema = MealSchema.extend({
+export const MealWithPlanMacrosSchema = z.object({
+  mealCategoryId: ObjectIdStringSchema.min(1, "Meal Category is required"),
+  mealName: z
+    .string()
+    .min(1, { message: "Meal name is required" })
+    .transform((val) => val.trim()),
+  ingredientEntry: z
+    .array(MealIngredientSchema)
+    .min(1, { message: "At least one ingredient is required" }),
+  allergenTags: z.array(z.string()),
   mealPlanMacros: z
     .array(MealPlanMealEntrySchema)
     .min(1, { message: "At least one meal plan macro is required" }),

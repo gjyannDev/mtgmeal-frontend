@@ -153,6 +153,24 @@ export class OrderService {
   }) => {
     return apiClient.patch(`${this.adminBasePath}/orders/bulk-status`, data);
   };
+
+  // ============ Allergy Report Services ============
+  downloadAllergyReport = async (params: {
+    kitchenDate: string;
+    deliveryArea?: string;
+    deliveryWindow?: string;
+  }): Promise<Blob> => {
+    const searchParams = new URLSearchParams();
+    searchParams.append("kitchenDate", params.kitchenDate);
+    if (params.deliveryArea)
+      searchParams.append("deliveryArea", params.deliveryArea);
+    if (params.deliveryWindow)
+      searchParams.append("deliveryWindow", params.deliveryWindow);
+
+    return apiClient.downloadBlob(
+      `${this.adminBasePath}/allergy-report/download?${searchParams.toString()}`,
+    );
+  };
 }
 
 export const orderService = new OrderService();
