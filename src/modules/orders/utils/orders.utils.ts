@@ -1,10 +1,32 @@
 import { formatDeliveryType } from "@/utils/utils";
 import type {
   DailyKitchenViewTableData,
+  NoteType,
   OrdersSubscriptionReturnedRes,
   OrderTableData,
   TransformedOrder,
 } from "../types/orders.types";
+import {
+  ALLERGY_KEYWORDS,
+  DELIVERY_KEYWORDS,
+} from "@/modules/orders/config/order.config";
+
+export function detectNoteType(note: string): NoteType {
+  const lower = note.toLowerCase();
+  const allergyMatch = Object.values(ALLERGY_KEYWORDS)
+    .flat()
+    .some((keyword) => lower.includes(keyword));
+
+  if (allergyMatch) return "allergy";
+
+  const deliveryMatch = DELIVERY_KEYWORDS.some((keyword) =>
+    lower.includes(keyword),
+  );
+
+  if (deliveryMatch) return "delivery";
+
+  return "general";
+}
 
 export const transformedDKVOrdersTableData = (
   data: OrderTableData[],

@@ -160,3 +160,5 @@ export type WeeklySubscriptionCount = {
   weekStart: string;
   count: number;
 };
+
+export type NoteType = "allergy" | "delivery" | "general";

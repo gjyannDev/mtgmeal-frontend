@@ -19,6 +19,7 @@ interface DataTableProps<TData> {
   isLoading?: boolean;
   isError?: boolean;
   errorMessage?: string;
+  onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData>({
@@ -27,6 +28,7 @@ export function DataTable<TData>({
   isLoading = false,
   isError = false,
   errorMessage,
+  onRowClick,
 }: DataTableProps<TData>) {
   const colSpan = table.getAllColumns().length;
 
@@ -101,7 +103,8 @@ export function DataTable<TData>({
       <TableRow
         key={row.id}
         data-state={row.getIsSelected() && "selected"}
-        className="hover:bg-gray-50 transition-colors"
+        className={`hover:bg-gray-50 transition-colors${onRowClick ? " cursor-pointer" : ""}`}
+        onClick={() => onRowClick?.(row.original)}
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell

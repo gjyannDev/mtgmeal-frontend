@@ -17,15 +17,26 @@ import {
   useBulkUpdateOrderStatus,
 } from "../../queries/orders.queries";
 import { kitchenViewColumns } from "../table/kitchen-view.columns";
-import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
+import type {
+  DailyKitchenViewTableData,
+  DKVTableFilterValueTypes,
+} from "@/modules/orders/types/orders.types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
 import { ChefHat, CookingPot } from "lucide-react";
 import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { TableSearchInput } from "@/my-components/input/TableSearchInput";
+import { KitchenOrderDetailDialog } from "@/modules/orders/components/dialog/KitchenOrderDetailDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function TodayViewTab() {
   const {
@@ -45,6 +56,8 @@ export default function TodayViewTab() {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] =
+    useState<DailyKitchenViewTableData | null>(null);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Orders",
@@ -99,9 +112,11 @@ export default function TodayViewTab() {
     pageCount: DKVData
       ? Math.ceil(DKVData.aggregatedIngredientsData.totalCount / pageSize)
       : 0,
-    state: { pagination: { pageIndex, pageSize } },
+    state: { pagination: { pageIndex, pageSize }, columnFilters },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -128,6 +143,22 @@ export default function TodayViewTab() {
 
   return (
     <div>
+      <Dialog
+        open={selectedOrder !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrder(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Customer Order</DialogTitle>
+            <DialogDescription>
+              {selectedOrder?.customerName}'s order details.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedOrder && <KitchenOrderDetailDialog order={selectedOrder} />}
+        </DialogContent>
+      </Dialog>
       <CustomDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
@@ -232,18 +263,10 @@ export default function TodayViewTab() {
                       width="w-[188px]"
                       isClearable
                     />
-                    <Input
+                    <TableSearchInput
+                      column={customerOrdersTable.getColumn("customerName")}
                       placeholder="Search customer name..."
-                      value={
-                        (customerOrdersTable
-                          .getColumn("customerName")
-                          ?.getFilterValue() as string) ?? ""
-                      }
-                      onChange={(event) =>
-                        customerOrdersTable
-                          .getColumn("customerName")
-                          ?.setFilterValue(event.target.value)
-                      }
+                      debounce={300}
                       className="max-w-sm w-[272px] self-end"
                     />
                   </div>
@@ -256,6 +279,7 @@ export default function TodayViewTab() {
                   noDataMessage={
                     !kitchenDate ? "Please select a date." : undefined
                   }
+                  onRowClick={(row) => setSelectedOrder(row)}
                 />
                 <DataTablePagination table={customerOrdersTable} />
               </TabsContent>
@@ -263,7 +287,19 @@ export default function TodayViewTab() {
                 value="aggregatedIngredients"
                 className="flex flex-col gap-12"
               >
-                <h3 className="font-display">Order Ingredient Totals Table</h3>
+                <div className="flex flex-col gap-12">
+                  <h3 className="font-display">
+                    Order Ingredient Totals Table
+                  </h3>
+                  <TableSearchInput
+                    column={aggregatedIngredientsTable.getColumn(
+                      "ingredientName",
+                    )}
+                    placeholder="Search ingredient name..."
+                    debounce={300}
+                    className="max-w-sm w-[272px] self-start"
+                  />
+                </div>
                 <DataTable
                   table={aggregatedIngredientsTable}
                   isLoading={isDKVLoading}
