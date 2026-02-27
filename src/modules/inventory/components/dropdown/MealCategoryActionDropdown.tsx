@@ -27,6 +27,17 @@ export default function MealCategoryActionDropdown({
   const [updateOpen, setUpdateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const [showUpdateCloseConfirm, setShowUpdateCloseConfirm] = useState(false);
+
+  const handleUpdateSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setShowUpdateCloseConfirm(true);
+    else setUpdateOpen(true);
+  };
+
+  const handleConfirmUpdateClose = () => {
+    setShowUpdateCloseConfirm(false);
+    setUpdateOpen(false);
+  };
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "meal category",
@@ -40,7 +51,7 @@ export default function MealCategoryActionDropdown({
 
     deleteMealCategory(
       mealCategory?._id,
-      buildCallbacks("delete", mealCategory.name)
+      buildCallbacks("delete", mealCategory.name),
     );
   };
 
@@ -85,7 +96,18 @@ export default function MealCategoryActionDropdown({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Sheet open={updateOpen} onOpenChange={setUpdateOpen}>
+      <CustomDialog
+        open={showUpdateCloseConfirm}
+        onOpenChange={setShowUpdateCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmUpdateClose}
+      />
+
+      <Sheet open={updateOpen} onOpenChange={handleUpdateSheetOpenChange}>
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">

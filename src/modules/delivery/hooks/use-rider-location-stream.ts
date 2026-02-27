@@ -8,7 +8,7 @@ import type {
 
 type RiderLocationMap = Map<string, OnlineRider>;
 
-export function useRiderLocationStream() {
+export function useRiderLocationStream(initialRiders?: OnlineRider[]) {
   const [isConnected, setIsConnected] = useState(false);
   const [onlineRiders, setOnlineRiders] = useState<RiderLocationMap>(new Map());
   const queryClient = useQueryClient();
@@ -17,6 +17,19 @@ export function useRiderLocationStream() {
     null,
   );
   const reconnectAttempts = useRef(0);
+  const hasInitialized = useRef(false);
+
+  // Initialize Map with API data when it becomes available
+  useEffect(() => {
+    if (initialRiders && initialRiders.length > 0 && !hasInitialized.current) {
+      console.log(
+        "📦 Initializing rider map with API data:",
+        initialRiders.length,
+      );
+      setOnlineRiders(new Map(initialRiders.map((r) => [r._id, r])));
+      hasInitialized.current = true;
+    }
+  }, [initialRiders]);
 
   // Convert Map to array for easier consumption
   const ridersArray = useCallback(() => {

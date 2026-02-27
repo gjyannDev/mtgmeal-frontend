@@ -26,7 +26,7 @@ export default function DeliveredOrdersTab() {
   const { data: deliveryAreas } = useGetAllDeliveryArea();
   const deliveryAreaOptions = mapDeliveryAreasToOptions(deliveryAreas);
 
-  const { data } = useGetDeliveredOrders({
+  const { data, isLoading, isError } = useGetDeliveredOrders({
     deliveryArea: deliveryArea || undefined,
     deliveryWindow: deliveryWindow || undefined,
     pageIndex,
@@ -80,7 +80,13 @@ export default function DeliveredOrdersTab() {
 
       <div className="flex flex-col gap-12">
         <h3 className="font-display">Delivered Orders</h3>
-        <DataTable table={table} noDataMessage="No delivered orders found." />
+        <DataTable
+          table={table}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage="Failed to load delivered orders."
+          noDataMessage="No delivered orders found."
+        />
         <DataTablePagination table={table} showSelected={false} />
       </div>
     </div>

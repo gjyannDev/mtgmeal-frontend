@@ -6,6 +6,7 @@ import type {
 } from "@/modules/inventory/inventory.schema";
 import {
   UnitEnum,
+  type ItemOption,
   type OptionType,
   type SelectOption,
 } from "@/modules/inventory/types/inventory.types";
@@ -50,10 +51,11 @@ export function mapMealCategoryToOptions(
 export function mapItemOptions(
   categories: Array<ItemReturnedData>,
   defaultValue?: string,
-): SelectOption[] {
+): ItemOption[] {
   return categories.map((item: ItemReturnedData) => ({
     label: item.itemName,
     value: item._id,
+    unit: item.unit,
     default: item._id === defaultValue,
   }));
 }

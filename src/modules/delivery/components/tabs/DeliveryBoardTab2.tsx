@@ -1,6 +1,6 @@
 import {
+  useCreateTasksWithoutRider,
   useDownloadLabelsPdf,
-  useGetAvailableRidersOptions,
   useGetDeliveryTasks,
   useGetUnassignedOrdersList,
 } from "@/modules/delivery/queries/delivery-board.queries";
@@ -11,23 +11,15 @@ import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PlusIcon, Printer, Scroll, Truck } from "lucide-react";
+import { MapIcon, Printer, Scroll, Truck } from "lucide-react";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { tabTriggerClass } from "@/constants/classNames";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { unAssignedOrdersColumns } from "@/modules/delivery/components/table/unassigned-orders.columns";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
 import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -35,13 +27,16 @@ import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 export default function DeliveryBoardTab2() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("unassignedOrders");
   const [isGenerateLabelOpen, setIsGenerateLabelOpen] = useState(false);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Labels",
     onClose: () => setIsGenerateLabelOpen(false),
+  });
+
+  const { buildCallbacks: buildTaskCallbacks } = useMutationCallbacks({
+    entityName: "Tasks",
   });
 
   const form = useForm({
@@ -66,20 +61,26 @@ export default function DeliveryBoardTab2() {
   const deliveryArea = watchFilter("deliveryArea");
   const deliveryWindow = watchFilter("deliveryWindow");
 
+  const { mutate: createTasks, isPending: isCreating } =
+    useCreateTasksWithoutRider();
+
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: unassignedOrdersData } = useGetUnassignedOrdersList({
+  const {
+    data: unassignedOrdersData,
+    isLoading: isUnassignedLoading,
+    isError: isUnassignedError,
+  } = useGetUnassignedOrdersList({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
     pageIndex,
     pageSize,
   });
-  const { data: riderOptions } = useGetAvailableRidersOptions({
-    deliveryArea,
-    deliveryWindow,
-    isActive: true,
-  });
-  const { data: deliveryTaskData } = useGetDeliveryTasks({
+  const {
+    data: deliveryTaskData,
+    isLoading: isDeliveryTaskLoading,
+    isError: isDeliveryTaskError,
+  } = useGetDeliveryTasks({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -128,16 +129,18 @@ export default function DeliveryBoardTab2() {
     },
   });
 
-  const handleAssignRiderOpenModal = async (
-    e: React.MouseEvent<HTMLButtonElement>,
-  ) => {
-    e.preventDefault();
-
+  const handleCreateTasks = async () => {
     const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
-
     if (!isValid) return;
 
-    setIsDialogOpen(true);
+    createTasks(
+      {
+        deliveryDate: kitchenDate,
+        deliveryArea,
+        deliveryWindow,
+      },
+      buildTaskCallbacks("create", "Delivery tasks"),
+    );
   };
 
   const handleOnClickGenerateLabel = async () => {
@@ -187,57 +190,39 @@ export default function DeliveryBoardTab2() {
             isClearable
           />
         </div>
-        {activeTab !== "deliveryTask" ? (
-          <div>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button
-                  type="button"
-                  size="sm2"
-                  onClick={(e) => handleAssignRiderOpenModal(e)}
-                >
-                  <PlusIcon />
-                  Assign Rider
-                </Button>
-              </DialogTrigger>
-
-              <DialogContent className="max-w-4xl">
-                <DialogHeader>
-                  <DialogTitle>Assign Rider to Tasks</DialogTitle>
-                </DialogHeader>
-
-                <AssignRiderModal
-                  riders={riderOptions ?? []}
-                  deliveryDate={kitchenDate}
-                  deliveryArea={deliveryArea}
-                  deliveryWindow={deliveryWindow}
-                  onClose={() => setIsDialogOpen(false)}
-                />
-              </DialogContent>
-            </Dialog>
-          </div>
-        ) : (
-          <>
-            <Button
-              size="sm2"
-              type="button"
-              onClick={handleOnClickGenerateLabel}
-            >
-              <Printer />
-              Generate Labels
-            </Button>
-            <CustomDialog
-              open={isGenerateLabelOpen}
-              onOpenChange={setIsGenerateLabelOpen}
-              title="Generating Label With QRCode"
-              description={`Generate Label for ${deliveryTaskData?.totalCount} order${(deliveryTaskData?.totalCount ?? 0 > 1) ? "s" : ""}`}
-              confirmText="Confirm"
-              cancelText="Cancel"
-              variant="default"
-              onConfirm={handleGenerateLabel}
-            />
-          </>
-        )}
+        <div className="flex gap-8">
+          <Button
+            type="button"
+            size="sm2"
+            onClick={handleCreateTasks}
+            disabled={isCreating}
+          >
+            <MapIcon />
+            {isCreating ? "Creating..." : "Create Tasks"}
+          </Button>
+          {activeTab === "deliveryTask" && (
+            <>
+              <Button
+                size="sm2"
+                type="button"
+                onClick={handleOnClickGenerateLabel}
+              >
+                <Printer />
+                Generate Labels
+              </Button>
+              <CustomDialog
+                open={isGenerateLabelOpen}
+                onOpenChange={setIsGenerateLabelOpen}
+                title="Generating Label With QRCode"
+                description={`Generate Label for ${deliveryTaskData?.totalCount} order${(deliveryTaskData?.totalCount ?? 0 > 1) ? "s" : ""}`}
+                confirmText="Confirm"
+                cancelText="Cancel"
+                variant="default"
+                onConfirm={handleGenerateLabel}
+              />
+            </>
+          )}
+        </div>
       </div>
       <div className="space-y-3">
         <Tabs
@@ -270,6 +255,9 @@ export default function DeliveryBoardTab2() {
             <h3 className="font-display">Unassigned Orders Table</h3>
             <DataTable
               table={unAssignedOrdersTable}
+              isLoading={isUnassignedLoading}
+              isError={isUnassignedError}
+              errorMessage="Failed to load unassigned orders."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
             <DataTablePagination table={unAssignedOrdersTable} />
@@ -278,6 +266,9 @@ export default function DeliveryBoardTab2() {
             <h3 className="font-display">Delivery Task Table</h3>
             <DataTable
               table={deliveryTaskTable}
+              isLoading={isDeliveryTaskLoading}
+              isError={isDeliveryTaskError}
+              errorMessage="Failed to load delivery tasks."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
             <DataTablePagination table={deliveryTaskTable} />

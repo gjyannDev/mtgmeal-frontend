@@ -3,6 +3,8 @@ import {
   adminSignIn,
   customerSignUp,
   changePasswordSelfService,
+  kitchenSignIn,
+  resendVerificationEmail,
   resetPassword,
   resetPasswordByUserId,
   sendPasswordResetEmail,
@@ -36,6 +38,15 @@ export const useAdminSignIn = () => {
   });
 };
 
+export const useKitchenSignIn = () => {
+  return useMutation<UserReturnedData, Error, SignInParams>({
+    mutationFn: kitchenSignIn,
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
 export const useSignUp = () => {
   return useMutation({
     mutationFn: customerSignUp,
@@ -56,6 +67,15 @@ export const useVerifyEmail = (verificationCode: string) => {
 export const useSendPasswordResetEmail = () => {
   return useMutation({
     mutationFn: (email: string) => sendPasswordResetEmail(email),
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useResendVerificationEmail = () => {
+  return useMutation({
+    mutationFn: (email: string) => resendVerificationEmail(email),
     onError: (err) => {
       console.error(err);
     },

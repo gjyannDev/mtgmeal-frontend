@@ -50,6 +50,7 @@ export const StockNotificationMetadataSchema = z.object({
   totalNeeded: z.number().optional(),
   ordersAffected: z.number().optional(),
   unit: z.string().optional(),
+  previousPriority: z.string().optional(), // Priority from last check — used to show escalation
 });
 
 // Subscription Notification Metadata Schema
@@ -109,6 +110,7 @@ export const NotificationReturnedSchema = NotificationSchema.extend({
   _id: z.string(),
   readAt: z.string().nullable().optional(),
   dismissedAt: z.string().nullable().optional(),
+  lastAlertedAt: z.string().nullable().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -185,7 +187,7 @@ export const StockAlertItemSchema = z.object({
   daysUntilStockout: z.number(),
   needsReorder: z.boolean(),
   stockPercentage: z.number(),
-  remark: z.enum(Object.values(StockAlertCategoryEnum)),
+  remark: z.string(), // Human-readable display string matching StockAlertCategoryEnum values
 });
 
 export const StockAlertTableResponseSchema = z.object({
@@ -243,7 +245,7 @@ export type PaginatedAlertStockTableResponse = z.infer<
 
 // Type Guard Helpers
 export function isStockNotification(
-  notification: NotificationReturnedData
+  notification: NotificationReturnedData,
 ): notification is NotificationReturnedData & {
   metadata: StockNotificationMetadata;
 } {
@@ -251,7 +253,7 @@ export function isStockNotification(
 }
 
 export function isSubscriptionNotification(
-  notification: NotificationReturnedData
+  notification: NotificationReturnedData,
 ): notification is NotificationReturnedData & {
   metadata: SubscriptionNotificationMetadata;
 } {
@@ -259,7 +261,7 @@ export function isSubscriptionNotification(
 }
 
 export function isOrderNotification(
-  notification: NotificationReturnedData
+  notification: NotificationReturnedData,
 ): notification is NotificationReturnedData & {
   metadata: OrderNotificationMetadata;
 } {
@@ -267,7 +269,7 @@ export function isOrderNotification(
 }
 
 export function isPaymentNotification(
-  notification: NotificationReturnedData
+  notification: NotificationReturnedData,
 ): notification is NotificationReturnedData & {
   metadata: PaymentNotificationMetadata;
 } {

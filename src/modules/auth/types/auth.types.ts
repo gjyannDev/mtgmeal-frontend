@@ -10,7 +10,7 @@ type SignInValues = z.Infer<typeof signInSchema>;
 type SignUpValues = z.infer<typeof signUpSchema>;
 
 export type AuthValues = SignInValues &
-  Partial<Pick<SignUpValues, "confirmPassword">>;
+  Partial<Pick<SignUpValues, "confirmPassword" | "agreedToPrivacyPolicy">>;
 
 export interface SignInPageProps {
   role?: UserRole;

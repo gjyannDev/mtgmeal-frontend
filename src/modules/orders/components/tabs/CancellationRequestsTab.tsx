@@ -26,7 +26,7 @@ export default function CancellationRequestsTab() {
 
   const status = watch("status");
 
-  const { data } = useGetCancellationRequests({
+  const { data, isLoading, isError } = useGetCancellationRequests({
     status: status || undefined,
     pageIndex,
     pageSize,
@@ -69,6 +69,9 @@ export default function CancellationRequestsTab() {
         <h3 className="font-display">Cancellation Requests</h3>
         <DataTable
           table={table}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage="Failed to load cancellation requests."
           noDataMessage="No cancellation requests found."
         />
         <DataTablePagination table={table} showSelected={false} />

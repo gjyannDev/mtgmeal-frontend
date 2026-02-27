@@ -17,6 +17,12 @@ export interface TotalRevenue {
   totalRevenue: number;
   totalTransactions: number;
   averageOrderValue: number;
+  /** Sum of all approved refund amounts within the period (in centavos). */
+  totalRefunds: number;
+  /** Number of approved cancellation/refund requests within the period. */
+  totalRefundCount: number;
+  /** Gross revenue minus total refunds. */
+  netRevenue: number;
 }
 
 export interface DailySale {

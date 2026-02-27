@@ -24,7 +24,9 @@ import { useGetOrderSubscription } from "@/modules/orders/queries/orders.queries
 import { transformOrdersSubscriptionData } from "@/modules/orders/utils/orders.utils";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { CancelSubscriptionDialog } from "@/modules/orders/components/dialog/CancelSubscriptionDialog";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+
+const PAGE_SIZE = 10;
 
 const statusConfig: Record<
   (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum],
@@ -33,6 +35,14 @@ const statusConfig: Record<
   scheduled: {
     label: "Scheduled",
     className: "text-muted-foreground",
+  },
+  in_kitchen: {
+    label: "In Kitchen",
+    className: "text-orange-500",
+  },
+  prepared: {
+    label: "Prepared",
+    className: "text-blue-600",
   },
   delivered: {
     label: "Delivered",
@@ -64,6 +74,10 @@ export default function OrderSubcriptionDetailsPage() {
     typeof tx === "string"
       ? "Not populated"
       : (tx?.metadata?.label ?? "No label");
+  const customerNotes =
+    typeof tx === "string"
+      ? "Not populated"
+      : (tx?.metadata?.customerNotes ?? "No notes provided");
 
   // Calculate refund estimate for cancellation dialog
   const refundEstimate = useMemo(() => {
@@ -80,14 +94,22 @@ export default function OrderSubcriptionDetailsPage() {
     // Calculate using actual transaction amount
     const totalAmount = typeof tx === "string" ? 0 : (tx?.amount ?? 0);
     const pricePerDay = totalDays > 0 ? totalAmount / totalDays : 0;
-    const estimatedRefund = daysRemaining * pricePerDay;
+    const cancellationFee = 50000;
+    const estimatedRefund = Math.max(
+      0,
+      daysRemaining * pricePerDay - cancellationFee,
+    );
 
-    return { daysRemaining, estimatedRefund };
+    return { daysRemaining, estimatedRefund, cancellationFee };
   }, [subscription, orders, tx]);
+
+  const [showAll, setShowAll] = useState(false);
 
   if (!subscription) return null;
 
   const isActive = subscription.subscriptionStatus === "active";
+  const visibleOrders = showAll ? orders : orders.slice(0, PAGE_SIZE);
+  const hasMore = orders.length > PAGE_SIZE;
 
   return (
     <div className="min-h-screen">
@@ -102,7 +124,7 @@ export default function OrderSubcriptionDetailsPage() {
             </h1>
           </div>
         </div>
-        <div className="mt-16">
+        <div className="my-16">
           <h2 className="font-display text-lg">Subscription Details</h2>
           <p className="font-body text-muted-foreground text-sm">
             View your current plan, delivery preferences, and renewal
@@ -110,7 +132,7 @@ export default function OrderSubcriptionDetailsPage() {
           </p>
         </div>
         {/* Details Card */}
-        <div className="flex flex-col gap-24 mt-32 lg:flex-row lg:gap-8 lg:items-stretch">
+        <div className="flex flex-col gap-24 my-32 lg:flex-row lg:gap-8 lg:items-stretch">
           <Card className="rounded-2xl shadow-sm lg:flex-1 h-full flex flex-col">
             <CardContent className="p-6 flex-1 flex flex-col">
               <div className="space-y-6">
@@ -212,10 +234,8 @@ export default function OrderSubcriptionDetailsPage() {
                       <Notebook className="h-5 w-5 text-muted-foreground" />
                     </span>
                     <div>
-                      <p className="text-sm text-muted-foreground">
-                        Delivery Instruction
-                      </p>
-                      <p className="font-medium text-sm">Coming Soon</p>
+                      <p className="text-sm text-muted-foreground">Notes</p>
+                      <p className="font-medium text-sm">{customerNotes}</p>
                     </div>
                   </div>
                 </div>
@@ -231,6 +251,7 @@ export default function OrderSubcriptionDetailsPage() {
                         totalDays={subscription.daysOccurences}
                         daysRemaining={refundEstimate.daysRemaining}
                         estimatedRefund={refundEstimate.estimatedRefund}
+                        cancellationFee={refundEstimate.cancellationFee ?? 0}
                         onSuccess={() => navigate("/my-orders")}
                       />
                     </div>
@@ -251,12 +272,12 @@ export default function OrderSubcriptionDetailsPage() {
                 <div className="space-y-3">
                   {orders.length === 0 ? (
                     <EmptyStateSmallPage
-                      icon={<Clipboard size={24} />}
+                      icon={Clipboard}
                       title="No Orders Found"
                       description="There are no orders yet. They’ll be generated automatically once the weekly menu is ready."
                     />
                   ) : (
-                    orders.map((order) => {
+                    visibleOrders.map((order) => {
                       const config = statusConfig[
                         order.status as keyof typeof statusConfig
                       ] || {
@@ -288,13 +309,18 @@ export default function OrderSubcriptionDetailsPage() {
                   )}
                 </div>
               </div>
-              {orders.length !== 0 ? (
-                <div className="">
-                  <button className="text-sm text-muted-foreground hover:underline">
-                    Show more
+              {hasMore && (
+                <div className="mt-2">
+                  <button
+                    className="text-sm text-muted-foreground hover:underline"
+                    onClick={() => setShowAll((prev) => !prev)}
+                  >
+                    {showAll
+                      ? `Show less (days 1–${PAGE_SIZE})`
+                      : `Show more (days ${PAGE_SIZE + 1}–${orders.length})`}
                   </button>
                 </div>
-              ) : null}
+              )}
             </CardContent>
           </Card>
         </div>

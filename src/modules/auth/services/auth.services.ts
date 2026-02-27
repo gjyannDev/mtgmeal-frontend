@@ -45,6 +45,13 @@ export const sendPasswordResetEmail = async (email: string) => {
   );
 };
 
+export const resendVerificationEmail = async (email: string) => {
+  return apiClient.post<{ emailSent: boolean }, { email: string }>(
+    "/api/auth/email/resend-verification",
+    { email },
+  );
+};
+
 export const resetPassword = async ({
   verificationCode,
   password,
@@ -68,6 +75,14 @@ export const adminSignIn = async ({ email, password }: SignInParams) => {
   const params = { email, password };
   return apiClient.post<UserReturnedData, typeof params>(
     "/api/auth/admin/signin",
+    params,
+  );
+};
+
+export const kitchenSignIn = async ({ email, password }: SignInParams) => {
+  const params = { email, password };
+  return apiClient.post<UserReturnedData, typeof params>(
+    "/api/auth/kitchen/signin",
     params,
   );
 };

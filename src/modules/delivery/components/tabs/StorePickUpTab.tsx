@@ -5,7 +5,7 @@ import {
   useGetUnassignedPickUpOrdersTable,
   useMarkMultipleOrdersAsPickedUp,
 } from "@/modules/delivery/queries/delivery-board.queries";
-import { PickUpFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { PickUpFilterSchema } from "@/modules/delivery/delivery.schema";
 import type { DKVTableFilterValueTypes } from "@/modules/orders/types/orders.types";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -14,14 +14,21 @@ import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import {
+  getCoreRowModel,
+  getFilteredRowModel,
+  useReactTable,
+  type ColumnFiltersState,
+} from "@tanstack/react-table";
 import { useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
+import { TableSearchInput } from "@/my-components/input/TableSearchInput";
 
 export default function StorePickUpTab() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Orders",
@@ -49,7 +56,11 @@ export default function StorePickUpTab() {
   const deliveryArea = watchFilter("deliveryArea");
   const deliveryWindow = watchFilter("deliveryWindow");
 
-  const { data: storePickUpOrdersData } = useGetUnassignedPickUpOrdersTable({
+  const {
+    data: storePickUpOrdersData,
+    isLoading: isPickUpLoading,
+    isError: isPickUpError,
+  } = useGetUnassignedPickUpOrdersTable({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -67,9 +78,11 @@ export default function StorePickUpTab() {
     pageCount: storePickUpOrdersData
       ? Math.ceil(storePickUpOrdersData.totalCount / pageSize)
       : 0,
-    state: { pagination: { pageIndex, pageSize } },
+    state: { pagination: { pageIndex, pageSize }, columnFilters },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -86,8 +99,6 @@ export default function StorePickUpTab() {
   const handleMarkAsPickUp = () => {
     const selectedPayments = selectedRows.map((r) => r.original);
     const selectedOrdersId = selectedPayments.map((r) => r._id);
-
-    console.log("Selected payments:", selectedOrdersId);
 
     markAsPickup(
       selectedOrdersId,
@@ -133,6 +144,12 @@ export default function StorePickUpTab() {
               width="w-[188px]"
               isClearable
             />
+            <TableSearchInput
+              column={pickUpOrdersTable.getColumn("saleTransactionId")}
+              placeholder="Search customer name..."
+              debounce={300}
+              className="max-w-sm w-[272px] self-end"
+            />
           </div>
           <Button
             size="sm2"
@@ -146,6 +163,9 @@ export default function StorePickUpTab() {
         <div className="space-y-3">
           <DataTable
             table={pickUpOrdersTable}
+            isLoading={isPickUpLoading}
+            isError={isPickUpError}
+            errorMessage="Failed to load pickup orders."
             noDataMessage={
               storePickUpOrdersData?.rows.length === 0
                 ? "No items found."

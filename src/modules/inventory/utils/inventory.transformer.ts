@@ -24,7 +24,7 @@ import {
 } from "../inventory.schema";
 
 export const transUpdateItemFormToItemDTO = async (
-  data: ItemFormValues
+  data: ItemFormValues,
 ): Promise<UpdateItemDto> => {
   return Promise.resolve({
     itemName: data.itemName,
@@ -39,7 +39,7 @@ export const transUpdateItemFormToItemDTO = async (
 };
 
 export const transCreateformItemFormToItemDTO = async (
-  data: ItemFormValues
+  data: ItemFormValues,
 ): Promise<CreateItemDto> => {
   return Promise.resolve({
     itemName: data.itemName,
@@ -54,7 +54,7 @@ export const transCreateformItemFormToItemDTO = async (
 };
 
 export const transformItemTableData = (
-  data: ItemRawData[]
+  data: ItemRawData[],
 ): ItemTableData[] => {
   return data.map((item) => ({
     _id: item._id?.toString() ?? "",
@@ -76,7 +76,7 @@ export const transformMealTableReturnedData = (data: MealRawData[]) => {
     const mealCategoryId =
       typeof meal.mealCategoryId === "string"
         ? meal.mealCategoryId
-        : meal.mealCategoryId?._id?.toString() ?? "";
+        : (meal.mealCategoryId?._id?.toString() ?? "");
 
     const mealCategoryName =
       typeof meal.mealCategoryId === "object"
@@ -95,6 +95,7 @@ export const transformMealTableReturnedData = (data: MealRawData[]) => {
             unit: ing.unit,
           }))
         : [],
+      allergenTags: Array.isArray(meal.allergenTags) ? meal.allergenTags : [],
       createdAt: toISODate(meal.createdAt),
       updatedAt: toISODate(meal.updatedAt),
     };
@@ -112,7 +113,7 @@ export const transformMealTableReturnedData = (data: MealRawData[]) => {
 };
 
 export const transformCreateMealPlanMealPayloads = (
-  data: MealPlanMealFormValues
+  data: MealPlanMealFormValues,
 ): CreateMealPlanMealDto[] => {
   const { mealId, entries } = data;
 
@@ -131,7 +132,7 @@ export const transformCreateMealPlanMealPayloads = (
 };
 
 export const transformUpdateMealPlanMealPayloads = (
-  data: MealPlanMealFormValues
+  data: MealPlanMealFormValues,
 ): UpdateMealPlanMealDto => {
   const { mealId, entries } = data;
 
@@ -153,7 +154,7 @@ export const transformUpdateMealPlanMealPayloads = (
 };
 
 export const transformCreateMealFormData = async (
-  data: MealFormValues
+  data: MealFormValues,
 ): Promise<CreateMealDto> => {
   const ingredientEntry = data.ingredientEntry.map((ing) => ({
     ingredientId: ing.ingredientId,
@@ -165,11 +166,12 @@ export const transformCreateMealFormData = async (
     mealCategoryId: data.mealCategoryId,
     mealName: data.mealName,
     ingredientEntry,
+    allergenTags: data.allergenTags,
   });
 };
 
 export const transformUpdateMealFormData = async (
-  data: MealFormValues
+  data: MealFormValues,
 ): Promise<UpdateMealDto> => {
   const ingredientEntry = data.ingredientEntry.map((ing) => ({
     ingredientId: ing.ingredientId,
@@ -181,6 +183,7 @@ export const transformUpdateMealFormData = async (
     mealCategoryId: data.mealCategoryId,
     mealName: data.mealName,
     ingredientEntry,
+    allergenTags: data.allergenTags,
   });
 };
 
@@ -196,7 +199,7 @@ export const transformItemReturnedToItem = (data: ItemReturnedData): Item => {
 };
 
 export const transformMealCategoryTableReturnedData = (
-  data: MealCategoryRawData[]
+  data: MealCategoryRawData[],
 ): MealCategoryTableData[] => {
   return data.map((cat) => ({
     _id: cat._id?.toString() ?? "",
@@ -208,7 +211,7 @@ export const transformMealCategoryTableReturnedData = (
 };
 
 export const transformCreateMealCategoryFormData = async (
-  data: MealCategoryFormValues
+  data: MealCategoryFormValues,
 ): Promise<CreateMealCategoryDto> => {
   return Promise.resolve({
     name: data.name,
@@ -217,7 +220,7 @@ export const transformCreateMealCategoryFormData = async (
 };
 
 export const transformUpdateMealCategoryFormData = async (
-  data: MealCategoryFormValues
+  data: MealCategoryFormValues,
 ): Promise<UpdateMealCategoryDto> => {
   return Promise.resolve({
     name: data.name,

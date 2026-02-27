@@ -1,6 +1,9 @@
+import type { AddressReturnedData } from "@/modules/user/user.schema";
 import type {
+  MealPlanCategoryFormValues,
   MealPlanCategoryReturnedData,
   MealPlanSelectionFormValues,
+  UpdateWeeklyMenuDto,
   WeeklyMenuFormValues,
   WeeklyMenuTableData,
 } from "../meal-plans.schema";
@@ -49,6 +52,8 @@ export interface MealPlanCategory extends Document {
 }
 
 export type MealPlanCategorySheetParams = {
+  mode?: "create" | "update";
+  initialData?: MealPlanCategoryReturnedData;
   onClose: () => void;
 };
 
@@ -91,8 +96,8 @@ export type WeeklyMenuCardProps = {
 export type EditAddWeeklyMenuProps = {
   dayIndex: number;
   mode: string;
-  onClose: () => void;
-  // initialData?:
+  onDone: () => void;
+  onCancel: () => void;
 };
 
 export type WeeklyMenuTableFilterValue = {
@@ -115,3 +120,20 @@ export interface MealPlanHashInput {
   days: string;
   mealPlanStartDate: string | Date;
 }
+
+export type UpdateMealPlanCategoryMutationParams = {
+  id: string;
+  values: MealPlanCategoryFormValues;
+};
+
+export type UpdateWeeklyMenuMutationParams = {
+  id: string;
+  data: UpdateWeeklyMenuDto;
+};
+
+export type AddressDetailsParams = {
+  onClose: () => void;
+  mode: "create" | "edit";
+  initialData?: AddressReturnedData;
+  open?: boolean;
+};

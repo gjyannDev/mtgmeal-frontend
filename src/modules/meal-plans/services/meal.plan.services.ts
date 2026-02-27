@@ -6,6 +6,8 @@ import type {
   MealPlanCategoryOptionsReturnedData,
   MealPlanCategoryReturnedData,
   PaginatedWeeklyMenuResponse,
+  UpdateMealPlanCategoryDto,
+  UpdateWeeklyMenuDto,
   WeeklyMenuReturnedData,
 } from "../meal-plans.schema";
 import type { WeeklyMenuTableFilterValue } from "@/modules/meal-plans/types/meal.plan.types";
@@ -71,6 +73,52 @@ export class MealPlanService {
 
     return apiClient.get<PaginatedWeeklyMenuResponse>(
       `${this.weeklyMenuBasePath}/menus?${params.toString()}`,
+    );
+  };
+
+  // Meal Plan Category - Update & Delete
+  updateMealPlanCategoryService = async (
+    id: string,
+    data: UpdateMealPlanCategoryDto,
+  ): Promise<MealPlanCategoryReturnedData> => {
+    return apiClient.patch<MealPlanCategoryReturnedData>(
+      `${this.mealPlanCategoryBasePath}/${id}/update`,
+      data,
+    );
+  };
+
+  deleteMealPlanCategoryService = async (
+    id: string,
+  ): Promise<MealPlanCategoryReturnedData> => {
+    return apiClient.patch<MealPlanCategoryReturnedData>(
+      `${this.mealPlanCategoryBasePath}/${id}/delete`,
+    );
+  };
+
+  // Weekly Menu - Full Update & Delete
+  fullUpdateWeeklyMenuService = async (
+    id: string,
+    data: UpdateWeeklyMenuDto,
+  ): Promise<WeeklyMenuReturnedData> => {
+    return apiClient.patch<WeeklyMenuReturnedData>(
+      `${this.weeklyMenuBasePath}/${id}/full-update`,
+      data,
+    );
+  };
+
+  deleteWeeklyMenuService = async (
+    id: string,
+  ): Promise<WeeklyMenuReturnedData> => {
+    return apiClient.patch<WeeklyMenuReturnedData>(
+      `${this.weeklyMenuBasePath}/${id}/deleted`,
+    );
+  };
+
+  getWeeklyMenuByIdService = async (
+    id: string,
+  ): Promise<WeeklyMenuReturnedData> => {
+    return apiClient.get<WeeklyMenuReturnedData>(
+      `${this.weeklyMenuBasePath}/${id}`,
     );
   };
 }

@@ -15,10 +15,18 @@ export const ThumbnailImageSchema = z.object({
   sizeInKb: z.number().optional(),
 });
 
+const FileMetadataSchema = z.object({
+  name: z.string(),
+  size: z.number(),
+  type: z.string(),
+  url: z.string(),
+  id: z.string(),
+});
+
 const FileWithPreviewSchema = z
   .object({
     id: z.string(),
-    file: z.instanceof(File),
+    file: z.union([z.instanceof(File), FileMetadataSchema]),
     preview: z.string().nullable(),
   })
   .passthrough();
@@ -136,11 +144,11 @@ export const MealPlanSelectionSchema = z.object({
   days: z.number().int().min(1, "Please choose number of days."),
   deliveryWindow: z.enum(
     ["AM", "PM"] as const,
-    "Please choose delivery window."
+    "Please choose delivery window.",
   ),
   deliveryType: z.enum(
     ["local_delivery", "store_pickup"] as const,
-    "Please choose delivery type."
+    "Please choose delivery type.",
   ),
   label: z.string().min(1, "Please choose who is this subscription for?"),
   startDate: z
@@ -149,12 +157,12 @@ export const MealPlanSelectionSchema = z.object({
     .refine(
       (value) =>
         /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(
-          value
+          value,
         ),
       {
         message:
           "Invalid date format. Use Month DD, YYYY (e.g. November 13, 2025).",
-      }
+      },
     )
     .refine((value) => !isNaN(Date.parse(value)), {
       message: "Please enter a valid date.",
@@ -169,7 +177,7 @@ export const MealPlanSelectionSchema = z.object({
       },
       {
         message: "Start date cannot be in the past.",
-      }
+      },
     ),
 });
 

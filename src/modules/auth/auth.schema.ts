@@ -16,7 +16,7 @@ export const passwordSchema = z
   .max(55, "Password is too long")
   .regex(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-    "Must include upper, lower, number, and symbol"
+    "Must include upper, lower, number, and symbol",
   );
 
 export const signInSchema = z
@@ -29,6 +29,9 @@ export const signInSchema = z
 export const signUpSchema = signInSchema
   .extend({
     confirmPassword: passwordSchema,
+    agreedToPrivacyPolicy: z.literal(true, {
+      message: "You must agree to the Privacy Policy to continue",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Password do not match",
@@ -48,7 +51,17 @@ export const resetPasswordSchema = signUpSchema
     newPassword: passwordSchema,
   });
 
-export const ResetPasswordSelfServiceSchema = z.object({
-  currentPassword: passwordSchema,
-  newPassword: passwordSchema,
-});
+export const ResetPasswordSelfServiceSchema = z
+  .object({
+    currentPassword: passwordSchema,
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  });

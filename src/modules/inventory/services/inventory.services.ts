@@ -12,6 +12,7 @@ import type {
   PaginatedItemTableResponse,
   PaginatedMealCategoryTableResponse,
   PaginatedMealTableResponse,
+  StockAdjustmentDto,
   UpdateItemDto,
   UpdateMealCategoryDto,
   UpdateMealDto,
@@ -206,9 +207,12 @@ export class InventoryService {
     );
   };
 
-  getMealOptionsService = async (): Promise<MealOptionsReturnedData[]> => {
+  getMealOptionsService = async (
+    slot?: string,
+  ): Promise<MealOptionsReturnedData[]> => {
     return apiClient.get<MealOptionsReturnedData[]>(
       `${this.mealBasepath}/get-options`,
+      { params: slot ? { slot } : undefined },
     );
   };
 
@@ -231,6 +235,15 @@ export class InventoryService {
           pageSize,
         },
       },
+    );
+  };
+
+  adjustStockService = async (
+    data: StockAdjustmentDto,
+  ): Promise<{ updatedItem: ItemReturnedData }> => {
+    return apiClient.post<{ updatedItem: ItemReturnedData }>(
+      `${this.itemBasepath}/stock-adjustment`,
+      data,
     );
   };
 }

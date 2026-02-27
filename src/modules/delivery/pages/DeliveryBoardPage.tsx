@@ -2,25 +2,17 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { PlusIcon, Scroll, Truck } from "lucide-react";
+import { MapIcon, Scroll, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { SelectField } from "@/my-components/form/SelectField";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
-import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import { unAssignedOrdersColumns } from "@/modules/delivery/components/table/unassigned-orders.columns";
 import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import {
-  useGetAvailableRidersOptions,
+  useCreateTasksWithoutRider,
   useGetDeliveryTasks,
   useGetUnassignedOrdersList,
 } from "@/modules/delivery/queries/delivery-board.queries";
@@ -28,7 +20,8 @@ import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { formatDate } from "@/utils/date.utils";
 import { tabTriggerClass } from "@/constants/classNames";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/types/delivery-board.types";
+import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { z } from "zod";
 
 const DeliveryBoardFilterSchema = AssignedRiderFilterSchema.extend({
@@ -40,8 +33,9 @@ type DeliveryBoardFilterValues = z.infer<typeof DeliveryBoardFilterSchema>;
 export default function DeliveryBoardPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("unassignedOrders");
+
+  const { buildCallbacks } = useMutationCallbacks({ entityName: "Tasks" });
 
   const form = useForm<DeliveryBoardFilterValues>({
     resolver: zodResolver(DeliveryBoardFilterSchema),
@@ -63,20 +57,26 @@ export default function DeliveryBoardPage() {
   const deliveryArea = watch("deliveryArea");
   const deliveryWindow = watch("deliveryWindow");
 
+  const { mutate: createTasks, isPending: isCreating } =
+    useCreateTasksWithoutRider();
+
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
-  const { data: unassignedOrdersData } = useGetUnassignedOrdersList({
+  const {
+    data: unassignedOrdersData,
+    isLoading: isUnassignedLoading,
+    isError: isUnassignedError,
+  } = useGetUnassignedOrdersList({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
     pageIndex,
     pageSize,
   });
-  const { data: riderOptions } = useGetAvailableRidersOptions({
-    deliveryArea,
-    deliveryWindow,
-    isActive: true,
-  });
-  const { data: deliveryTaskData } = useGetDeliveryTasks({
+  const {
+    data: deliveryTaskData,
+    isLoading: isDeliveryTaskLoading,
+    isError: isDeliveryTaskError,
+  } = useGetDeliveryTasks({
     deliveryDate: kitchenDate,
     deliveryArea,
     deliveryWindow,
@@ -124,16 +124,15 @@ export default function DeliveryBoardPage() {
     },
   });
 
-  const handleAssignRiderOpenModal = async (
-    e: React.MouseEvent<HTMLButtonElement>,
-  ) => {
+  const handleCreateTasks = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-
     const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
-
     if (!isValid) return;
 
-    setIsDialogOpen(true);
+    createTasks(
+      { deliveryDate: kitchenDate, deliveryArea, deliveryWindow },
+      buildCallbacks("create", "Delivery tasks"),
+    );
   };
 
   return (
@@ -171,32 +170,15 @@ export default function DeliveryBoardPage() {
             isClearable
           />
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button
-              type="button"
-              size="sm2"
-              onClick={(e) => handleAssignRiderOpenModal(e)}
-            >
-              <PlusIcon />
-              Assign Rider
-            </Button>
-          </DialogTrigger>
-
-          <DialogContent className="max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>Assign Rider to Tasks</DialogTitle>
-            </DialogHeader>
-
-            <AssignRiderModal
-              riders={riderOptions ?? []}
-              deliveryDate={kitchenDate}
-              deliveryArea={deliveryArea}
-              deliveryWindow={deliveryWindow}
-              onClose={() => setIsDialogOpen(false)}
-            />
-          </DialogContent>
-        </Dialog>
+        <Button
+          type="button"
+          size="sm2"
+          onClick={(e) => handleCreateTasks(e)}
+          disabled={isCreating || activeTab === "deliveryTask"}
+        >
+          <MapIcon />
+          {isCreating ? "Creating..." : "Create Tasks"}
+        </Button>
       </div>
 
       {/* Tabs */}
@@ -233,9 +215,15 @@ export default function DeliveryBoardPage() {
             </h3>
             <DataTable
               table={unAssignedOrdersTable}
+              isLoading={isUnassignedLoading}
+              isError={isUnassignedError}
+              errorMessage="Failed to load unassigned orders."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
-            <DataTablePagination table={unAssignedOrdersTable} />
+            <DataTablePagination
+              table={unAssignedOrdersTable}
+              showSelected={false}
+            />
           </TabsContent>
           <TabsContent
             value="deliveryTask"
@@ -244,9 +232,15 @@ export default function DeliveryBoardPage() {
             <h3 className="font-display font-semibold">Delivery Task Table</h3>
             <DataTable
               table={deliveryTaskTable}
+              isLoading={isDeliveryTaskLoading}
+              isError={isDeliveryTaskError}
+              errorMessage="Failed to load delivery tasks."
               noDataMessage={!kitchenDate ? "Please select a date." : undefined}
             />
-            <DataTablePagination table={deliveryTaskTable} />
+            <DataTablePagination
+              table={deliveryTaskTable}
+              showSelected={false}
+            />
           </TabsContent>
         </Tabs>
       </div>

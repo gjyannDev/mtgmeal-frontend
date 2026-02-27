@@ -1,4 +1,4 @@
-import WeeklyMenuImageOne from "@/assets/images/WeeklyMenuImageOne.png";
+﻿import WeeklyMenuImageOne from "@/assets/images/WeeklyMenuImageOne.png";
 import ImageTwo from "@/assets/images/WeeklyMenuImageTwo.png";
 import ImageThree from "@/assets/images/WeeklyMenuImageThree.png";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,10 @@ export default function WeeklyMenuPage() {
   return (
     <main>
       <section
-        className="main-container bg-cover bg-center w-full h-[288px] md:h-[300px] lg:h-[420px] xl:h-[500px]"
+        className="full-bleed bg-cover bg-center h-[288px] md:h-[300px] lg:h-[420px] xl:h-[500px]"
         style={{ backgroundImage: `url(${WeeklyMenuImageOne})` }}
       >
-        <div className="pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256 gap-0.5">
+        <div className="main-container pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256 gap-0.5">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             Weekly Menu
           </h1>
@@ -27,20 +27,22 @@ export default function WeeklyMenuPage() {
       <section className="pt-68 pb-56 bg-text-white lg:py-88 xl:py-120">
         <div className="flex flex-col gap-20 md:gap-28">
           <div className="flex flex-col gap-16 md:flex-row md:gap-44 md:items-center">
-            <div>
+            <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1">
               <img
                 src={ImageTwo}
                 alt="ImageTwo"
-                className="w-full h-200 md:w-[340px] md:h-[320px] lg:w-[432px] lg:h-[400px] xl:w-[656px] xl:h-[580px]"
+                className="w-full object-cover rounded-xl"
               />
             </div>
-            <div className="flex flex-row justify-between md:flex-col xl:gap-48">
+            <div className="flex flex-row justify-between md:flex-col md:flex-1 xl:gap-48">
               <div className="flex flex-col gap-0.5 md:gap-4 lg:gap-12 xl:gap-16">
                 <h1 className="font-display text-sm font-bold md:text-2xl lg:text-4xl xl:text-6xl">
                   Plan
                 </h1>
                 <div className="flex flex-col gap-1 xl:gap-12">
-                  <p className="font-body text-xs md:text-lg lg:text-2xl xl:text-4xl">Lifestyle Plan</p>
+                  <p className="font-body text-xs md:text-lg lg:text-2xl xl:text-4xl">
+                    Lifestyle Plan
+                  </p>
                   <ul className="list-disc list-inside font-body text-[10px] font-semibold ml-4 md:text-base lg:text-xl xl:text-3xl">
                     <div className="flex flex-row gap-32 md:gap-96 xl:gap-156">
                       <div>
@@ -71,14 +73,14 @@ export default function WeeklyMenuPage() {
             </div>
           </div>
           <div className="flex flex-col gap-16 md:flex-row-reverse md:items-center">
-            <div>
+            <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1">
               <img
                 src={ImageThree}
                 alt="ImageThree"
-                className="w-full h-200 md:w-[532px] md:h-[320px] lg:w-[696px] lg:h-[432px] xl:w-[956px] xl:h-[564px]"
+                className="w-full object-cover rounded-xl"
               />
             </div>
-            <div className="flex flex-col gap-12 md:gap-20 lg:gap-28 xl:gap-40">
+            <div className="flex flex-col gap-12 md:flex-1 md:gap-20 lg:gap-28 xl:gap-40">
               <div className="flex flex-row justify-between">
                 <div className="flex flex-col md:gap-4 lg:gap-12 xl:gap-16">
                   <h1 className="font-display text-sm font-bold md:text-2xl lg:text-4xl xl:text-6xl">
@@ -120,8 +122,8 @@ export default function WeeklyMenuPage() {
           </div>
         </div>
       </section>
-      <section className="pt-56 pb-1 bg-hero-secondary lg:pt-80 lg:pb-8 xl:pt-112 xl:pb-40">
-        <div className="flex flex-col lg:gap-8">
+      <section className="full-bleed pt-56 pb-1 bg-hero-secondary lg:pt-80 lg:pb-8 xl:pt-112 xl:pb-40">
+        <div className="main-container flex flex-col lg:gap-8">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             Subscription Information
           </h1>
@@ -130,12 +132,12 @@ export default function WeeklyMenuPage() {
             subscribed.
           </p>
         </div>
-        <div>
+        <div className="main-container">
           <div className="flex justify-center mt-32 md:justify-end md:mr-64 lg:mx-80 lg:mt-72 xl:mx-104">
             <img
               src={ImageFour}
               alt="ImageFour"
-              className="absolute w-212 h-180 rounded-lg md:w-200 md:h-240 lg:w-[312px] lg:h-[380px] xl:w-[480px]"
+              className="w-full max-w-md rounded-lg object-cover"
             />
           </div>
           <div className="my-88 bg-red-primary w-full h-[364px] rounded-xl md:h-[364px] lg:my-140 lg:h-[468px] xl:h-[540px]">

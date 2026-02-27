@@ -10,6 +10,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+import type { UserRole } from "@/modules/user/types/user.types";
 
 export const HEADER_CONFIG: Record<
   string,
@@ -98,11 +99,13 @@ export const MAIN_ITEMS = [
     key: "dashboard",
     url: "/admin",
     icon: Home,
+    roles: ["admin", "kitchen"] as UserRole[],
   },
   {
     title: "Menu & Plan",
     key: "meal",
     icon: SquareMenu,
+    roles: ["admin", "kitchen"] as UserRole[],
     children: [
       {
         title: "Meal Plan Builder",
@@ -122,6 +125,7 @@ export const MAIN_ITEMS = [
     title: "Orders",
     key: "orders",
     icon: ClipboardList,
+    roles: ["admin", "kitchen"] as UserRole[],
     children: [
       {
         title: "Daily Kitchen View",
@@ -141,6 +145,7 @@ export const MAIN_ITEMS = [
     title: "Delivery",
     key: "delivery",
     icon: Truck,
+    roles: ["admin", "kitchen"] as UserRole[],
     children: [
       {
         title: "Delivery Board",
@@ -166,6 +171,7 @@ export const MAIN_ITEMS = [
     title: "Inventory",
     key: "inventory",
     icon: Box,
+    roles: ["admin", "kitchen"] as UserRole[],
     children: [
       {
         title: "Items Library",
@@ -187,6 +193,7 @@ export const MAIN_ITEMS = [
     key: "customer",
     url: "/admin/customers",
     icon: Users,
+    roles: ["admin"] as UserRole[],
   },
   {
     title: "Users",
@@ -194,11 +201,13 @@ export const MAIN_ITEMS = [
     key: "users",
     url: "/admin/users",
     icon: UserCog,
+    roles: ["admin"] as UserRole[],
   },
   {
     title: "Sales",
     key: "sales",
     icon: ShoppingCart,
+    roles: ["admin"] as UserRole[],
     children: [
       {
         title: "Sales Transactions",
@@ -223,6 +232,7 @@ export const SECONDARY_ITEMS = [
     key: "notifications",
     url: "/admin/notifications",
     icon: Bell,
+    roles: ["admin", "kitchen"] as UserRole[],
   },
   {
     title: "Settings",
@@ -230,5 +240,6 @@ export const SECONDARY_ITEMS = [
     key: "settings",
     url: "/admin/settings",
     icon: Settings,
+    roles: ["admin", "kitchen"] as UserRole[],
   },
 ];

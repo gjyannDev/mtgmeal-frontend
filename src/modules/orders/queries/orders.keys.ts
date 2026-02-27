@@ -12,6 +12,7 @@ export const orderKeys = {
       kitchenDate?: string;
       deliveryArea?: string;
       deliveryWindow?: string;
+      customerNotes?: string;
     }) => [...orderKeys.order.list(), filters] as const,
 
     list: (filters?: unknown) => [...orderKeys.order.lists(), filters] as const,
@@ -38,6 +39,12 @@ export const orderKeys = {
 
     detail: (id: string) =>
       [...orderKeys.cancellationRequest.details(), id] as const,
+  },
+
+  subscription: {
+    all: () => [...orderKeys.all, "subscription"] as const,
+    weeklyCounts: () =>
+      [...orderKeys.subscription.all(), "weekly-counts"] as const,
   },
 
   deliveredOrder: {

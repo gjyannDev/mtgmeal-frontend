@@ -1,4 +1,5 @@
 import type {
+  IngredientValueType,
   ItemFormValues,
   ItemTableData,
   MealCategoryFormValues,
@@ -7,6 +8,7 @@ import type {
   MealPlanMealFormValues,
   MealPlanMealReturnedData,
   MealTableData,
+  StockAdjustmentFormValues,
 } from "@/modules/inventory/inventory.schema";
 
 export const UnitEnum = {
@@ -80,6 +82,7 @@ export interface SelectOption {
 export interface ItemOption {
   label: string;
   value: string;
+  unit?: string;
   default?: boolean;
 }
 
@@ -102,6 +105,7 @@ export type IngredientRowParams = {
   fieldId: string;
   itemOptions: ItemOption[];
   onRemove: () => void;
+  hideRemove?: boolean;
 };
 
 export type ItemDropDownProps = {
@@ -136,4 +140,29 @@ export type MealCategorySheetParams = {
   mode: string;
   initialData?: MealCategoryTableData;
   onClose: () => void;
+};
+
+export type StockAdjustmentSheetParams = {
+  item: ItemTableData;
+  onClose: () => void;
+};
+
+export type StockAdjustmentMutationParams = {
+  values: StockAdjustmentFormValues;
+};
+
+export type AddIngredientDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  onAdd: (ingredient: IngredientValueType) => void;
+  itemOptions: ItemOption[];
+  initialData?: IngredientValueType;
+};
+
+export type IngredientListItemProps = {
+  ingredient: IngredientValueType;
+  itemOptions: ItemOption[];
+  onRemove: () => void;
+  onEdit?: () => void;
+  mode: string;
 };

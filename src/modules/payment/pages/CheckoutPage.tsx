@@ -33,7 +33,7 @@ const CheckoutFormSchema = DeliveryAreaSchema.extend({
 type CheckoutFormValues = z.infer<typeof CheckoutFormSchema>;
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon } from "lucide-react";
+import { AlertCircle, MapPin, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import {
   Controller,
@@ -47,6 +47,9 @@ import { useCreateCheckoutSession } from "../hooks/payment.hooks";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { formatDeliveryType } from "@/utils/utils";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
+import { Spinner } from "@/components/ui/spinner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -55,7 +58,11 @@ export default function CheckoutPage() {
   const currentMealPlanSelection = useCheckoutSelectionStore(
     (s) => s.currentMealPlanSelection,
   );
-  const { data: getAllAddress } = useGetAllAddress();
+  const {
+    data: getAllAddress,
+    isLoading: isAllAddressLoading,
+    isError: isAllAddressError,
+  } = useGetAllAddress();
   const { data: getAllDeliveryArea } = useGetAllDeliveryArea();
   const { data: getDefaultAddress } = useGetDefaultAddress();
   const {
@@ -103,6 +110,21 @@ export default function CheckoutPage() {
       ) ?? 0);
   const totalPayment = subtotal + totalDeliveryFee;
 
+  const isAddressMatchingDeliveryArea = (
+    addressCity: string,
+    areaName: string,
+  ): boolean => {
+    const normalizedCity = addressCity
+      .toLowerCase()
+      .replace(/\s*city\s*/i, "")
+      .trim();
+    const normalizedArea = areaName.toLowerCase().trim();
+    return (
+      normalizedCity.includes(normalizedArea) ||
+      normalizedArea.includes(normalizedCity)
+    );
+  };
+
   const handleContinuePayment = () => {
     if (isDefaultAddressMissing) {
       toast.error("Address cannot be empty");
@@ -111,6 +133,16 @@ export default function CheckoutPage() {
 
     if (!selectedDeliveryFee) {
       toast.error("Please select delivery area");
+      return;
+    }
+
+    if (
+      getDefaultAddress &&
+      !isAddressMatchingDeliveryArea(getDefaultAddress.city, selectedAreaName)
+    ) {
+      toast.error(
+        `Your default address (${getDefaultAddress.city}) does not match the selected delivery area (${selectedAreaName}).`,
+      );
       return;
     }
 
@@ -150,6 +182,49 @@ export default function CheckoutPage() {
     field.onChange(Number(value));
 
     setValue("areaName", selectedArea.areaName);
+  };
+
+  const renderAddressContent = () => {
+    // Loading state
+    if (isAllAddressLoading) {
+      return (
+        <div className="flex items-center justify-center py-8">
+          <Spinner />
+          <span className="ml-2 text-sm text-muted-foreground">
+            Loading addresses...
+          </span>
+        </div>
+      );
+    }
+
+    // Error state
+    if (isAllAddressError) {
+      return (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Failed to load addresses. Please check your network connection and
+            try again.
+          </AlertDescription>
+        </Alert>
+      );
+    }
+
+    // Empty state
+    if (!getAllAddress || getAllAddress.length === 0) {
+      return (
+        <EmptyStateSmallPage
+          icon={MapPin}
+          title="No addresses yet"
+          description="Add your first address to get started"
+        />
+      );
+    }
+
+    // Success state with data
+    return getAllAddress.map((item: AddressReturnedData, index: number) => (
+      <AddressCard key={item._id || index} address={item} />
+    ));
   };
 
   return (
@@ -261,9 +336,7 @@ export default function CheckoutPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 pt-0">
-            {getAllAddress?.map((item: AddressReturnedData, index: number) => (
-              <AddressCard key={index} address={item} />
-            ))}
+            {renderAddressContent()}
 
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>

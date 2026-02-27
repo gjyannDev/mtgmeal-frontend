@@ -5,12 +5,11 @@ import {
   getCurrentFormattedDate,
 } from "@/utils/date.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BikeIcon, CalendarIcon, StoreIcon } from "lucide-react";
+import { CalendarIcon, StoreIcon } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
 import { tabTriggerClass } from "@/constants/classNames";
-import DeliveryBoardTab2 from "@/modules/delivery/components/tabs/DeliveryBoardTab2";
 import StorePickUpTab from "@/modules/delivery/components/tabs/StorePickUpTab";
 
 export default function DailyKitcheViewPage() {
@@ -20,6 +19,7 @@ export default function DailyKitcheViewPage() {
       kitchenDate: getCurrentFormattedDate(),
       deliveryArea: "",
       deliveryWindow: "",
+      customerNotes: "",
     },
   });
 
@@ -66,14 +66,6 @@ export default function DailyKitcheViewPage() {
               Today View
             </TabsTrigger>
             <TabsTrigger
-              key="deliveryBoard"
-              value="deliveryBoard"
-              className={tabTriggerClass}
-            >
-              <BikeIcon />
-              Delivery Board
-            </TabsTrigger>
-            <TabsTrigger
               key="storePickupBoard"
               value="storePickupBoard"
               className={tabTriggerClass}
@@ -84,9 +76,6 @@ export default function DailyKitcheViewPage() {
           </TabsList>
           <TabsContent value="todayView">
             <TodayViewTab />
-          </TabsContent>
-          <TabsContent value="deliveryBoard">
-            <DeliveryBoardTab2 />
           </TabsContent>
           <TabsContent value="storePickupBoard">
             <StorePickUpTab />

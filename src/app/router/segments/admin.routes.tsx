@@ -58,6 +58,14 @@ export const adminRoutes: RouteObject = {
               }),
             },
             {
+              path: "weekly-menu-builder/:id/edit",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/meal-plans/pages/admin/WeeklyMenuEditPage")
+                ).default,
+              }),
+            },
+            {
               path: "sale-transactions",
               lazy: async () => ({
                 Component: (

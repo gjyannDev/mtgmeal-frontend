@@ -43,7 +43,11 @@ export default function SalesTransactionsPage() {
   const transactionDate = watch("transactionDate");
   const paymentMethodUsed = watch("paymentMethodUsed");
 
-  const { data: saleTransactions } = useGetSalesTransactions({
+  const {
+    data: saleTransactions,
+    isLoading: isSalesLoading,
+    isError: isSalesError,
+  } = useGetSalesTransactions({
     transactionDate,
     paymentMethodUsed,
     pageIndex,
@@ -111,8 +115,9 @@ export default function SalesTransactionsPage() {
               placeholder="Select payment method"
               options={[
                 { value: "gcash", label: "Gcash" },
-                { value: "maya", label: "Paymaya" },
+                { value: "paymaya", label: "Paymaya" },
                 { value: "card", label: "Card" },
+                { value: "qrph", label: "Qrph" },
               ]}
               error={errors.paymentMethodUsed?.message}
               width="w-[188px]"
@@ -126,8 +131,13 @@ export default function SalesTransactionsPage() {
         </Button>
       </div>
       <div className="space-y-3">
-        <DataTable table={table} />
-        <DataTablePagination table={table} />
+        <DataTable
+          table={table}
+          isLoading={isSalesLoading}
+          isError={isSalesError}
+          errorMessage="Failed to load sales transactions."
+        />
+        <DataTablePagination table={table} showSelected={false} />
       </div>
     </section>
   );

@@ -11,6 +11,7 @@ import type {
   ProcessCancellationRequestDto,
   CancellationRequestData,
   DeliveredOrderData,
+  WeeklySubscriptionCount,
 } from "../types/orders.types";
 import { apiClient } from "@/app/api/api.client";
 
@@ -22,6 +23,7 @@ export class OrderService {
     kitchenDate,
     deliveryArea,
     deliveryWindow,
+    customerNotes,
     pageIndex,
     pageSize,
   }: DKVOrdersTableFilterValue) => {
@@ -30,6 +32,7 @@ export class OrderService {
     if (kitchenDate) params.append("kitchenDate", kitchenDate);
     if (deliveryArea) params.append("deliveryArea", deliveryArea);
     if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+    if (customerNotes) params.append("customerNotes", customerNotes);
     if (pageIndex) params.append("pageIndex", String(pageIndex));
     if (pageSize) params.append("pageSize", String(pageSize));
 
@@ -134,6 +137,38 @@ export class OrderService {
   getDeliveredOrderById = (taskId: string): Promise<DeliveredOrderData> => {
     return apiClient.get<DeliveredOrderData>(
       `${this.adminBasePath}/delivered-orders/${taskId}`,
+    );
+  };
+
+  getWeeklySubscriptionCounts = (): Promise<WeeklySubscriptionCount[]> => {
+    return apiClient.get<WeeklySubscriptionCount[]>(
+      `${this.orderBasePath}/subscriptions/weekly-counts`,
+    );
+  };
+
+  // ============ Bulk Order Status Services ============
+  bulkUpdateOrderStatus = (data: {
+    orderIds: string[];
+    orderStatus: "in_kitchen" | "prepared";
+  }) => {
+    return apiClient.patch(`${this.adminBasePath}/orders/bulk-status`, data);
+  };
+
+  // ============ Allergy Report Services ============
+  downloadAllergyReport = async (params: {
+    kitchenDate: string;
+    deliveryArea?: string;
+    deliveryWindow?: string;
+  }): Promise<Blob> => {
+    const searchParams = new URLSearchParams();
+    searchParams.append("kitchenDate", params.kitchenDate);
+    if (params.deliveryArea)
+      searchParams.append("deliveryArea", params.deliveryArea);
+    if (params.deliveryWindow)
+      searchParams.append("deliveryWindow", params.deliveryWindow);
+
+    return apiClient.downloadBlob(
+      `${this.adminBasePath}/allergy-report/download?${searchParams.toString()}`,
     );
   };
 }

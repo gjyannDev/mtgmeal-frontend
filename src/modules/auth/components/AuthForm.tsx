@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import {
   useAdminSignIn,
   useCustomerSignIn,
+  useKitchenSignIn,
   useSignUp,
 } from "@/modules/auth/hooks/auth.hooks";
 import type {
@@ -27,15 +29,20 @@ import { toast } from "sonner";
 import type z from "zod";
 import { signInSchema, signUpSchema } from "../auth.schema";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
+import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
+import { CheckboxField } from "@/my-components/form/CheckboxField";
+import { PrivacyPolicyModal } from "./PrivacyPolicyModal";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
   const formType = pathname.startsWith("/signup");
   const role: UserRole = pathname.startsWith("/admin")
     ? "admin"
-    : pathname.startsWith("/rider")
-      ? "rider"
-      : "customer";
+    : pathname.startsWith("/kitchen")
+      ? "kitchen"
+      : pathname.startsWith("/rider")
+        ? "rider"
+        : "customer";
   const navigate = useNavigate();
   const checkIfCustomer = !formType && role === UserRoleEnum.customer;
   const schema = formType ? signUpSchema : signInSchema;
@@ -48,8 +55,11 @@ export default function AuthForm() {
   const {
     handleSubmit,
     register,
+    control,
     formState: { errors, isSubmitting },
   } = form;
+
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
 
   const { setUser, clearUser } = useAuthUserStore();
 
@@ -57,6 +67,8 @@ export default function AuthForm() {
     useCustomerSignIn();
   const { mutate: customerSignUp, isPending: isSigningUp } = useSignUp();
   const { mutate: adminSignIn, isPending: isAdminSigningIn } = useAdminSignIn();
+  const { mutate: kitchenSignIn, isPending: isKitchenSigningIn } =
+    useKitchenSignIn();
 
   const handleOnSubmit = (data: z.infer<typeof schema>) => {
     if (!formType) {
@@ -66,6 +78,7 @@ export default function AuthForm() {
             toast.success("Welcome back!");
 
             setUser(user);
+            syncGuestCartToUser(user._id);
 
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/");
@@ -88,6 +101,20 @@ export default function AuthForm() {
             toast.error("Sign in failed! Please check your credentials.");
           },
         });
+      } else if (role === UserRoleEnum.kitchen) {
+        kitchenSignIn(data as SignInParams, {
+          onSuccess: async () => {
+            toast.success("Welcome back, Kitchen Staff!");
+
+            clearUser();
+
+            await queryClient.invalidateQueries({ queryKey: ["auth"] });
+            navigate("/kitchen");
+          },
+          onError: () => {
+            toast.error("Sign in failed! Please check your credentials.");
+          },
+        });
       }
       return;
     }
@@ -95,7 +122,7 @@ export default function AuthForm() {
     customerSignUp(data as SignUpParams, {
       onSuccess: () => {
         toast.success("Account created!");
-        navigate("/email/verify");
+        navigate("/email/verify", { state: { email: data.email } });
       },
       onError: () => {
         toast.error("Sign up failed! Please check your credentials.");
@@ -161,8 +188,35 @@ export default function AuthForm() {
               <FieldError>{errors.confirmPassword?.message}</FieldError>
             </Field>
           )}
+
+          {/* Privacy Policy Checkbox */}
+          {formType && (
+            <Field>
+              <div className="flex items-start gap-2">
+                <CheckboxField
+                  name="agreedToPrivacyPolicy"
+                  control={control}
+                  hideLabel
+                  error={errors.agreedToPrivacyPolicy?.message}
+                  className="flex flex-col"
+                />
+                <p className="text-sm text-black-secondary leading-snug mt-0.5">
+                  I Agree to the term and conditions of{" "}
+                  <button
+                    type="button"
+                    className="text-primary underline underline-offset-2 hover:opacity-80"
+                    onClick={() => setIsPolicyOpen(true)}
+                  >
+                    Privacy Act.
+                  </button>
+                </p>
+              </div>
+            </Field>
+          )}
         </FieldGroup>
       </FieldSet>
+
+      <PrivacyPolicyModal open={isPolicyOpen} onOpenChange={setIsPolicyOpen} />
 
       <Button
         type="submit"
@@ -171,10 +225,18 @@ export default function AuthForm() {
         size="sm"
         className="w-full"
         disabled={
-          isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
+          isSigningIn ||
+          isSigningUp ||
+          isSubmitting ||
+          isAdminSigningIn ||
+          isKitchenSigningIn
         }
       >
-        {isSigningIn || isSigningUp || isSubmitting || isAdminSigningIn
+        {isSigningIn ||
+        isSigningUp ||
+        isSubmitting ||
+        isAdminSigningIn ||
+        isKitchenSigningIn
           ? formType
             ? "Signing up..."
             : "Signing in..."

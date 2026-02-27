@@ -329,6 +329,19 @@ export default function CancellationRequestDetailPage() {
 
             <Separator />
 
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  Cancellation Fee
+                </p>
+                <p className="font-medium text-lg text-red-600">
+                  ₱{formatCurrencyAmount(request.cancellationFee)}
+                </p>
+              </div>
+            </div>
+
+            <Separator />
+
             <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg">
               <div className="flex justify-between items-center">
                 <div>
@@ -348,9 +361,9 @@ export default function CancellationRequestDetailPage() {
 
             <div className="text-sm text-muted-foreground">
               <p>
-                Calculation: {request.daysRemaining} remaining days × (₱
+                Calculation: ({request.daysRemaining} remaining days × ₱
                 {formatCurrencyAmount(request.totalAmount / request.totalDays)}
-                /day)
+                /day) - ₱{formatCurrencyAmount(request.cancellationFee)} fee
               </p>
             </div>
           </CardContent>

@@ -11,6 +11,7 @@ import {
 import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type DateRangePickerProps = {
   value?: DateRange;
@@ -24,6 +25,7 @@ export default function DateRangePicker({
   className,
 }: DateRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const label = value?.from
     ? value.to
@@ -37,15 +39,18 @@ export default function DateRangePicker({
         <Button
           type="button"
           variant="outline"
-          className={`w-[250px] justify-start text-left font-normal cursor-pointer ${
+          className={`w-full justify-start text-left font-normal cursor-pointer ${
             className ?? ""
           }`}
         >
-          <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-          <span>{label}</span>
+          <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="truncate">{label}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent
+        className="w-auto max-w-[calc(100vw-2rem)] p-0"
+        align="start"
+      >
         <Calendar
           autoFocus
           mode="range"
@@ -53,7 +58,7 @@ export default function DateRangePicker({
           showOutsideDays={false}
           selected={value}
           onSelect={(range) => onChange?.(range)}
-          numberOfMonths={2}
+          numberOfMonths={isMobile ? 1 : 2}
         />
         <div className="flex items-center justify-end gap-1.5 border-t border-border p-3">
           <Button

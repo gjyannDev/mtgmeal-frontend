@@ -57,6 +57,25 @@ export type CreateItemDto = z.output<typeof ItemSchema>;
 export type UpdateItemDto = z.output<typeof UpdateItemDtoSchema>;
 export type ItemReturnedData = z.infer<typeof ItemReturnedSchema>;
 
+// Stock Adjustment Zod Schema
+export const StockAdjustmentTypeEnum = {
+  StockIn: "stock_in",
+  StockOut: "stock_out",
+} as const;
+
+export const StockAdjustmentSchema = z.object({
+  itemId: z.string().min(1, "Item ID is required."),
+  type: z.enum(["stock_in", "stock_out"]),
+  quantity: z
+    .number({ error: "Quantity is required." })
+    .positive("Quantity must be greater than 0."),
+  reason: z.string().min(1, "Reason is required.").trim(),
+  notes: z.string().optional(),
+});
+
+export type StockAdjustmentFormValues = z.infer<typeof StockAdjustmentSchema>;
+export type StockAdjustmentDto = z.output<typeof StockAdjustmentSchema>;
+
 // Meal Library Zod Schema
 export const MealIngredientSchema = z.object({
   ingredientId: ObjectIdStringSchema,
@@ -75,6 +94,7 @@ export const MealSchema = z.object({
   ingredientEntry: z
     .array(MealIngredientSchema)
     .min(1, { message: "At least one ingredient is required" }),
+  allergenTags: z.array(z.string()),
 });
 
 export const PopulatedMealCategorySchema = z.object({
@@ -92,6 +112,7 @@ export const MealReturnedSchema = z.object({
     .min(1, { message: "Meal name is required" })
     .transform((val) => val.trim()),
   ingredientEntry: z.array(MealIngredientSchema).default([]),
+  allergenTags: z.array(z.string()).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -168,7 +189,7 @@ export const MealPlanMealSchema = z.object({
 
 export const UpdateMealPlanMealSchema = MealPlanMealSchema.partial().refine(
   (data) => Object.keys(data).length > 0,
-  { message: "At least one field must be provided for update" }
+  { message: "At least one field must be provided for update" },
 );
 
 export const MealPlanMealReturnedSchema = MealPlanMealSchema.extend({
@@ -190,10 +211,28 @@ export const MealPlanMealFormSchema = z.object({
   entries: z.array(MealPlanMealEntrySchema).min(1),
 });
 
-export const MealWithPlanMacrosSchema = MealSchema.extend({
+export const MealWithPlanMacrosSchema = z.object({
+  mealCategoryId: ObjectIdStringSchema.min(1, "Meal Category is required"),
+  mealName: z
+    .string()
+    .min(1, { message: "Meal name is required" })
+    .transform((val) => val.trim()),
+  ingredientEntry: z
+    .array(MealIngredientSchema)
+    .min(1, { message: "At least one ingredient is required" }),
+  allergenTags: z.array(z.string()),
   mealPlanMacros: z
     .array(MealPlanMealEntrySchema)
     .min(1, { message: "At least one meal plan macro is required" }),
+});
+
+export const AddIngredientDialogSchema = z.object({
+  mealName: z.string().default(""),
+  mealCategoryId: z.string().default(""),
+  mealPlanMacros: z.array(MealPlanMealEntrySchema).default([]),
+  ingredientEntry: z
+    .array(MealIngredientSchema)
+    .min(1, "Ingredient is required"),
 });
 
 export type MealWithPlanMacrosFormValues = z.infer<
