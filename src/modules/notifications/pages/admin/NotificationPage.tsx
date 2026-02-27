@@ -18,6 +18,9 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -65,7 +68,11 @@ export default function NotificationPage() {
   const category = watch("category");
   const priority = watch("priority");
 
-  const { data: notifications } = useGetNotificationPageData({
+  const {
+    data: notifications,
+    isLoading: isNotificationsLoading,
+    isError: isNotificationsError,
+  } = useGetNotificationPageData({
     status,
     category,
     priority,
@@ -144,7 +151,44 @@ export default function NotificationPage() {
         <div></div>
       </div>
       <div className="flex flex-col gap-12">
-        {notifications?.rows && notifications.rows.length > 0 ? (
+        {isNotificationsLoading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <div
+              key={i}
+              className="py-3 px-4 border-b border-gray-200 flex gap-3"
+            >
+              {/* Icon placeholder */}
+              <Skeleton className="h-5 w-5 mt-0.5 shrink-0 rounded-full" />
+              <div className="flex-1 flex flex-col gap-2">
+                {/* Title row */}
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-4 w-2/5 rounded-md" />
+                  <Skeleton className="h-3 w-16 rounded-md" />
+                </div>
+                {/* Message */}
+                <Skeleton
+                  className={`h-3 rounded-md ${
+                    i % 2 === 0 ? "w-3/4" : "w-5/6"
+                  }`}
+                />
+                <Skeleton className="h-3 w-1/2 rounded-md" />
+                {/* Footer row */}
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-3 w-16 rounded-md" />
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))
+        ) : isNotificationsError ? (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Failed to load notifications. Please check your connection and try
+              again.
+            </AlertDescription>
+          </Alert>
+        ) : notifications?.rows && notifications.rows.length > 0 ? (
           notifications.rows.map((notification) => (
             <NotificationItem
               key={notification._id}
