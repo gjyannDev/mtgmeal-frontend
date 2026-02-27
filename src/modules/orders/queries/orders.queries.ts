@@ -14,6 +14,7 @@ import type {
   PaginatedCancellationRequestResponse,
   PaginatedDeliveredOrderResponse,
   ProcessCancellationRequestDto,
+  WeeklySubscriptionCount,
 } from "../types/orders.types";
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 import { orderService } from "@/modules/orders/services/orders.services";
@@ -39,6 +40,7 @@ export const useGetDKVOrdersTableData = (
         kitchenDate: filters.kitchenDate,
         deliveryArea: filters.deliveryArea,
         deliveryWindow: filters.deliveryWindow,
+        customerNotes: filters.customerNotes,
         pageIndex: filters.pageIndex,
         pageSize: filters.pageSize,
       }),
@@ -159,5 +161,32 @@ export const useGetDeliveredOrderById = (taskId: string) => {
     queryFn: () => orderService.getDeliveredOrderById(taskId),
     enabled: !!taskId,
     staleTime: 1000 * 60 * 3,
+  });
+};
+
+// ==================== SUBSCRIPTION QUERIES ====================
+
+export const useGetWeeklySubscriptionCounts = () => {
+  return useQuery<WeeklySubscriptionCount[], Error>({
+    queryKey: orderKeys.subscription.weeklyCounts(),
+    queryFn: () => orderService.getWeeklySubscriptionCounts(),
+    staleTime: 1000 * 60 * 2, // 2 minutes
+  });
+};
+
+// ============ Bulk Order Status Mutations ============
+export const useBulkUpdateOrderStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: {
+      orderIds: string[];
+      orderStatus: "in_kitchen" | "prepared";
+    }) => orderService.bulkUpdateOrderStatus(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.order.lists(),
+      });
+    },
   });
 };

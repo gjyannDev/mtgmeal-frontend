@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import {
   Loader2,
-  MapIcon,
   Printer,
   RefreshCw,
   Save,
@@ -30,7 +29,6 @@ import { routeOptimizerColumns } from "@/modules/delivery/components/table/route
 import AssignRiderModal from "@/modules/delivery/components/modals/AssignRiderModal";
 import {
   useGetTasksForRouteOptimizer,
-  useCreateTasksWithoutRider,
   useUpdateTaskSequences,
   useGetAvailableRidersOptions,
   useDownloadLabelsPdf,
@@ -102,8 +100,6 @@ export default function RouteOptimizerPage() {
     onClose: () => setIsGenerateLabelOpen(false),
   });
 
-  const { mutate: createTasks, isPending: isCreating } =
-    useCreateTasksWithoutRider();
   const { mutate: updateSequences, isPending: isUpdating } =
     useUpdateTaskSequences();
   const { mutate: generateLabel, isPending: isGeneratingLabel } =
@@ -189,22 +185,6 @@ export default function RouteOptimizerPage() {
       setLocalTasks(tasksWithSequence);
     }
   }, [refetchTasks, trigger]);
-
-  const handleCreateTasks = useCallback(() => {
-    const values = getValues();
-    createTasks(
-      {
-        deliveryDate: values.deliveryDate,
-        deliveryArea: values.deliveryArea,
-        deliveryWindow: values.deliveryWindow,
-      },
-      buildCallbacks("create", "Delivery tasks", {
-        onSuccess: () => {
-          handleLoadTasks();
-        },
-      }),
-    );
-  }, [createTasks, getValues, buildCallbacks, handleLoadTasks]);
 
   const handleReorder = useCallback(
     (reorderedTasks: DeliveryTask[]) => {
@@ -372,19 +352,6 @@ export default function RouteOptimizerPage() {
                     <RefreshCw className="h-4 w-4 mr-2" />
                   )}
                   Load Tasks
-                </Button>
-
-                <Button
-                  variant="outline"
-                  onClick={handleCreateTasks}
-                  disabled={!filtersValid || isCreating}
-                >
-                  {isCreating ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  ) : (
-                    <MapIcon className="h-4 w-4 mr-2" />
-                  )}
-                  Create Tasks
                 </Button>
               </div>
 

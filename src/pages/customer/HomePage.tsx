@@ -80,8 +80,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="py-52 bg-hero-secondary lg:py-96">
-        <div className="flex flex-col gap-16 lg:align-center lg:justify-around">
+      <section className="full-bleed py-52 bg-hero-secondary lg:py-96">
+        <div className="main-container flex flex-col gap-16 lg:align-center lg:justify-around">
           <div className="flex flex-col gap-12">
             <div className="lg:flex lg:flex-col lg:gap-12">
               <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl">
@@ -197,8 +197,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="pt-80 pb-96 bg-hero-secondary">
-        <div className="">
+      <section className="full-bleed pt-80 pb-96 bg-hero-secondary">
+        <div className="main-container">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl">
             What Customer Says About Us
           </h1>
@@ -239,7 +239,11 @@ export default function HomePage() {
         </div>
         <div className="hidden lg:flex justify-center gap-[340px] -mt-[320px]">
           <div className="">
-            <img src={PhotoOneImg} alt="" className="h-[368px] rounded-2xl lg:-rotate-z-10" />
+            <img
+              src={PhotoOneImg}
+              alt=""
+              className="h-[368px] rounded-2xl lg:-rotate-z-10"
+            />
           </div>
           <div className="hidden lg:flex">
             <img

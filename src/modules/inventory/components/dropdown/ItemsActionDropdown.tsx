@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import ItemSheet from "@/modules/inventory/components/sheet/ItemSheet";
+import StockAdjustmentSheet from "@/modules/inventory/components/sheet/StockAdjustmentSheet";
 import { useDeleteItem } from "@/modules/inventory/queries/inventory.queries";
 import type { ItemDropDownProps } from "@/modules/inventory/types/inventory.types";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -27,6 +28,17 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const [showUpdateCloseConfirm, setShowUpdateCloseConfirm] = useState(false);
+
+  const handleUpdateSheetOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setShowUpdateCloseConfirm(true);
+    else setUpdateOpen(true);
+  };
+
+  const handleConfirmUpdateClose = () => {
+    setShowUpdateCloseConfirm(false);
+    setUpdateOpen(false);
+  };
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Item",
@@ -95,12 +107,25 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <CustomDialog
+        open={showUpdateCloseConfirm}
+        onOpenChange={setShowUpdateCloseConfirm}
+        title="Discard changes?"
+        description="You have unsaved changes. Closing now will discard all progress. Are you sure?"
+        confirmText="Discard"
+        cancelText="Keep Editing"
+        variant="error"
+        onConfirm={handleConfirmUpdateClose}
+      />
+
       {/* Update Item Sheet outside menu */}
-      <Sheet open={updateOpen} onOpenChange={setUpdateOpen}>
+      <Sheet open={updateOpen} onOpenChange={handleUpdateSheetOpenChange}>
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">
-              <SheetTitle className="text-lg font-display">Update Item</SheetTitle>
+              <SheetTitle className="text-lg font-display">
+                Update Item
+              </SheetTitle>
               <SheetDescription className="text-sm text-black-secondary font-body">
                 Update item by providing new details.
               </SheetDescription>
@@ -134,7 +159,9 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
         <SheetContent className="p-0 flex flex-col">
           <div className="p-4.5 border-b sticky top-0 bg-background z-10">
             <SheetHeader className="flex flex-col gap-0">
-              <SheetTitle className="text-lg font-display">Stock Adjustment</SheetTitle>
+              <SheetTitle className="text-lg font-display">
+                Stock Adjustment
+              </SheetTitle>
               <SheetDescription className="text-sm text-black-secondary font-body">
                 Adjust stock for <strong>{item.itemName}</strong>.
               </SheetDescription>
@@ -142,8 +169,10 @@ export default function ItemsActionDropdown({ item }: ItemDropDownProps) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
-            {/* Put your StockAdjustmentSheet component here */}
-            <div>Stock Adjustment Form goes here</div>
+            <StockAdjustmentSheet
+              item={item}
+              onClose={() => setAdjustOpen(false)}
+            />
           </div>
         </SheetContent>
       </Sheet>

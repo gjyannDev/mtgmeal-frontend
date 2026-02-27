@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
 import SendEmail from "@/assets/images/email-send-png.png";
+import { useResendVerificationEmail } from "../hooks/auth.hooks";
+import { toast } from "sonner";
 
 export default function PendingVerifyEmailPage() {
   const { pathname, state } = useLocation();
@@ -8,7 +10,24 @@ export default function PendingVerifyEmailPage() {
   const verifyType = pathname.includes("/verify");
   const resetType = pathname.includes("/reset");
 
-  //TODO: So in the resend email it should not re use the /password/forgot create new endpoint for this
+  const { mutate: resendEmail, isPending } = useResendVerificationEmail();
+
+  const handleResendVerification = () => {
+    if (!email) {
+      toast.error("Email not found. Please sign up again.");
+      return;
+    }
+
+    resendEmail(email, {
+      onSuccess: () => {
+        toast.success("Verification email resent! Check your inbox.");
+      },
+      onError: () => {
+        toast.error("Failed to resend email. Please try again later.");
+      },
+    });
+  };
+
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
       <div className="space-y-4">
@@ -30,9 +49,20 @@ export default function PendingVerifyEmailPage() {
             `We sent an email to ${email}, with the reset password instruction`}
         </p>
 
-        <Button variant="default" size="sm" className="">
-          <Link to="/password/forgot">Resend Email</Link>
-        </Button>
+        {verifyType ? (
+          <Button
+            variant="default"
+            size="sm"
+            disabled={isPending}
+            onClick={handleResendVerification}
+          >
+            {isPending ? "Sending..." : "Resend Email"}
+          </Button>
+        ) : (
+          <Button variant="default" size="sm" asChild>
+            <Link to="/password/forgot">Resend Email</Link>
+          </Button>
+        )}
       </div>
     </section>
   );

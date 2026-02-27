@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { MealWithPlanMacrosFormValues } from "@/modules/inventory/inventory.schema";
-import { useGetItemById } from "@/modules/inventory/queries/inventory.queries";
 import type { IngredientRowParams } from "@/modules/inventory/types/inventory.types";
 import {
   ensureUnit,
@@ -19,6 +18,7 @@ export default function IngredientRow({
   fieldId,
   itemOptions,
   onRemove,
+  hideRemove = false,
 }: IngredientRowParams) {
   const {
     control,
@@ -32,25 +32,19 @@ export default function IngredientRow({
     name: `ingredientEntry.${index}.ingredientId`,
   }) as string | undefined;
 
-  // Watch current quantity to avoid overriding existing meal values
-  const currentQuantity = useWatch({
-    control,
-    name: `ingredientEntry.${index}.quantity`,
-  }) as number | undefined;
-
   const unit = useWatch({
     control,
     name: `ingredientEntry.${index}.unit`,
   }) as string | undefined;
 
   const { step, min } = getStepMinForUnit(unit);
-  const { data: itemById } = useGetItemById(selectedId || "");
 
   useEffect(() => {
-    if (!itemById) return;
-    // Always sync unit to the selected item's unit
-    setValue(`ingredientEntry.${index}.unit`, ensureUnit(itemById.unit));
-  }, [itemById, index, setValue, currentQuantity]);
+    if (!selectedId) return;
+    const selectedItem = itemOptions.find((opt) => opt.value === selectedId);
+    if (!selectedItem?.unit) return;
+    setValue(`ingredientEntry.${index}.unit`, ensureUnit(selectedItem.unit));
+  }, [selectedId, itemOptions, index, setValue]);
 
   return (
     <Card key={fieldId} className="shadow-sm border-0">
@@ -66,19 +60,22 @@ export default function IngredientRow({
             error={errors.ingredientEntry?.[index]?.ingredientId?.message}
             fullWidth
             isClearable
+            className="w-full"
             disablePortal
           />
         </div>
-        <Button
-          data-testid="remove-ing-btn"
-          variant="ghost"
-          size="icon"
-          type="button"
-          onClick={onRemove}
-          className="shrink-0"
-        >
-          <Trash2Icon className="h-4 w-4" />
-        </Button>
+        {!hideRemove && (
+          <Button
+            data-testid="remove-ing-btn"
+            variant="ghost"
+            size="icon"
+            type="button"
+            onClick={onRemove}
+            className="shrink-0"
+          >
+            <Trash2Icon className="h-4 w-4" />
+          </Button>
+        )}
       </CardHeader>
 
       {!!selectedId && (

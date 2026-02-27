@@ -58,11 +58,19 @@ export default function CustomerPage() {
 
   // Queries
   const { data: stats } = useGetCustomerStats();
-  const { data: customersData } = useGetAllCustomers({
+  const {
+    data: customersData,
+    isLoading: isCustomersLoading,
+    isError: isCustomersError,
+  } = useGetAllCustomers({
     page: customerPageIndex + 1,
     limit: customerPageSize,
   });
-  const { data: feedbacksData } = useGetAllFeedbacks({
+  const {
+    data: feedbacksData,
+    isLoading: isFeedbacksLoading,
+    isError: isFeedbacksError,
+  } = useGetAllFeedbacks({
     pageIndex: feedbackPageIndex,
     pageSize: feedbackPageSize,
   });
@@ -255,6 +263,9 @@ export default function CustomerPage() {
           <div className="space-y-3">
             <DataTable
               table={customerTable}
+              isLoading={isCustomersLoading}
+              isError={isCustomersError}
+              errorMessage="Failed to load customers."
               noDataMessage={
                 customersData?.subscriptions.length === 0
                   ? "No customers found."
@@ -286,6 +297,9 @@ export default function CustomerPage() {
           <div className="space-y-3">
             <DataTable
               table={feedbackTable}
+              isLoading={isFeedbacksLoading}
+              isError={isFeedbacksError}
+              errorMessage="Failed to load feedbacks."
               noDataMessage={
                 feedbacksData?.rows.length === 0
                   ? "No feedback found."

@@ -2,20 +2,18 @@ import { UnitEnum } from "@/modules/inventory/types/inventory.types";
 import type { NotificationCategoryType } from "@/modules/notifications/types/notification.types";
 import {
   AlertCircle,
-  AlertTriangle,
   Bell,
-  Info,
   CheckCircle,
   type LucideIcon,
+  CreditCard,
 } from "lucide-react";
 
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
 
 export const iconMap: Record<NotificationCategoryType, LucideIcon> = {
   stock: AlertCircle,
-  subscription: AlertTriangle,
+  subscription: CreditCard,
   order: Bell,
-  payment: Info,
   system: CheckCircle,
 };
 

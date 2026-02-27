@@ -4,7 +4,7 @@ import type { AddressReturnedData, UserReturnedSchema } from "../user.schema";
 export type UserRole = "customer" | "admin" | "rider" | "kitchen";
 
 export interface RoleGuardParams {
-  requiredRole: UserRole;
+  requiredRole: UserRole | UserRole[];
   signInPath: string;
 }
 
@@ -90,4 +90,25 @@ export interface GetStaffUsersParams {
   isActive?: boolean;
   page?: number;
   limit?: number;
+}
+
+export interface ResolvedAddress {
+  line1: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  coordinates: {
+    latitude: number;
+    longitude: number;
+    accuracy: "rooftop" | "street" | "city" | "none";
+  };
+}
+
+export interface AddressSearchFieldProps {
+  label?: string;
+  placeholder?: string;
+  error?: string;
+  onAddressSelect: (address: ResolvedAddress) => void;
+  disabled?: boolean;
 }

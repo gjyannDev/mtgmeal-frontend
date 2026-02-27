@@ -33,7 +33,7 @@ export const cancellationRequestsColumns: ColumnDef<CancellationRequestData>[] =
       header: "Meal Plan",
       cell: ({ row }) => {
         const subscription = row.original.subscriptionId;
-        if (typeof subscription === "string") return "-";
+        if (!subscription || typeof subscription === "string") return "-";
         return subscription.mealPlanName;
       },
     },
@@ -42,7 +42,7 @@ export const cancellationRequestsColumns: ColumnDef<CancellationRequestData>[] =
       header: "Customer",
       cell: ({ row }) => {
         const userId = row.original.userId;
-        if (typeof userId === "string") return userId;
+        if (!userId || typeof userId === "string") return userId || "-";
         return userId.email;
       },
     },

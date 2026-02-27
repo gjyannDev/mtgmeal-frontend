@@ -29,6 +29,9 @@ export const signInSchema = z
 export const signUpSchema = signInSchema
   .extend({
     confirmPassword: passwordSchema,
+    agreedToPrivacyPolicy: z.literal(true, {
+      message: "You must agree to the Privacy Policy to continue",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Password do not match",

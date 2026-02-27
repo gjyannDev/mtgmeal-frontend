@@ -65,7 +65,11 @@ export default function UsersPage() {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   // Queries
-  const { data: staffData } = useGetStaffUsers({
+  const {
+    data: staffData,
+    isLoading: isStaffLoading,
+    isError: isStaffError,
+  } = useGetStaffUsers({
     page: pageIndex + 1,
     limit: pageSize,
     ...(roleFilter !== "all" && { role: roleFilter }),
@@ -338,6 +342,9 @@ export default function UsersPage() {
       <div className="space-y-3">
         <DataTable
           table={table}
+          isLoading={isStaffLoading}
+          isError={isStaffError}
+          errorMessage="Failed to load staff users."
           noDataMessage={
             staffData?.users.length === 0 ? "No staff users found." : undefined
           }

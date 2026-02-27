@@ -63,6 +63,9 @@ export const healthProfileSchema = z.object({
     },
   ),
   dietaryRestrictions: z.string().max(500).optional(),
+  allergyTags: z.array(z.string()).default([]),
+  dietaryFlags: z.array(z.string()).default([]),
+  exclusionNotes: z.string().max(500).optional(),
 });
 
 export type HealthProfileFormValues = z.infer<typeof healthProfileSchema>;
@@ -81,6 +84,9 @@ export interface HealthProfile {
   activityLevel: ActivityLevel;
   fitnessGoal: FitnessGoal;
   dietaryRestrictions?: string;
+  allergyTags?: string[];
+  dietaryFlags?: string[];
+  exclusionNotes?: string;
 }
 
 export interface RecommendationResult {

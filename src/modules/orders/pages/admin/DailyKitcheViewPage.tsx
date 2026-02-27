@@ -19,6 +19,7 @@ export default function DailyKitcheViewPage() {
       kitchenDate: getCurrentFormattedDate(),
       deliveryArea: "",
       deliveryWindow: "",
+      customerNotes: "",
     },
   });
 

@@ -24,7 +24,9 @@ import { useGetOrderSubscription } from "@/modules/orders/queries/orders.queries
 import { transformOrdersSubscriptionData } from "@/modules/orders/utils/orders.utils";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { CancelSubscriptionDialog } from "@/modules/orders/components/dialog/CancelSubscriptionDialog";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+
+const PAGE_SIZE = 10;
 
 const statusConfig: Record<
   (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum],
@@ -33,6 +35,14 @@ const statusConfig: Record<
   scheduled: {
     label: "Scheduled",
     className: "text-muted-foreground",
+  },
+  in_kitchen: {
+    label: "In Kitchen",
+    className: "text-orange-500",
+  },
+  prepared: {
+    label: "Prepared",
+    className: "text-blue-600",
   },
   delivered: {
     label: "Delivered",
@@ -84,14 +94,22 @@ export default function OrderSubcriptionDetailsPage() {
     // Calculate using actual transaction amount
     const totalAmount = typeof tx === "string" ? 0 : (tx?.amount ?? 0);
     const pricePerDay = totalDays > 0 ? totalAmount / totalDays : 0;
-    const estimatedRefund = daysRemaining * pricePerDay;
+    const cancellationFee = 50000;
+    const estimatedRefund = Math.max(
+      0,
+      daysRemaining * pricePerDay - cancellationFee,
+    );
 
-    return { daysRemaining, estimatedRefund };
+    return { daysRemaining, estimatedRefund, cancellationFee };
   }, [subscription, orders, tx]);
+
+  const [showAll, setShowAll] = useState(false);
 
   if (!subscription) return null;
 
   const isActive = subscription.subscriptionStatus === "active";
+  const visibleOrders = showAll ? orders : orders.slice(0, PAGE_SIZE);
+  const hasMore = orders.length > PAGE_SIZE;
 
   return (
     <div className="min-h-screen">
@@ -233,6 +251,7 @@ export default function OrderSubcriptionDetailsPage() {
                         totalDays={subscription.daysOccurences}
                         daysRemaining={refundEstimate.daysRemaining}
                         estimatedRefund={refundEstimate.estimatedRefund}
+                        cancellationFee={refundEstimate.cancellationFee ?? 0}
                         onSuccess={() => navigate("/my-orders")}
                       />
                     </div>
@@ -258,7 +277,7 @@ export default function OrderSubcriptionDetailsPage() {
                       description="There are no orders yet. They’ll be generated automatically once the weekly menu is ready."
                     />
                   ) : (
-                    orders.map((order) => {
+                    visibleOrders.map((order) => {
                       const config = statusConfig[
                         order.status as keyof typeof statusConfig
                       ] || {
@@ -290,13 +309,18 @@ export default function OrderSubcriptionDetailsPage() {
                   )}
                 </div>
               </div>
-              {orders.length !== 0 ? (
-                <div className="">
-                  <button className="text-sm text-muted-foreground hover:underline">
-                    Show more
+              {hasMore && (
+                <div className="mt-2">
+                  <button
+                    className="text-sm text-muted-foreground hover:underline"
+                    onClick={() => setShowAll((prev) => !prev)}
+                  >
+                    {showAll
+                      ? `Show less (days 1–${PAGE_SIZE})`
+                      : `Show more (days ${PAGE_SIZE + 1}–${orders.length})`}
                   </button>
                 </div>
-              ) : null}
+              )}
             </CardContent>
           </Card>
         </div>

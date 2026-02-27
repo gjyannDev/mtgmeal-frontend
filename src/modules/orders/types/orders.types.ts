@@ -34,12 +34,14 @@ export type DailyKitchenViewTableData = {
   kitchenDate: string;
   deliveryDate: string;
   deliveryArea: string;
+  customerNotes: string;
 };
 
 export type DKVOrdersTableFilterValue = {
   kitchenDate?: string;
   deliveryArea?: string;
   deliveryWindow?: string;
+  customerNotes?: string;
   pageIndex: number;
   pageSize: number;
 };
@@ -63,6 +65,8 @@ export type OrdersRawData = {
 
 export const OrderStatusEnum = {
   Scheduled: "scheduled",
+  InKitchen: "in_kitchen",
+  Prepared: "prepared",
   Delivered: "delivered",
   Cancelled: "cancelled",
 } as const;
@@ -151,3 +155,10 @@ export type DeliveredOrdersFilterValue = {
   pageIndex: number;
   pageSize: number;
 };
+
+export type WeeklySubscriptionCount = {
+  weekStart: string;
+  count: number;
+};
+
+export type NoteType = "allergy" | "delivery" | "general";

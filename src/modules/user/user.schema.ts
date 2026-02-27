@@ -74,6 +74,9 @@ export const HealthProfileSchema = z.object({
   activityLevel: z.string(),
   fitnessGoal: z.string(),
   dietaryRestrictions: z.string().optional(),
+  allergyTags: z.array(z.string()).default([]),
+  dietaryFlags: z.array(z.string()).default([]),
+  exclusionNotes: z.string().optional(),
 });
 
 //User Zod Schema
@@ -85,6 +88,7 @@ export const UserSchema = z.object({
     UserRoleEnum.admin,
     UserRoleEnum.customer,
     UserRoleEnum.rider,
+    UserRoleEnum.kitchen,
   ] as const),
   healthProfile: HealthProfileSchema.nullable().optional(),
   onboardingCompleted: z.boolean().default(false),

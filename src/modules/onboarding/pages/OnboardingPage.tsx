@@ -5,6 +5,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
+import { MultiSelectTagField } from "@/my-components/form/MultiSelectTagField";
+import { ALLERGEN_TAGS, DIETARY_FLAGS } from "@/constants/allergenTags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -40,6 +42,9 @@ export default function OnboardingPage() {
       activityLevel: undefined,
       fitnessGoal: undefined,
       dietaryRestrictions: "",
+      allergyTags: [],
+      dietaryFlags: [],
+      exclusionNotes: "",
     },
     mode: "onBlur",
   });
@@ -190,11 +195,39 @@ export default function OnboardingPage() {
             <div className={step === 2 ? "block" : "hidden"}>
               <FieldSet>
                 <FieldGroup>
+                  <MultiSelectTagField
+                    name="allergyTags"
+                    label="Food Allergies"
+                    control={control}
+                    options={ALLERGEN_TAGS.map((t) => ({
+                      value: t,
+                      label: t.charAt(0).toUpperCase() + t.slice(1),
+                    }))}
+                    description="Select any food allergens that apply to you"
+                  />
+                  <MultiSelectTagField
+                    name="dietaryFlags"
+                    label="Dietary Preferences"
+                    control={control}
+                    options={DIETARY_FLAGS.map((t) => ({
+                      value: t,
+                      label: t.charAt(0).toUpperCase() + t.slice(1),
+                    }))}
+                    description="Select any dietary preferences"
+                  />
+                  <TextAreaField
+                    name="exclusionNotes"
+                    label="Exclusion Notes (Optional)"
+                    placeholder="e.g., Severe peanut allergy — no cross-contact..."
+                    description="Any additional allergy or exclusion details for our kitchen team"
+                    register={register}
+                    error={errors.exclusionNotes?.message}
+                  />
                   <TextAreaField
                     name="dietaryRestrictions"
-                    label="Dietary Restrictions (Optional)"
-                    placeholder="e.g., Vegetarian, No nuts, Lactose intolerant..."
-                    description="Let us know about any food allergies or dietary preferences"
+                    label="Other Dietary Restrictions (Optional)"
+                    placeholder="e.g., Vegetarian, Lactose intolerant..."
+                    description="Any other dietary information not covered above"
                     register={register}
                     error={errors.dietaryRestrictions?.message}
                   />

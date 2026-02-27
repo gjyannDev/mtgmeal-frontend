@@ -12,7 +12,7 @@ import { CheckBoxFieldWithDescription } from "@/my-components/form/CheckBoxField
 import { TextField } from "@/my-components/form/TextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   useCreateAddress,
   useUpdateAddress,
@@ -20,34 +20,31 @@ import {
 import {
   AddressSchema,
   UpdateAddressDtoSchema,
-  type AddressReturnedData,
   type CreateAddressDto,
   type UpdateAddressDto,
 } from "../../user.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { formatAddress } from "@/utils/utils";
-import {
-  MapPicker,
-  type MapPickerCoordinates,
-  type ReverseGeocodedAddress,
-} from "@/components/map-picker";
-
-export type AddressDetailsParams = {
-  onClose: () => void;
-  mode: "create" | "edit";
-  initialData?: AddressReturnedData;
-};
+import { MapPicker, type MapPickerCoordinates } from "@/components/map-picker";
+import { AddressSearchField } from "./AddressSearchField";
+import { hereGeocodingService } from "../../services/here-geocoding.services";
+import type { ResolvedAddress } from "@/modules/user/types/user.types";
+import type { AddressDetailsParams } from "@/modules/meal-plans/types/meal.plan.types";
 
 export default function AddressDetailsForm({
   onClose,
   mode,
   initialData,
+  open,
 }: AddressDetailsParams) {
   const isEditMode = mode === "edit";
   const sheetTitle = isEditMode ? "Edit Address" : "Add New Address";
   const sheetDescription = isEditMode
     ? "Input new details for the address"
-    : " Add a new address for the billing information";
+    : "Add a new address for the billing information";
+
+  const [step, setStep] = useState<number>(0);
+  const steps = ["Details", "Location"];
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Address",
@@ -65,7 +62,7 @@ export default function AddressDetailsForm({
       city: initialData?.city ?? "",
       state: initialData?.state ?? "",
       postalCode: initialData?.postalCode ?? "",
-      country: initialData?.country ?? "",
+      country: "PH",
       isDefault: initialData?.isDefault ?? false,
       coordinates: initialData?.coordinates ?? null,
     },
@@ -77,13 +74,12 @@ export default function AddressDetailsForm({
     control,
     reset,
     watch,
+    trigger,
     formState: { errors },
   } = form;
 
-  // Watch coordinates for MapPicker
   const watchedCoordinates = watch("coordinates");
 
-  // Convert coordinates for MapPicker
   const mapPickerCoordinates: MapPickerCoordinates | null = watchedCoordinates
     ? {
         latitude: watchedCoordinates.latitude,
@@ -91,10 +87,33 @@ export default function AddressDetailsForm({
       }
     : null;
 
-  // Handle map picker coordinate changes
-  const handleCoordinatesChange = useCallback(
-    (coords: MapPickerCoordinates) => {
+  const handleSearchAddressSelect = useCallback(
+    (address: ResolvedAddress) => {
       const currentValues = form.getValues();
+      reset(
+        {
+          ...currentValues,
+          line1: address.line1 || currentValues.line1,
+          city: address.city || currentValues.city,
+          state: address.state || currentValues.state,
+          postalCode: address.postalCode || currentValues.postalCode,
+          country: "PH",
+          coordinates: {
+            latitude: address.coordinates.latitude,
+            longitude: address.coordinates.longitude,
+            accuracy: address.coordinates.accuracy,
+          },
+        },
+        { keepDirty: true, keepTouched: true },
+      );
+    },
+    [form, reset],
+  );
+
+  const handleCoordinatesChange = useCallback(
+    async (coords: MapPickerCoordinates) => {
+      const currentValues = form.getValues();
+
       reset(
         {
           ...currentValues,
@@ -106,23 +125,28 @@ export default function AddressDetailsForm({
         },
         { keepDirty: true, keepTouched: true },
       );
-    },
-    [form, reset],
-  );
 
-  // Handle reverse geocoded address from map picker (fills in address fields)
-  const handleAddressResolved = useCallback(
-    (address: ReverseGeocodedAddress) => {
-      // Get current form values and merge with resolved address
-      const currentValues = form.getValues();
+      const result = await hereGeocodingService.reverseGeocode(
+        coords.latitude,
+        coords.longitude,
+      );
+      if (!result) return;
+
+      const latestValues = form.getValues();
+      const houseNumber = result.address.houseNumber ?? "";
+      const street = result.address.street ?? "";
+      const line1 = houseNumber ? `${houseNumber} ${street}` : street;
+
       reset(
         {
-          ...currentValues,
-          line1: address.line1 || currentValues.line1,
-          city: address.city || currentValues.city,
-          state: address.state || currentValues.state,
-          postalCode: address.postalCode || currentValues.postalCode,
-          country: address.country || currentValues.country,
+          ...latestValues,
+          line1: line1.trim() || latestValues.line1,
+          city:
+            result.address.city ?? result.address.district ?? latestValues.city,
+          state:
+            result.address.state ?? result.address.county ?? latestValues.state,
+          postalCode: result.address.postalCode || latestValues.postalCode,
+          country: "PH",
         },
         { keepDirty: true, keepTouched: true },
       );
@@ -149,6 +173,11 @@ export default function AddressDetailsForm({
     );
   };
 
+  const handleNextStep = async () => {
+    const valid = await trigger(["fullName", "email"]);
+    if (valid) setStep(1);
+  };
+
   useEffect(() => {
     if (!isEditMode || !initialData) return;
     reset({
@@ -160,11 +189,30 @@ export default function AddressDetailsForm({
       city: initialData.city ?? "",
       state: initialData.state ?? "",
       postalCode: initialData.postalCode ?? "",
-      country: initialData.country ?? "",
+      country: "PH",
       isDefault: initialData.isDefault ?? false,
       coordinates: initialData.coordinates ?? null,
     });
   }, [isEditMode, initialData, reset]);
+
+  useEffect(() => {
+    if (open === false) {
+      reset({
+        fullName: initialData?.fullName ?? "",
+        email: initialData?.email ?? "",
+        phone: initialData?.phone ?? "",
+        line1: initialData?.line1 ?? "",
+        line2: initialData?.line2 ?? "",
+        city: initialData?.city ?? "",
+        state: initialData?.state ?? "",
+        postalCode: initialData?.postalCode ?? "",
+        country: "PH",
+        isDefault: initialData?.isDefault ?? false,
+        coordinates: initialData?.coordinates ?? null,
+      });
+      setStep(0);
+    }
+  }, [open, initialData, reset]);
 
   return (
     <SheetContent className="p-16 flex flex-col">
@@ -173,139 +221,179 @@ export default function AddressDetailsForm({
         <SheetDescription className="text-sm">
           {sheetDescription}
         </SheetDescription>
+
+        <div className="flex items-center justify-between text-xs text-muted-foreground mt-12">
+          <span>
+            Step {step + 1} of {steps.length}
+          </span>
+          <span className="font-medium">{steps[step]}</span>
+        </div>
       </SheetHeader>
 
       <div className="mt-16 flex-1 overflow-y-auto p-2.5 scroll-area">
         <form onSubmit={handleSubmit(handleOnSubmit)}>
-          <FieldSet>
-            <FieldGroup className="flex gap-12">
-              <h2 className="font-display text-base text-secondary-black">
-                Contact Information
-              </h2>
-              {/* Full name */}
-              <TextField
-                name="fullName"
-                label="Full Name"
-                placeholder="Enter full name"
-                register={register}
-                error={errors.fullName?.message}
-              />
+          {/* ────────── Step 1: Personal Details ────────── */}
+          {step === 0 && (
+            <FieldSet>
+              <FieldGroup className="flex gap-12">
+                <h2 className="font-display text-base text-secondary-black">
+                  Contact Information
+                </h2>
 
-              {/* Email */}
-              <TextField
-                name="email"
-                label="Email"
-                placeholder="Enter email address"
-                register={register}
-                error={errors.email?.message}
-                autoComplete="email"
-              />
+                <TextField
+                  name="fullName"
+                  label="Full Name"
+                  placeholder="Enter full name"
+                  register={register}
+                  error={errors.fullName?.message}
+                />
 
-              {/* Phone */}
-              <TextField
-                name="phone"
-                label="Phone"
-                placeholder="Enter phone number"
-                register={register}
-                error={errors.phone?.message}
-                autoComplete="phone"
-              />
-            </FieldGroup>
-            <FieldGroup className="flex gap-12">
-              <h2 className="font-display text-base text-secondary-black">
-                Shipping Address
-              </h2>
+                <TextField
+                  name="email"
+                  label="Email"
+                  placeholder="Enter email address"
+                  register={register}
+                  error={errors.email?.message}
+                  autoComplete="email"
+                />
 
-              {/* Line 1 */}
-              <TextField
-                name="line1"
-                label="Unit/House No., Street Name etc.."
-                placeholder="Enter line1"
-                register={register}
-                error={errors.line1?.message}
-              />
+                <TextField
+                  name="phone"
+                  label="Phone"
+                  placeholder="Enter phone number"
+                  register={register}
+                  error={errors.phone?.message}
+                  autoComplete="phone"
+                />
+              </FieldGroup>
 
-              {/* City */}
-              <TextField
-                name="city"
-                label="City"
-                placeholder="Enter city"
-                register={register}
-                error={errors.city?.message}
-              />
+              <FieldGroup className="flex gap-12">
+                <CheckBoxFieldWithDescription
+                  name="isDefault"
+                  control={control}
+                  error={errors.isDefault?.message}
+                />
+              </FieldGroup>
+            </FieldSet>
+          )}
 
-              {/* State */}
-              <TextField
-                name="state"
-                label="State"
-                placeholder="Enter state"
-                register={register}
-                error={errors.state?.message}
-              />
+          {/* ────────── Step 2: Address & Map ────────── */}
+          {step === 1 && (
+            <FieldSet>
+              <FieldGroup className="flex gap-12">
+                <h2 className="font-display text-base text-secondary-black">
+                  Confirm Delivery Location
+                </h2>
+                <FieldGroup className="flex gap-12">
+                  <AddressSearchField
+                    label="Search for your address"
+                    placeholder="e.g. 123 Main St, Manila"
+                    onAddressSelect={handleSearchAddressSelect}
+                  />
+                </FieldGroup>
+                <MapPicker
+                  initialCoordinates={mapPickerCoordinates}
+                  onChange={handleCoordinatesChange}
+                  height="250px"
+                  accuracy={watchedCoordinates?.accuracy ?? null}
+                />
+              </FieldGroup>
 
-              {/* Postal Code */}
-              <TextField
-                name="postalCode"
-                label="Postal Code"
-                placeholder="Enter postal code"
-                register={register}
-                error={errors.postalCode?.message}
-              />
+              {/* Editable address fields (auto-filled by search) */}
+              <FieldGroup className="flex gap-12">
+                <h2 className="font-display text-base text-secondary-black">
+                  Address Details
+                </h2>
 
-              {/* Country */}
-              <TextField
-                name="country"
-                label="Country"
-                placeholder="Enter country"
-                register={register}
-                error={errors.country?.message}
-                autoComplete="country"
-              />
-            </FieldGroup>
+                <TextField
+                  name="line1"
+                  label="Unit/House No., Street Name etc."
+                  placeholder="Enter line1"
+                  register={register}
+                  error={errors.line1?.message}
+                />
 
-            {/* Map Picker for precise location */}
-            <FieldGroup className="flex gap-12">
-              <h2 className="font-display text-base text-secondary-black">
-                Delivery Location
-              </h2>
-              <MapPicker
-                initialCoordinates={mapPickerCoordinates}
-                onChange={handleCoordinatesChange}
-                onAddressResolved={handleAddressResolved}
-                height="250px"
-                accuracy={watchedCoordinates?.accuracy ?? null}
-              />
-            </FieldGroup>
+                <TextField
+                  name="city"
+                  label="City"
+                  placeholder="Enter city"
+                  register={register}
+                  error={errors.city?.message}
+                />
 
-            <FieldGroup className="flex gap-12">
-              <CheckBoxFieldWithDescription
-                name="isDefault"
-                label="Set as Default Address"
-                control={control}
-                error={errors.isDefault?.message}
-              />
-              {errors.isDefault?.message}
-            </FieldGroup>
-          </FieldSet>
+                <TextField
+                  name="state"
+                  label="State"
+                  placeholder="Enter state"
+                  register={register}
+                  error={errors.state?.message}
+                />
+
+                <TextField
+                  name="postalCode"
+                  label="Postal Code"
+                  placeholder="Enter postal code"
+                  register={register}
+                  error={errors.postalCode?.message}
+                />
+
+                <TextField
+                  name="country"
+                  label="Country"
+                  disabled={true}
+                  placeholder="Enter country"
+                  register={register}
+                  error={errors.country?.message}
+                  autoComplete="country"
+                />
+              </FieldGroup>
+            </FieldSet>
+          )}
+
+          {/* ────────── Footer ────────── */}
           <SheetFooter className="mt-6">
-            <SheetClose asChild>
-              <Button
-                key="cancel-address-btn"
-                variant="outline"
-                size="sm2"
-                onClick={() => reset()}
-              >
-                Cancel
-              </Button>
-            </SheetClose>
-            <Button
-              key="save-address-btn"
-              type="submit"
-              size="sm2"
-              disabled={isAddressCreating}
-            >
-              {isAddressCreating ? "Saving Address..." : "Save Address"}
-            </Button>
+            {step === 0 ? (
+              <div className="flex flex-row gap-12 self-end">
+                <SheetClose asChild>
+                  <Button
+                    key="cancel-address-btn"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => reset()}
+                  >
+                    Cancel
+                  </Button>
+                </SheetClose>
+                <Button
+                  key="next-step-btn"
+                  type="button"
+                  size="sm"
+                  onClick={handleNextStep}
+                >
+                  Next
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-row gap-12 self-end">
+                <Button
+                  key="back-step-btn"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setStep(0)}
+                >
+                  Back
+                </Button>
+                <Button
+                  key="save-address-btn"
+                  type="submit"
+                  size="sm"
+                  disabled={isAddressCreating}
+                >
+                  {isAddressCreating ? "Saving Address..." : "Save Address"}
+                </Button>
+              </div>
+            )}
           </SheetFooter>
         </form>
       </div>

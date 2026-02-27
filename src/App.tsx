@@ -11,7 +11,7 @@ function App() {
   setNavigate(navigate);
 
   return (
-    <div className="isolate flex flex-col font-body min-h-screen">
+    <div className="isolate flex flex-col font-body min-h-screen overflow-x-clip">
       <ScrollToTop />
       <HeaderNavigation />
       <main className="main-container flex-1">

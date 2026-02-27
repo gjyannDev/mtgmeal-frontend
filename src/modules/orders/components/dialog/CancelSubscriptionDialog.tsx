@@ -14,7 +14,6 @@ import {
 import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import {
   CreateCancellationRequestSchema,
   CancellationReasonEnum,
@@ -25,6 +24,7 @@ import { formatCurrencyAmount } from "@/utils/utils";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { SelectField } from "@/my-components/form/SelectField";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 interface CancelSubscriptionDialogProps {
   subscriptionId: string;
@@ -32,6 +32,7 @@ interface CancelSubscriptionDialogProps {
   totalDays: number;
   daysRemaining: number;
   estimatedRefund: number;
+  cancellationFee: number;
   onSuccess?: () => void;
 }
 
@@ -56,11 +57,17 @@ export function CancelSubscriptionDialog({
   totalDays,
   daysRemaining,
   estimatedRefund,
+  cancellationFee,
   onSuccess,
 }: CancelSubscriptionDialogProps) {
   const [open, setOpen] = useState(false);
   const { mutate: createCancellation, isPending } =
     useCreateCancellationRequest();
+
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Cancellation request",
+    onClose: () => setOpen(false),
+  });
 
   const form = useForm<CreateCancellationRequestDto>({
     resolver: zodResolver(CreateCancellationRequestSchema),
@@ -79,20 +86,12 @@ export function CancelSubscriptionDialog({
   } = form;
 
   const onSubmit = (data: CreateCancellationRequestDto) => {
-    createCancellation(data, {
-      onSuccess: () => {
-        toast.success("Cancellation request submitted successfully");
-        setOpen(false);
-        reset();
-        onSuccess?.();
-      },
-      onError: (error: unknown) => {
-        const errorMessage =
-          (error as { response?: { data?: { message?: string } } })?.response
-            ?.data?.message || "Failed to submit cancellation request";
-        toast.error(errorMessage);
-      },
-    });
+    createCancellation(
+      data,
+      buildCallbacks("create", mealPlanName, {
+        onSuccess: [reset, onSuccess].filter(Boolean) as (() => void)[],
+      }),
+    );
   };
 
   return (
@@ -130,6 +129,11 @@ export function CancelSubscriptionDialog({
               <span className="text-muted-foreground">Days Remaining:</span>
               <span className="font-medium text-right">
                 {daysRemaining} days
+              </span>
+
+              <span className="text-muted-foreground">Cancellation Fee:</span>
+              <span className="font-medium text-right text-red-600">
+                ₱{formatCurrencyAmount(cancellationFee)}
               </span>
             </div>
 

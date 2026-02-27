@@ -6,10 +6,10 @@ export default function AboutPage() {
   return (
     <main className="">
       <section
-        className="main-container bg-cover bg-center w-full h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px]"
+        className="full-bleed bg-cover bg-center h-[280px] md:h-[300px] lg:h-[380px] xl:h-[480px]"
         style={{ backgroundImage: `url(${AboutImageOne})` }}
       >
-        <div className="pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256">
+        <div className="main-container pt-164 text-white lg:pt-208 flex flex-col lg:gap-8 xl:gap-12 xl:pt-256">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             Get to Know Us!
           </h1>
@@ -30,14 +30,14 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="md:flex md:items-center md:gap-20 md:mt-16 lg:mt-24 lg:gap-32 xl:mt-32 xl:gap-40">
-          <div className="flex justify-center my-12 md:justify-start">
+          <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1 my-12">
             <img
               src={AboutImageTwo}
               alt="AboutImageTwo"
-              className="w-full md:w-[340px] lg:w-[544px] xl:w-[700px] object-cover"
+              className="w-full object-cover rounded-xl"
             />
           </div>
-          <div className="flex flex-col gap-4 lg:gap-8">
+          <div className="flex flex-col gap-4 md:flex-1 lg:gap-8">
             <h2 className="font-display text-base max-w-3xs font-bold md:text-lg md:max-w-xs lg:text-3xl lg:max-w-lg xl:text-4xl xl:max-w-xl">
               Fueling your journey with fresh, tasty meals made just for you.
             </h2>
@@ -50,8 +50,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="py-56 bg-hero-secondary md:py-68 lg:py-88 xl:py-112">
-        <div className="flex flex-col gap-4 lg:gap-8">
+      <section className="full-bleed py-56 bg-hero-secondary md:py-68 lg:py-88 xl:py-112">
+        <div className="main-container flex flex-col gap-4 lg:gap-8">
           <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
             What We Do
           </h1>
