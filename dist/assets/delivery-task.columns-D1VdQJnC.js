@@ -1,6 +1,0 @@
-import{c as s}from"./index-DB0ZMeJ0.js";import{c as r,a as c}from"./utils-DzNBnP0T.js";/**
- * @license lucide-react v0.553.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */const o=[["path",{d:"M19 17V5a2 2 0 0 0-2-2H4",key:"zz82l3"}],["path",{d:"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3",key:"1ph1d7"}]],i=s("scroll",o),d=[{accessorKey:"saleTransactionId",header:"Customer",cell:({row:e})=>{const a=e.original.saleTransactionId;return typeof a=="string"?a:a.customerName||"-"}},{accessorKey:"mealPlanName",header:"Meal Plan"},{accessorKey:"orderStatus",header:"Status",cell:({row:e})=>r(e.original.orderStatus)},{accessorKey:"deliveryType",header:"Delivery Type",cell:({row:e})=>c(e.original.deliveryType)},{accessorKey:"deliveryWindow",header:"Window"},{accessorKey:"deliveryDate",header:"Delivery Date"},{accessorKey:"deliveryArea",header:"Area Name"}],y=[{accessorKey:"customerName",header:"Customer Name"},{accessorKey:"taskStatus",header:"Task Status",cell:({row:e})=>r(e.original.taskStatus)},{accessorKey:"deliveryDate",header:"Delivery Date"},{accessorKey:"riderName",header:"Rider Name"},{accessorKey:"deliveryArea",header:"Delivery Area"}];export{i as S,y as d,d as u};
