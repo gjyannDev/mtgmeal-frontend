@@ -20,6 +20,9 @@ import { unAssignedOrdersColumns } from "@/modules/delivery/components/table/una
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
+import type { z } from "zod";
+
+type AssignedRiderFilterValues = z.infer<typeof AssignedRiderFilterSchema>;
 import { deliveryTaskColumns } from "@/modules/delivery/components/table/delivery-task.columns";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -39,11 +42,11 @@ export default function DeliveryBoardTab2() {
     entityName: "Tasks",
   });
 
-  const form = useForm({
+  const form = useForm<AssignedRiderFilterValues>({
     resolver: zodResolver(AssignedRiderFilterSchema),
     defaultValues: {
-      deliveryArea: undefined,
-      deliveryWindow: undefined,
+      deliveryArea: "",
+      deliveryWindow: "",
     },
   });
 
