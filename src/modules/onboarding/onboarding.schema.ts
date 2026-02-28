@@ -63,8 +63,8 @@ export const healthProfileSchema = z.object({
     },
   ),
   dietaryRestrictions: z.string().max(500).optional(),
-  allergyTags: z.array(z.string()).default([]),
-  dietaryFlags: z.array(z.string()).default([]),
+  allergyTags: z.array(z.string()).optional(),
+  dietaryFlags: z.array(z.string()).optional(),
   exclusionNotes: z.string().max(500).optional(),
 });
 
