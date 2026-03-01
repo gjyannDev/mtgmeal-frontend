@@ -124,6 +124,9 @@ export default function DeliveryBoardPage() {
     },
   });
 
+  const isTableEmpty =
+    !unassignedOrdersData || unassignedOrdersData.totalCount === 0;
+
   const handleCreateTasks = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
@@ -139,42 +142,44 @@ export default function DeliveryBoardPage() {
     <div className="flex flex-col gap-6 p-6">
       {/* Filters */}
       <div className="flex justify-between items-end">
-        <div className="flex gap-4">
+        <div className="flex gap-24">
           <DateSelectField
             name="kitchenDate"
             label="Delivery Date"
             control={control}
             error={errors.kitchenDate?.message}
           />
-          <SelectField
-            name="deliveryArea"
-            label="Delivery Area"
-            control={control}
-            placeholder="Select area"
-            options={deliveryAreaOptions}
-            error={errors.deliveryArea?.message}
-            width="w-[188px]"
-            isClearable
-          />
-          <SelectField
-            name="deliveryWindow"
-            label="Delivery Window"
-            control={control}
-            placeholder="Select window"
-            options={[
-              { value: "AM", label: "AM" },
-              { value: "PM", label: "PM" },
-            ]}
-            error={errors.deliveryWindow?.message}
-            width="w-[188px]"
-            isClearable
-          />
+          <div className="flex flex-row gap-2">
+            <SelectField
+              name="deliveryArea"
+              label="Delivery Area"
+              control={control}
+              placeholder="Select area"
+              options={deliveryAreaOptions}
+              error={errors.deliveryArea?.message}
+              width="w-[188px]"
+              isClearable
+            />
+            <SelectField
+              name="deliveryWindow"
+              label="Delivery Window"
+              control={control}
+              placeholder="Select window"
+              options={[
+                { value: "AM", label: "AM" },
+                { value: "PM", label: "PM" },
+              ]}
+              error={errors.deliveryWindow?.message}
+              width="w-[188px]"
+              isClearable
+            />
+          </div>
         </div>
         <Button
           type="button"
           size="sm2"
           onClick={(e) => handleCreateTasks(e)}
-          disabled={isCreating || activeTab === "deliveryTask"}
+          disabled={isCreating || activeTab === "deliveryTask" || isTableEmpty}
         >
           <MapIcon />
           {isCreating ? "Creating..." : "Create Tasks"}

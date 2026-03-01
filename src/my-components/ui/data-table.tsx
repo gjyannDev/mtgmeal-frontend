@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -11,7 +11,7 @@ import {
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import type { Table as RTTable } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
-import { AlertCircle, List } from "lucide-react";
+import { List } from "lucide-react";
 
 interface DataTableProps<TData> {
   table: RTTable<TData>;
@@ -64,13 +64,7 @@ export function DataTable<TData>({
             colSpan={colSpan}
             className="h-32 border-b border-gray-200 px-6"
           >
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                {errorMessage ??
-                  "Failed to load data. Please check your network connection and try again."}
-              </AlertDescription>
-            </Alert>
+            <ErrorAlert message={errorMessage} />
           </TableCell>
         </TableRow>
       );

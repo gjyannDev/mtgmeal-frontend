@@ -1,6 +1,6 @@
-import { TrendingUp, AlertCircle } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { Pie, PieChart, Sector } from "recharts";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
@@ -120,12 +120,11 @@ export function ChartPieDonutActive({
           </CardHeader>
         )}
         <CardContent className="flex-1 pb-0 py-4">
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              {errorMessage ?? "Failed to load chart data. Please try again."}
-            </AlertDescription>
-          </Alert>
+          <ErrorAlert
+            message={
+              errorMessage ?? "Failed to load chart data. Please try again."
+            }
+          />
         </CardContent>
       </Card>
     );

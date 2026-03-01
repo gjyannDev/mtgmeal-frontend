@@ -1,5 +1,5 @@
 import { ReactSortable } from "react-sortablejs";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -12,7 +12,7 @@ import {
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import type { Table as RTTable, Row } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
-import { AlertCircle, GripVertical, List } from "lucide-react";
+import { GripVertical, List } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMemo } from "react";
 
@@ -157,13 +157,7 @@ export function SortableDataTable<TData extends { _id: string }>({
                 }
                 className="h-32 border-b border-gray-200 px-6"
               >
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    {errorMessage ??
-                      "Failed to load data. Please check your network connection and try again."}
-                  </AlertDescription>
-                </Alert>
+                <ErrorAlert message={errorMessage} />
               </TableCell>
             </TableRow>
           </TableBody>

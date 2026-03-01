@@ -3,9 +3,10 @@ import { DateSelectField } from "@/my-components/date/DateSelectField";
 import {
   formatToShortDateLuxon,
   getCurrentFormattedDate,
+  isPastDate,
 } from "@/utils/date.utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarIcon, StoreIcon } from "lucide-react";
+import { CalendarIcon, StoreIcon, AlertTriangle } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
 import TodayViewTab from "../../components/tabs/TodayViewTab";
 import { DKVTableFilterSchema } from "../../orders.schema";
@@ -31,6 +32,7 @@ export default function DailyKitcheViewPage() {
 
   const kitchenDate = watch("kitchenDate");
 
+  const isKitchenDatePast = isPastDate(kitchenDate);
   const formatedKitchenDay = formatToShortDateLuxon(kitchenDate, 1);
 
   return (
@@ -46,12 +48,18 @@ export default function DailyKitcheViewPage() {
               error={errors.kitchenDate?.message}
             />
           </div>
-          <div>
+          <div className="flex flex-col gap-1">
             <p className="font-body">
               {`Cooking for ${
                 formatedKitchenDay ? formatedKitchenDay : "please select a date"
               } (serve date).`}
             </p>
+            {isKitchenDatePast && (
+              <p className="flex items-center gap-1 text-xs text-amber-600">
+                <AlertTriangle className="h-3 w-3" />
+                Viewing a past kitchen day.
+              </p>
+            )}
           </div>
         </div>
 

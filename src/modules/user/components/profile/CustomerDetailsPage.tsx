@@ -14,9 +14,9 @@ import { useGetAllAddress } from "@/modules/user/queries/address.queries";
 import type { CustomerDetailsTypes } from "@/modules/user/types/user.types";
 import type { AddressReturnedData } from "@/modules/user/user.schema";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
-import { MapPin, PlusIcon, AlertCircle, Loader2 } from "lucide-react";
+import { MapPin, PlusIcon, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 
 export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
   const [open, setOpen] = useState(false);
@@ -39,13 +39,7 @@ export default function CustomerDetailsPage({ data }: CustomerDetailsTypes) {
     // Error state
     if (isError) {
       return (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Failed to load addresses. Please check your network connection and
-            try again.
-          </AlertDescription>
-        </Alert>
+        <ErrorAlert message="Failed to load addresses. Please check your network connection and try again." />
       );
     }
 

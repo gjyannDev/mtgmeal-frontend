@@ -1,9 +1,9 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import MealPlanPageCard from "../../components/cards/customer/MealPlanPageCard";
 import { MealPlanSkeletonList } from "../../components/skeletons/MealPlanSkeletonList";
 import type { MealPlanCategoryReturnedData } from "../../meal-plans.schema";
 import { useGetAllMealPlanCategory } from "../../queries/meal.plan.queries";
-import { AlertCircle, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 
 export default function MealPansPage() {
@@ -42,13 +42,7 @@ export default function MealPansPage() {
             wellness or protein-packed meals for performance and recovery.
           </p>
         </div>
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Failed to load meal plans. Please check your connection and try
-            again.
-          </AlertDescription>
-        </Alert>
+        <ErrorAlert message="Failed to load meal plans. Please check your connection and try again." />
       </section>
     );
   }

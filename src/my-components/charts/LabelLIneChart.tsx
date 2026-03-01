@@ -1,6 +1,6 @@
-import { TrendingUp, AlertCircle } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { CartesianGrid, LabelList, Line, LineChart, XAxis } from "recharts";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
@@ -108,12 +108,11 @@ export function ChartLineLabel({
           </CardHeader>
         )}
         <CardContent>
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              {errorMessage ?? "Failed to load chart data. Please try again."}
-            </AlertDescription>
-          </Alert>
+          <ErrorAlert
+            message={
+              errorMessage ?? "Failed to load chart data. Please try again."
+            }
+          />
         </CardContent>
       </Card>
     );

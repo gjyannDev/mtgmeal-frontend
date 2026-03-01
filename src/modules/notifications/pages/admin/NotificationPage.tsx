@@ -19,8 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import {
   Pagination,
   PaginationContent,
@@ -181,13 +180,7 @@ export default function NotificationPage() {
             </div>
           ))
         ) : isNotificationsError ? (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              Failed to load notifications. Please check your connection and try
-              again.
-            </AlertDescription>
-          </Alert>
+          <ErrorAlert message="Failed to load notifications. Please check your connection and try again." />
         ) : notifications?.rows && notifications.rows.length > 0 ? (
           notifications.rows.map((notification) => (
             <NotificationItem

@@ -33,7 +33,7 @@ const CheckoutFormSchema = DeliveryAreaSchema.extend({
 type CheckoutFormValues = z.infer<typeof CheckoutFormSchema>;
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, MapPin, PlusIcon } from "lucide-react";
+import { MapPin, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import {
   Controller,
@@ -48,7 +48,7 @@ import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { formatDeliveryType } from "@/utils/utils";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { Spinner } from "@/components/ui/spinner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 
 export default function CheckoutPage() {
@@ -200,13 +200,7 @@ export default function CheckoutPage() {
     // Error state
     if (isAllAddressError) {
       return (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Failed to load addresses. Please check your network connection and
-            try again.
-          </AlertDescription>
-        </Alert>
+        <ErrorAlert message="Failed to load addresses. Please check your network connection and try again." />
       );
     }
 

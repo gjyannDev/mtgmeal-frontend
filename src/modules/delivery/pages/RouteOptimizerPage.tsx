@@ -35,7 +35,7 @@ import {
 } from "@/modules/delivery/queries/delivery-board.queries";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
-import { formatDate } from "@/utils/date.utils";
+import { formatDate, isPastDate } from "@/utils/date.utils";
 import type {
   DeliveryTask,
   RouteOptimizerFilterFormValues,
@@ -72,6 +72,7 @@ export default function RouteOptimizerPage() {
     !!filters.deliveryDate &&
     !!filters.deliveryArea &&
     !!filters.deliveryWindow;
+  const isDeliveryDatePast = isPastDate(filters.deliveryDate);
 
   // Queries
   const { data: deliveryAreas } = useGetAllDeliveryArea();
@@ -309,12 +310,20 @@ export default function RouteOptimizerPage() {
         <CardContent className="py-24 px-16">
           <div className="flex flex-col gap-24">
             <div className="flex flex-row gap-40">
-              <DateSelectField
-                control={control}
-                name="deliveryDate"
-                label="Delivery Date"
-                error={formState.errors.deliveryDate?.message}
-              />
+              <div className="flex flex-col gap-1">
+                <DateSelectField
+                  control={control}
+                  name="deliveryDate"
+                  label="Delivery Date"
+                  error={formState.errors.deliveryDate?.message}
+                />
+                {isDeliveryDatePast && (
+                  <p className="flex items-center gap-1 text-xs text-amber-600">
+                    <AlertTriangle className="h-3 w-3" />
+                    Viewing a past date — saving sequence is disabled.
+                  </p>
+                )}
+              </div>
 
               <div className="flex flex-row gap-12">
                 <SelectField
@@ -360,7 +369,10 @@ export default function RouteOptimizerPage() {
                   variant="outline"
                   onClick={handleSaveSequence}
                   disabled={
-                    !hasUnsavedChanges || isUpdating || localTasks.length === 0
+                    !hasUnsavedChanges ||
+                    isUpdating ||
+                    localTasks.length === 0 ||
+                    isDeliveryDatePast
                   }
                 >
                   {isUpdating ? (

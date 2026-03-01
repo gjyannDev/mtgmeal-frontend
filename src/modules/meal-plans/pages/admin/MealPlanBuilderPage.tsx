@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,7 +11,7 @@ import {
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import { MealPlanSkeletonList } from "../../components/skeletons/MealPlanSkeletonList";
-import { AlertCircle, Layers, PlusIcon } from "lucide-react";
+import { Layers, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import MealPlanCategoryCard from "../../components/cards/admin/MealPlanCategoryCard";
 import MealPlanCategorySheet from "../../components/sheets/MealPlanCategorySheet";
@@ -35,12 +35,7 @@ export default function MealPlanBuilderPage() {
 
     if (isCategoryError) {
       return (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Failed to load meal plan categories. Please try again.
-          </AlertDescription>
-        </Alert>
+        <ErrorAlert message="Failed to load meal plan categories. Please try again." />
       );
     }
 
