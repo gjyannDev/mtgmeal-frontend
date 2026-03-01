@@ -125,7 +125,12 @@ export default function SalesTransactionsPage() {
             />
           </div>
         </div>
-        <Button data-testid="export-cv-transactions" size="sm2" type="button">
+        <Button
+          data-testid="export-cv-transactions"
+          size="sm2"
+          type="button"
+          className="hidden"
+        >
           <DownloadIcon />
           Export CSV
         </Button>

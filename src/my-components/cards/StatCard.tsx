@@ -25,14 +25,22 @@ export function StatCard({
         <div
           className={`shrink-0 rounded-xl bg-background p-3 ${iconClassName}`}
         >
-          <Icon className="h-20 w-20" />
+          {isLoading ? (
+            <Skeleton className="h-20 w-20 rounded-lg" />
+          ) : (
+            <Icon className="h-20 w-20" />
+          )}
         </div>
         <div className="flex flex-col gap-1 min-w-0">
-          <p className="text-xs font-body text-black-secondary truncate">
-            {title}
-          </p>
           {isLoading ? (
-            <Skeleton className="h-7 w-24 rounded-md" />
+            <Skeleton className="h-4 w-3/4 rounded-md" />
+          ) : (
+            <p className="text-xs font-body text-black-secondary truncate">
+              {title}
+            </p>
+          )}
+          {isLoading ? (
+            <Skeleton className="h-7 w-full rounded-md" />
           ) : isError ? (
             <p className="text-sm text-destructive font-body">Failed to load</p>
           ) : (

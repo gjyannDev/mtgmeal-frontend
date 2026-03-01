@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ChartConfig } from "@/components/ui/chart";
 import { stockAlertColumns } from "@/modules/dashboard/components/table/stock.alert.columns";
 import {
   useStockAlertSummary,
@@ -29,6 +28,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { formatCurrencyAmount } from "@/utils/utils";
+import {
+  stockConfig,
+  topMealPlansConfig,
+} from "@/modules/dashboard/config/dashboard.chart.config";
 
 export default function AdminDashboardPage() {
   const [pageIndex, setPageIndex] = useState(0);
@@ -68,6 +71,11 @@ export default function AdminDashboardPage() {
     isError: isStockError,
   } = useStockAlertTable(pageIndex, pageSize);
 
+  const topMealPlansData = (salesAnalytics?.topMealPlans ?? []).map((p) => ({
+    name: p._id,
+    revenue: p.totalRevenue / 100,
+  }));
+
   const stockAlertData = [
     {
       name: "Out of Stock",
@@ -90,44 +98,6 @@ export default function AdminDashboardPage() {
       fill: "hsl(142, 71%, 45%)", // green
     },
   ];
-
-  const stockConfig = {
-    value: {
-      label: "Items",
-    },
-
-    "Out of Stock": {
-      label: "Out of Stock",
-      color: "hsl(var(--destructive))", // red
-    },
-
-    "Low Stock": {
-      label: "Low Stock",
-      color: "hsl(var(--warning))", // yellow
-    },
-
-    "Reorder Needed": {
-      label: "Reorder Needed",
-      color: "hsl(var(--secondary))", // purple
-    },
-
-    Adequate: {
-      label: "Adequate",
-      color: "hsl(var(--success))", // green
-    },
-  } satisfies ChartConfig;
-
-  const topMealPlansData = (salesAnalytics?.topMealPlans ?? []).map((p) => ({
-    name: p._id,
-    revenue: p.totalRevenue / 100,
-  }));
-
-  const topMealPlansConfig = {
-    revenue: {
-      label: "Revenue (₱)",
-      color: "hsl(142, 71%, 45%)",
-    },
-  } satisfies ChartConfig;
 
   const table = useReactTable({
     data: stockAlertTableData?.rows ?? [],
