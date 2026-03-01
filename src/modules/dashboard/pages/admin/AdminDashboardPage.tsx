@@ -5,7 +5,13 @@ import {
   useStockAlertSummary,
   useStockAlertTable,
 } from "@/modules/inventory/queries/inventory.queries";
+import { useGetCancellationRequests } from "@/modules/orders/queries/orders.queries";
+import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
+import { PeriodFilter } from "@/modules/sales/types/sales.types";
+import { useGetCustomerStats } from "@/modules/user/queries/customer-feedback.queries";
+import { ChartBarLabel } from "@/my-components/charts/BarChartLineLable";
 import { ChartPieLabel } from "@/my-components/charts/PieChart";
+import { StatCard } from "@/my-components/cards/StatCard";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import {
@@ -14,13 +20,42 @@ import {
   useReactTable,
   type ColumnFiltersState,
 } from "@tanstack/react-table";
-import { MessageSquareWarningIcon } from "lucide-react";
+import {
+  AlertTriangle,
+  MessageSquareWarningIcon,
+  ShoppingBag,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
+import { formatCurrencyAmount } from "@/utils/utils";
 
 export default function AdminDashboardPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  const {
+    data: salesAnalytics,
+    isLoading: isSalesLoading,
+    isError: isSalesError,
+  } = useGetSalesAnalytics({ period: PeriodFilter.ThisMonth });
+
+  const {
+    data: customerStats,
+    isLoading: isCustomerStatsLoading,
+    isError: isCustomerStatsError,
+  } = useGetCustomerStats();
+
+  const {
+    data: pendingCancellations,
+    isLoading: isPendingCancellationsLoading,
+    isError: isPendingCancellationsError,
+  } = useGetCancellationRequests({
+    status: "pending",
+    pageIndex: 0,
+    pageSize: 1,
+  });
 
   const {
     data: pieChartAlertSummary,
@@ -82,6 +117,18 @@ export default function AdminDashboardPage() {
     },
   } satisfies ChartConfig;
 
+  const topMealPlansData = (salesAnalytics?.topMealPlans ?? []).map((p) => ({
+    name: p._id,
+    revenue: p.totalRevenue / 100,
+  }));
+
+  const topMealPlansConfig = {
+    revenue: {
+      label: "Revenue (₱)",
+      color: "hsl(142, 71%, 45%)",
+    },
+  } satisfies ChartConfig;
+
   const table = useReactTable({
     data: stockAlertTableData?.rows ?? [],
     columns: stockAlertColumns,
@@ -107,6 +154,41 @@ export default function AdminDashboardPage() {
     <div>
       <div></div>
       <div className="flex flex-col gap-24">
+        {/* ===== STAT CARDS ===== */}
+        <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+          <StatCard
+            title="Net Revenue (This Month)"
+            value={`₱${formatCurrencyAmount(salesAnalytics?.totalRevenue.netRevenue ?? 0)}`}
+            icon={TrendingUp}
+            iconClassName="text-green-600"
+            isLoading={isSalesLoading}
+            isError={isSalesError}
+          />
+          <StatCard
+            title="Total Orders (This Month)"
+            value={salesAnalytics?.totalRevenue.totalTransactions ?? 0}
+            icon={ShoppingBag}
+            iconClassName="text-primary"
+            isLoading={isSalesLoading}
+            isError={isSalesError}
+          />
+          <StatCard
+            title="Active Subscriptions"
+            value={customerStats?.activeSubscriptions ?? 0}
+            icon={Users}
+            iconClassName="text-blue-600"
+            isLoading={isCustomerStatsLoading}
+            isError={isCustomerStatsError}
+          />
+          <StatCard
+            title="Pending Cancellations"
+            value={pendingCancellations?.totalCount ?? 0}
+            icon={AlertTriangle}
+            iconClassName="text-destructive"
+            isLoading={isPendingCancellationsLoading}
+            isError={isPendingCancellationsError}
+          />
+        </div>
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-lg">Inventory Status</h1>
           <Card>
@@ -134,7 +216,7 @@ export default function AdminDashboardPage() {
             </CardContent>
           </Card>
         </div>
-        <div className="w-1/2">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
           <ChartPieLabel
             chartData={stockAlertData}
             chartConfig={stockConfig}
@@ -148,6 +230,22 @@ export default function AdminDashboardPage() {
             isError={isPieError}
             errorMessage="Failed to load stock alert data."
             noDataMessage="No stock alert data available."
+          />
+          <ChartBarLabel
+            chartData={topMealPlansData}
+            chartConfig={topMealPlansConfig}
+            dataKey="revenue"
+            xAxisKey="name"
+            title="Top Meal Plans by Revenue"
+            description="This month's best-selling plans"
+            xAxisFormatter={(val) =>
+              val.length > 12 ? `${val.slice(0, 12)}…` : val
+            }
+            showLabel={false}
+            isLoading={isSalesLoading}
+            isError={isSalesError}
+            errorMessage="Failed to load meal plan revenue."
+            noDataMessage="No meal plan sales data available."
           />
         </div>
       </div>
