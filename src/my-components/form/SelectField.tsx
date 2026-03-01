@@ -12,6 +12,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   Controller,
   type Control,
   type FieldValues,
@@ -36,6 +41,7 @@ type SelectFieldProps<TFieldValues extends FieldValues> = {
   width?: string;
   fullWidth?: boolean;
   isClearable?: boolean;
+  showTooltip?: boolean;
 };
 
 export function SelectField<TFieldValues extends FieldValues>({
@@ -51,6 +57,7 @@ export function SelectField<TFieldValues extends FieldValues>({
   width,
   fullWidth = false,
   isClearable = false,
+  showTooltip = false,
 }: SelectFieldProps<TFieldValues>) {
   const id = String(name);
   const baseWidthClass = fullWidth ? "w-full" : (width ?? "w-44");
@@ -72,47 +79,65 @@ export function SelectField<TFieldValues extends FieldValues>({
       <Controller
         name={name}
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col">
-            <Select
-              value={field.value?.toString() ?? ""}
-              onValueChange={(val) => {
-                const numVal = Number(val);
-                if (val === "__empty__") {
-                  field.onChange(undefined);
-                } else if (!isNaN(numVal) && val === numVal.toString()) {
-                  field.onChange(numVal);
-                } else {
-                  field.onChange(val);
-                }
-              }}
-            >
-              <SelectTrigger
-                id={id}
-                className={`${triggerCls} cursor-pointer [&>svg]:opacity-100 [&>svg]:text-gray-700`}
-                style={{ minWidth: 0 }}
-              >
-                <SelectValue placeholder={placeholder} className="truncate" />
-              </SelectTrigger>
+        render={({ field }) => {
+          const selectedLabel =
+            displayedOptions.find(
+              (opt) => opt.value === field.value?.toString(),
+            )?.label ?? placeholder;
 
-              <SelectContent>
-                {displayedOptions.map((opt) => (
-                  <SelectItem
-                    key={opt.value}
-                    value={opt.value}
-                    className={
-                      opt.label === "Select"
-                        ? "text-muted-foreground cursor-pointer"
-                        : "cursor-pointer"
-                    }
-                  >
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+          const trigger = (
+            <SelectTrigger
+              id={id}
+              className={`${triggerCls} cursor-pointer [&>svg]:opacity-100 [&>svg]:text-gray-700`}
+              style={{ minWidth: 0 }}
+            >
+              <SelectValue placeholder={placeholder} className="truncate" />
+            </SelectTrigger>
+          );
+
+          return (
+            <div className="flex flex-col">
+              <Select
+                value={field.value?.toString() ?? ""}
+                onValueChange={(val) => {
+                  const numVal = Number(val);
+                  if (val === "__empty__") {
+                    field.onChange(undefined);
+                  } else if (!isNaN(numVal) && val === numVal.toString()) {
+                    field.onChange(numVal);
+                  } else {
+                    field.onChange(val);
+                  }
+                }}
+              >
+                {showTooltip ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+                    <TooltipContent>{selectedLabel}</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  trigger
+                )}
+
+                <SelectContent>
+                  {displayedOptions.map((opt) => (
+                    <SelectItem
+                      key={opt.value}
+                      value={opt.value}
+                      className={
+                        opt.label === "Select"
+                          ? "text-muted-foreground cursor-pointer"
+                          : "cursor-pointer"
+                      }
+                    >
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          );
+        }}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       <FieldError>{error}</FieldError>

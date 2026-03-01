@@ -10,19 +10,21 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
-import type { DateRange } from "react-day-picker";
+import type { DateRange, Matcher } from "react-day-picker";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 type DateRangePickerProps = {
   value?: DateRange;
   onChange?: (range?: DateRange) => void;
   className?: string;
+  disabled?: Matcher | Matcher[];
 };
 
 export default function DateRangePicker({
   value,
   onChange,
   className,
+  disabled,
 }: DateRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -58,6 +60,7 @@ export default function DateRangePicker({
           showOutsideDays={false}
           selected={value}
           onSelect={(range) => onChange?.(range)}
+          disabled={disabled}
           numberOfMonths={isMobile ? 1 : 2}
         />
         <div className="flex items-center justify-end gap-1.5 border-t border-border p-3">

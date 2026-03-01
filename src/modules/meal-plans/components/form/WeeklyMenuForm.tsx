@@ -163,6 +163,9 @@ export default function WeeklyMenuForm({
                   <DateRangePicker
                     value={selectedRange}
                     onChange={(range) => handleDateRange(range)}
+                    disabled={(date: Date) =>
+                      date.getDay() === 0 || date.getDay() === 6
+                    }
                   />
                   {errors.weekEnd?.message && (
                     <p className="text-destructive text-xs">

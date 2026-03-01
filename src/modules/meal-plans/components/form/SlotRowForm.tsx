@@ -43,7 +43,7 @@ export function SlotRow({
         control={control}
         placeholder="Select slot"
         options={SLOT_OPTIONS}
-        fullWidth
+        width="w-[116px]"
         error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.slot?.message}
       />
 
@@ -53,9 +53,10 @@ export function SlotRow({
         control={control}
         placeholder="Select meal"
         options={mealOptions ?? []}
-        fullWidth
+        width="w-[164px]"
         error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.mealId?.message}
         isClearable
+        showTooltip
       />
 
       <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
