@@ -6,6 +6,7 @@ import {
   Loader2,
   Printer,
   RefreshCw,
+  Route,
   Save,
   UserPlus,
   AlertTriangle,
@@ -42,11 +43,17 @@ import type {
 } from "@/modules/delivery/types/delivery-board.types";
 import { RouteOptimizerFilterSchema } from "@/modules/delivery/delivery.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { useRouteOptimizer } from "@/modules/delivery/hooks/use-route-optimizer";
 
 const DELIVERY_WINDOWS = [
   { value: "AM", label: "AM (Morning)" },
   { value: "PM", label: "PM (Afternoon)" },
 ];
+
+const DEPOT_COORDINATES = {
+  latitude: 14.574282,
+  longitude: 121.043973,
+};
 
 export default function RouteOptimizerPage() {
   // Local state
@@ -125,34 +132,15 @@ export default function RouteOptimizerPage() {
     [localTasks],
   );
 
-  // Calculate total distance (Haversine formula - straight line)
-  const totalDistance = useMemo(() => {
-    if (tasksWithCoordinates.length < 2) return 0;
-
-    const toRad = (deg: number) => (deg * Math.PI) / 180;
-    let distance = 0;
-
-    for (let i = 0; i < tasksWithCoordinates.length - 1; i++) {
-      const lat1 = tasksWithCoordinates[i].coordinates!.latitude!;
-      const lon1 = tasksWithCoordinates[i].coordinates!.longitude!;
-      const lat2 = tasksWithCoordinates[i + 1].coordinates!.latitude!;
-      const lon2 = tasksWithCoordinates[i + 1].coordinates!.longitude!;
-
-      const R = 6371; // Earth's radius in km
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) *
-          Math.cos(toRad(lat2)) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      distance += R * c;
-    }
-
-    return distance;
-  }, [tasksWithCoordinates]);
+  // Route optimizer hook (Nearest Neighbor algorithm)
+  const {
+    optimizeRoute,
+    canOptimize,
+    currentDistance: totalDistance,
+  } = useRouteOptimizer({
+    tasks: tasksWithCoordinates,
+    depot: DEPOT_COORDINATES,
+  });
 
   // TanStack Table for sortable tasks
   const sortableTasksTable = useReactTable({
@@ -281,6 +269,22 @@ export default function RouteOptimizerPage() {
     [pendingTasks],
   );
 
+  const handleOptimizeRoute = useCallback(() => {
+    const optimized = optimizeRoute();
+
+    // Preserve tasks without coordinates at the end
+    const optimizedIds = new Set(optimized.map((t) => t._id));
+    const preserved = localTasks
+      .filter((t) => !optimizedIds.has(t._id))
+      .map((task, index) => ({
+        ...task,
+        routeSequence: optimized.length + index + 1,
+      }));
+
+    setLocalTasks([...optimized, ...preserved]);
+    setHasUnsavedChanges(true);
+  }, [optimizeRoute, localTasks]);
+
   const handleTaskSelect = useCallback((task: DeliveryTask) => {
     setSelectedTaskId((prev) => (prev === task._id ? null : task._id));
   }, []);
@@ -361,6 +365,15 @@ export default function RouteOptimizerPage() {
                     <RefreshCw className="h-4 w-4 mr-2" />
                   )}
                   Load Tasks
+                </Button>
+
+                <Button
+                  variant="outline"
+                  onClick={handleOptimizeRoute}
+                  disabled={!canOptimize || isDeliveryDatePast}
+                >
+                  <Route className="h-4 w-4 mr-2" />
+                  Optimize Route
                 </Button>
               </div>
 
