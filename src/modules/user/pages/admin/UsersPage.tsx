@@ -1,15 +1,9 @@
-import { Button } from "@/components/ui/button";
+﻿import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
+import { SelectField } from "@/my-components/form/SelectField";
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -18,7 +12,7 @@ import {
 } from "@tanstack/react-table";
 import { Plus, Shield, ChefHat, Bike } from "lucide-react";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useForm } from "react-hook-form";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
@@ -51,18 +45,21 @@ export default function UsersPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
 
-  // Dialog state
-  const [createAdminDialogOpen, setCreateAdminDialogOpen] = useState(false);
-  const [createKitchenDialogOpen, setCreateKitchenDialogOpen] = useState(false);
-  const [createRiderDialogOpen, setCreateRiderDialogOpen] = useState(false);
-  const [editAdminDialogOpen, setEditAdminDialogOpen] = useState(false);
-  const [editRiderDialogOpen, setEditRiderDialogOpen] = useState(false);
-  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const filterForm = useForm<{ role: UserRole | "all" }>({
+    defaultValues: { role: "all" },
+  });
+  const roleFilter = filterForm.watch("role");
+
+  // Dialog state â€” createRole drives both admin & kitchen dialogs via a single state
+  const [createRole, setCreateRole] = useState<"admin" | "kitchen" | null>(
+    null,
+  );
+  const [createRiderOpen, setCreateRiderOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<StaffUser | null>(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   // Queries
   const {
@@ -102,66 +99,39 @@ export default function UsersPage() {
 
   // Handlers
   const handleToggleStatus = (userId: string) => {
-    toggleUserStatus.mutate(userId, {
-      onSuccess: (data) => {
-        toast.success(
-          `User ${data.isActive ? "activated" : "deactivated"} successfully`,
-        );
-      },
-      onError: () => {
-        toast.error("Failed to update user status");
-      },
-    });
+    const userName = getUserName(userId);
+    toggleUserStatus.mutate(userId, buildCallbacks("update", userName));
   };
 
   const handleViewDetails = (user: StaffUser) => {
     setSelectedUser(user);
-    setDetailsDialogOpen(true);
+    setDetailsOpen(true);
   };
 
   const handleEdit = (user: StaffUser) => {
     setSelectedUser(user);
-    if (user.role === "rider") {
-      setEditRiderDialogOpen(true);
-    } else {
-      setEditAdminDialogOpen(true);
-    }
+    setEditOpen(true);
   };
 
-  const handleDelete = (userId: string) => {
-    setDeleteTargetId(userId);
-    setDeleteOpen(true);
-  };
+  const handleDelete = (userId: string) => setDeleteTarget(userId);
 
   const handleConfirmDelete = () => {
-    if (!deleteTargetId) return;
-
-    const userName = getUserName(deleteTargetId);
+    if (!deleteTarget) return;
+    const userName = getUserName(deleteTarget);
     deleteStaffUser.mutate(
-      deleteTargetId,
+      deleteTarget,
       buildCallbacks("delete", userName, {
-        onSuccess: () => {
-          setDeleteOpen(false);
-          setDeleteTargetId(null);
-        },
+        onSuccess: () => setDeleteTarget(null),
       }),
     );
   };
 
-  const handleCreateAdmin = (data: CreateAdminUserFormValues) => {
+  const handleCreateStaff = (data: CreateAdminUserFormValues) => {
+    const role = createRole ?? "admin";
     createStaffUser.mutate(
-      data,
+      { ...data, role },
       buildCallbacks("create", data.profile.fullName || data.email, {
-        onSuccess: () => setCreateAdminDialogOpen(false),
-      }),
-    );
-  };
-
-  const handleCreateKitchen = (data: CreateAdminUserFormValues) => {
-    createStaffUser.mutate(
-      { ...data, role: "kitchen" },
-      buildCallbacks("create", data.profile.fullName || data.email, {
-        onSuccess: () => setCreateKitchenDialogOpen(false),
+        onSuccess: () => setCreateRole(null),
       }),
     );
   };
@@ -170,7 +140,7 @@ export default function UsersPage() {
     createStaffUser.mutate(
       data,
       buildCallbacks("create", data.profile.riderName || data.email, {
-        onSuccess: () => setCreateRiderDialogOpen(false),
+        onSuccess: () => setCreateRiderOpen(false),
       }),
     );
   };
@@ -182,7 +152,7 @@ export default function UsersPage() {
       { userId: selectedUser._id, data },
       buildCallbacks("update", userName, {
         onSuccess: () => {
-          setEditAdminDialogOpen(false);
+          setEditOpen(false);
           setSelectedUser(null);
         },
       }),
@@ -196,7 +166,7 @@ export default function UsersPage() {
       { userId: selectedUser._id, data },
       buildCallbacks("update", userName, {
         onSuccess: () => {
-          setEditRiderDialogOpen(false);
+          setEditOpen(false);
           setSelectedUser(null);
         },
       }),
@@ -291,47 +261,40 @@ export default function UsersPage() {
 
       {/* Actions and Filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-12">
           <Input
-            placeholder="Filter by email..."
+            placeholder="Search by email..."
             value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn("email")?.setFilterValue(event.target.value)
             }
             className="max-w-xs"
           />
-          <Select
-            value={roleFilter}
-            onValueChange={(value) => setRoleFilter(value as UserRole | "all")}
-          >
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Filter by role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="kitchen">Kitchen</SelectItem>
-              <SelectItem value="rider">Rider</SelectItem>
-            </SelectContent>
-          </Select>
+          <SelectField
+            name="role"
+            control={filterForm.control}
+            placeholder="Filter by role"
+            fullWidth
+            options={[
+              { value: "all", label: "All Roles" },
+              { value: "admin", label: "Admin" },
+              { value: "kitchen", label: "Kitchen" },
+              { value: "rider", label: "Rider" },
+            ]}
+            isClearable
+          />
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setCreateAdminDialogOpen(true)}
-          >
+          <Button variant="outline" onClick={() => setCreateRole("admin")}>
             <Plus className="h-4 w-4 mr-2" />
             Add Admin
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => setCreateKitchenDialogOpen(true)}
-          >
+          <Button variant="outline" onClick={() => setCreateRole("kitchen")}>
             <Plus className="h-4 w-4 mr-2" />
             Add Kitchen
           </Button>
-          <Button onClick={() => setCreateRiderDialogOpen(true)}>
+          <Button onClick={() => setCreateRiderOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Rider
           </Button>
@@ -353,70 +316,68 @@ export default function UsersPage() {
       </div>
 
       {/* Dialogs */}
+      {/* Single dialog covers both admin and kitchen creation */}
       <CreateAdminDialog
-        open={createAdminDialogOpen}
-        onClose={() => setCreateAdminDialogOpen(false)}
-        onSubmit={handleCreateAdmin}
+        open={createRole !== null}
+        onClose={() => setCreateRole(null)}
+        onSubmit={handleCreateStaff}
         isLoading={createStaffUser.isPending}
-        role="admin"
-      />
-
-      <CreateAdminDialog
-        open={createKitchenDialogOpen}
-        onClose={() => setCreateKitchenDialogOpen(false)}
-        onSubmit={handleCreateKitchen}
-        isLoading={createStaffUser.isPending}
-        role="kitchen"
+        role={createRole ?? "admin"}
       />
 
       <CreateRiderDialog
-        open={createRiderDialogOpen}
-        onClose={() => setCreateRiderDialogOpen(false)}
+        open={createRiderOpen}
+        onClose={() => setCreateRiderOpen(false)}
         onSubmit={handleCreateRider}
         isLoading={createStaffUser.isPending}
         deliveryAreaOptions={deliveryAreaOptions}
       />
 
       <StaffDetailsDialog
-        open={detailsDialogOpen}
+        open={detailsOpen}
         onClose={() => {
-          setDetailsDialogOpen(false);
+          setDetailsOpen(false);
           setSelectedUser(null);
         }}
         user={selectedUser}
       />
 
-      <EditAdminDialog
-        open={editAdminDialogOpen}
-        onClose={() => {
-          setEditAdminDialogOpen(false);
-          setSelectedUser(null);
-        }}
-        onSubmit={handleUpdateAdmin}
-        isLoading={updateAdminUser.isPending}
-        user={selectedUser}
-      />
-
-      <EditRiderDialog
-        open={editRiderDialogOpen}
-        onClose={() => {
-          setEditRiderDialogOpen(false);
-          setSelectedUser(null);
-        }}
-        onSubmit={handleUpdateRider}
-        isLoading={updateRiderUser.isPending}
-        user={selectedUser}
-        deliveryAreaOptions={deliveryAreaOptions}
-      />
+      {/* Edit dialog â€” determined by selected user's role */}
+      {selectedUser?.role === "rider" ? (
+        <EditRiderDialog
+          open={editOpen}
+          onClose={() => {
+            setEditOpen(false);
+            setSelectedUser(null);
+          }}
+          onSubmit={handleUpdateRider}
+          isLoading={updateRiderUser.isPending}
+          user={selectedUser}
+          deliveryAreaOptions={deliveryAreaOptions}
+        />
+      ) : (
+        <EditAdminDialog
+          open={editOpen}
+          onClose={() => {
+            setEditOpen(false);
+            setSelectedUser(null);
+          }}
+          onSubmit={handleUpdateAdmin}
+          isLoading={updateAdminUser.isPending}
+          user={selectedUser}
+        />
+      )}
 
       <CustomDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
         title="Delete User"
-        description={`Are you sure you want to delete ${getUserName(deleteTargetId ?? "")} "user"?`}
+        description={`Are you sure you want to delete "${getUserName(deleteTarget ?? "")}"? This action cannot be undone.`}
         confirmText="Delete"
         cancelText="Cancel"
-        variant="default"
+        variant="error"
         onConfirm={handleConfirmDelete}
       />
     </div>

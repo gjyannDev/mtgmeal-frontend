@@ -15,7 +15,6 @@ import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import {
   Building2,
-  Clock,
   Loader2,
   MapPin,
   Pencil,
@@ -32,24 +31,21 @@ import {
   useDeleteDeliveryArea,
   useGetAppSettings,
   useGetDeliveryAreas,
-  useUpdateBusinessHours,
   useUpdateBusinessInfo,
   useUpdateDeliveryArea,
   useUpdateSubscriptionSettings,
 } from "../../queries/app-settings.queries";
 import {
-  BusinessHoursSchema,
   BusinessInfoSchema,
   CreateDeliveryAreaSchema,
   SubscriptionSettingsSchema,
   UpdateDeliveryAreaSchema,
-  type BusinessHoursFormValue,
   type BusinessInfoFormValue,
   type CreateDeliveryAreaFormValue,
   type SubscriptionSettingsFormValue,
   type UpdateDeliveryAreaFormValue,
 } from "../../schemas/app-settings.schema";
-import type { DayName, DeliveryArea } from "../../types/app-settings.types";
+import type { DeliveryArea } from "../../types/app-settings.types";
 import {
   Form,
   FormControl,
@@ -68,26 +64,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { tabTriggerClass } from "@/constants/classNames";
 
-const DAY_LABELS: Record<DayName, string> = {
-  monday: "Monday",
-  tuesday: "Tuesday",
-  wednesday: "Wednesday",
-  thursday: "Thursday",
-  friday: "Friday",
-  saturday: "Saturday",
-  sunday: "Sunday",
-};
-
-const DAYS: DayName[] = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
-
 export default function AdminSettingsPage() {
   const { user } = useAuthUserStore();
   const isKitchen = user?.role === "kitchen";
@@ -102,7 +78,6 @@ export default function AdminSettingsPage() {
 
   // Mutations
   const updateSubscription = useUpdateSubscriptionSettings();
-  const updateBusinessHours = useUpdateBusinessHours();
   const updateBusinessInfo = useUpdateBusinessInfo();
   const createDeliveryArea = useCreateDeliveryArea();
   const updateDeliveryArea = useUpdateDeliveryArea();
@@ -133,27 +108,6 @@ export default function AdminSettingsPage() {
     updateSubscription.mutate(
       data,
       buildCallbacks("update", "Subscription settings"),
-    );
-  };
-
-  // ==================== BUSINESS HOURS ====================
-  const businessHoursForm = useForm<BusinessHoursFormValue>({
-    resolver: zodResolver(BusinessHoursSchema),
-    values: settings?.businessHours ?? {
-      monday: { isOpen: true, slots: [{ open: "08:00", close: "17:00" }] },
-      tuesday: { isOpen: true, slots: [{ open: "08:00", close: "17:00" }] },
-      wednesday: { isOpen: true, slots: [{ open: "08:00", close: "17:00" }] },
-      thursday: { isOpen: true, slots: [{ open: "08:00", close: "17:00" }] },
-      friday: { isOpen: true, slots: [{ open: "08:00", close: "17:00" }] },
-      saturday: { isOpen: false, slots: [] },
-      sunday: { isOpen: false, slots: [] },
-    },
-  });
-
-  const handleBusinessHoursSubmit = (data: BusinessHoursFormValue) => {
-    updateBusinessHours.mutate(
-      data,
-      buildCallbacks("update", "Business hours"),
     );
   };
 
@@ -283,10 +237,6 @@ export default function AdminSettingsPage() {
           <TabsTrigger value="delivery" className={`gap-2 ${tabTriggerClass}`}>
             <MapPin className="h-4 w-4" />
             Delivery Areas
-          </TabsTrigger>
-          <TabsTrigger value="hours" className={`gap-2 ${tabTriggerClass}`}>
-            <Clock className="h-4 w-4" />
-            Business Hours
           </TabsTrigger>
           <TabsTrigger value="info" className={`gap-2 ${tabTriggerClass}`}>
             <Building2 className="h-4 w-4" />
@@ -454,107 +404,6 @@ export default function AdminSettingsPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Business Hours Tab */}
-        <TabsContent value="hours" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                Business Hours
-              </CardTitle>
-              <CardDescription>
-                Set your operating hours for each day of the week.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...businessHoursForm}>
-                <form
-                  onSubmit={businessHoursForm.handleSubmit(
-                    handleBusinessHoursSubmit,
-                  )}
-                  className="space-y-6"
-                >
-                  <div className="space-y-4">
-                    {DAYS.map((day) => (
-                      <div
-                        key={day}
-                        className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
-                      >
-                        <div className="flex min-w-120 items-center gap-3">
-                          <FormField
-                            control={businessHoursForm.control}
-                            name={`${day}.isOpen`}
-                            render={({ field }) => (
-                              <FormItem className="flex items-center gap-2 space-y-0">
-                                <FormControl>
-                                  <Checkbox
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                  />
-                                </FormControl>
-                                <FormLabel className="font-medium">
-                                  {DAY_LABELS[day]}
-                                </FormLabel>
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        {businessHoursForm.watch(`${day}.isOpen`) && (
-                          <div className="flex flex-1 items-center gap-4">
-                            <div className="flex-1">
-                              <TextField
-                                name={`${day}.slots.0.open`}
-                                label="Open"
-                                type="time"
-                                register={businessHoursForm.register}
-                                error={
-                                  businessHoursForm.formState.errors[day]
-                                    ?.slots?.[0]?.open?.message
-                                }
-                              />
-                            </div>
-                            <span className="text-muted-foreground pt-6">
-                              to
-                            </span>
-                            <div className="flex-1">
-                              <TextField
-                                name={`${day}.slots.0.close`}
-                                label="Close"
-                                type="time"
-                                register={businessHoursForm.register}
-                                error={
-                                  businessHoursForm.formState.errors[day]
-                                    ?.slots?.[0]?.close?.message
-                                }
-                              />
-                            </div>
-                          </div>
-                        )}
-                        {!businessHoursForm.watch(`${day}.isOpen`) && (
-                          <p className="text-sm text-muted-foreground">
-                            Closed
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={updateBusinessHours.isPending}
-                    size="sm"
-                  >
-                    {updateBusinessHours.isPending && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    )}
-                    Save Changes
-                  </Button>
-                </form>
-              </Form>
             </CardContent>
           </Card>
         </TabsContent>

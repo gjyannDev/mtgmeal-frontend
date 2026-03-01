@@ -68,6 +68,17 @@ export function getCurrentFormattedDate(
   return DateTime.now().setZone(zone).toFormat(format);
 }
 
+/**
+ * Returns true if the given formatted date string (e.g. "March 01, 2026")
+ * is strictly before today in Asia/Manila timezone.
+ */
+export function isPastDate(dateStr: string, zone = "Asia/Manila"): boolean {
+  if (!dateStr) return false;
+  const dt = DateTime.fromFormat(dateStr, "LLLL dd, yyyy", { zone });
+  if (!dt.isValid) return false;
+  return dt.startOf("day") < DateTime.now().setZone(zone).startOf("day");
+}
+
 type DayLike = { date: unknown };
 
 export const toMidnight = (v: unknown) => {
