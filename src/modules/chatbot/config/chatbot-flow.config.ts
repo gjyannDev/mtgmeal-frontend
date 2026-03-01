@@ -36,7 +36,7 @@ export const chatbotFlow: Flow = {
     message:
       "🤖 You're now chatting with BotMeal AI!\n\nAsk me anything about our meal plans, delivery, payments, subscriptions, or cancellations.\n\nType your question below:",
     path: "ask_question_process",
-    chatDisabled: false,
+    chatDisabled: false, // ✅ Only step where typing is allowed
     function: () => {
       chatbotService.clearHistory();
     },
@@ -49,7 +49,7 @@ export const chatbotFlow: Flow = {
       const userQuestion = params.userInput;
 
       if (!userQuestion || userQuestion.trim() === "") {
-        await params.goToPath("ask_question");
+        await params.goToPath("ask_question_intro");
         return "Please type a question so I can help you! 😊";
       }
 
@@ -85,6 +85,7 @@ export const chatbotFlow: Flow = {
       return "main_menu";
     },
   },
+
   // ── View Meal Plans Flow ──
   view_meal_plans: {
     message:
@@ -200,7 +201,6 @@ export const chatbotFlow: Flow = {
         setTimeout(() => {
           navigate("/contact");
         }, 1000);
-
         return "contact_support";
       }
       if (params.userInput === "Redirect to Agent") {
