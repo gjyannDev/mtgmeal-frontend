@@ -62,13 +62,16 @@ export function SelectField<TFieldValues extends FieldValues>({
   const id = String(name);
   const baseWidthClass = fullWidth ? "w-full" : (width ?? "w-44");
   const triggerCls = `${baseWidthClass} ${triggerClassName ?? ""}`.trim();
+  const fieldWidthClass = fullWidth ? "w-full" : "w-fit";
 
   const displayedOptions = isClearable
     ? [{ value: "__empty__", label: "Select" }, ...options]
     : options;
 
   return (
-    <Field className={`flex flex-col gap-1 w-fit ${className ?? ""}`}>
+    <Field
+      className={`flex flex-col gap-1 ${fieldWidthClass} ${className ?? ""}`}
+    >
       {" "}
       <FieldLabel
         htmlFor={id}
@@ -98,6 +101,7 @@ export function SelectField<TFieldValues extends FieldValues>({
           return (
             <div className="flex flex-col">
               <Select
+                key={field.value?.toString() ?? "__empty__"}
                 value={field.value?.toString() ?? ""}
                 onValueChange={(val) => {
                   const numVal = Number(val);

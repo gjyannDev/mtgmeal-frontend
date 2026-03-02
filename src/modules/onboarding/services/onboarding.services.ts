@@ -5,6 +5,12 @@ import type {
   RecommendationResult,
 } from "../onboarding.schema";
 
+export const getHealthProfile = async () => {
+  return apiClient.get<HealthProfile | null>(
+    "/api/ai-recommendation/health-profile",
+  );
+};
+
 export const saveHealthProfile = async (healthProfile: HealthProfile) => {
   return apiClient.post<unknown, { healthProfile: HealthProfile }>(
     "/api/ai-recommendation/health-profile",

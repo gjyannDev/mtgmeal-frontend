@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   completeOnboarding,
   generateRecommendation,
+  getHealthProfile,
   getLatestRecommendation,
   getRecommendationHistory,
   saveHealthProfile,
@@ -9,10 +10,25 @@ import {
 import { onboardingKeys } from "./onboarding.keys";
 import type { HealthProfile, RecommendationResult } from "../onboarding.schema";
 
+export const useGetHealthProfile = () => {
+  return useQuery({
+    queryKey: onboardingKeys.healthProfile.detail(),
+    queryFn: getHealthProfile,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
 export const useSaveHealthProfile = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (healthProfile: HealthProfile) =>
       saveHealthProfile(healthProfile),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: onboardingKeys.healthProfile.detail(),
+      });
+    },
     onError: (err) => {
       console.error("Failed to save health profile:", err);
     },
