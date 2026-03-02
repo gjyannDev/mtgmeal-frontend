@@ -25,8 +25,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import type z from "zod";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { signInSchema, signUpSchema } from "../auth.schema";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
@@ -62,6 +62,7 @@ export default function AuthForm() {
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
 
   const { setUser, clearUser } = useAuthUserStore();
+  const { buildCallbacks } = useMutationCallbacks({ entityName: "Auth" });
 
   const { mutate: customerSignIn, isPending: isSigningIn } =
     useCustomerSignIn();
@@ -73,61 +74,59 @@ export default function AuthForm() {
   const handleOnSubmit = (data: z.infer<typeof schema>) => {
     if (!formType) {
       if (role === UserRoleEnum.customer) {
+        const callbacks = buildCallbacks("sign in", "Customer", {
+          successMessage: "Welcome back!",
+          errorMessage: "Sign in failed! Please check your credentials.",
+        });
         customerSignIn(data as SignInParams, {
+          ...callbacks,
           onSuccess: async (user) => {
-            toast.success("Welcome back!");
-
+            callbacks.onSuccess();
             setUser(user);
             syncGuestCartToUser(user._id);
-
             await queryClient.invalidateQueries({ queryKey: ["auth"] });
             navigate("/");
           },
-          onError: () => {
-            toast.error("Sign in failed! Please check your credentials.");
-          },
         });
       } else if (role === UserRoleEnum.admin) {
-        adminSignIn(data as SignInParams, {
-          onSuccess: async () => {
-            toast.success("Welcome back, Admin!");
-
-            clearUser();
-
-            await queryClient.invalidateQueries({ queryKey: ["auth"] });
-            navigate("/admin");
-          },
-          onError: () => {
-            toast.error("Sign in failed! Please check your credentials.");
-          },
-        });
+        adminSignIn(
+          data as SignInParams,
+          buildCallbacks("sign in", "Admin", {
+            successMessage: "Welcome back, Admin!",
+            errorMessage: "Sign in failed! Please check your credentials.",
+            onSuccess: [
+              () => clearUser(),
+              () => queryClient.invalidateQueries({ queryKey: ["auth"] }),
+              () => navigate("/admin"),
+            ],
+          }),
+        );
       } else if (role === UserRoleEnum.kitchen) {
-        kitchenSignIn(data as SignInParams, {
-          onSuccess: async () => {
-            toast.success("Welcome back, Kitchen Staff!");
-
-            clearUser();
-
-            await queryClient.invalidateQueries({ queryKey: ["auth"] });
-            navigate("/kitchen");
-          },
-          onError: () => {
-            toast.error("Sign in failed! Please check your credentials.");
-          },
-        });
+        kitchenSignIn(
+          data as SignInParams,
+          buildCallbacks("sign in", "Kitchen Staff", {
+            successMessage: "Welcome back, Kitchen Staff!",
+            errorMessage: "Sign in failed! Please check your credentials.",
+            onSuccess: [
+              () => clearUser(),
+              () => queryClient.invalidateQueries({ queryKey: ["auth"] }),
+              () => navigate("/kitchen"),
+            ],
+          }),
+        );
       }
       return;
     }
 
-    customerSignUp(data as SignUpParams, {
-      onSuccess: () => {
-        toast.success("Account created!");
-        navigate("/email/verify", { state: { email: data.email } });
-      },
-      onError: () => {
-        toast.error("Sign up failed! Please check your credentials.");
-      },
-    });
+    customerSignUp(
+      data as SignUpParams,
+      buildCallbacks("create", "Account", {
+        successMessage: "Account created!",
+        errorMessage: "Sign up failed! Please check your credentials.",
+        onSuccess: () =>
+          navigate("/email/verify", { state: { email: data.email } }),
+      }),
+    );
   };
 
   return (
