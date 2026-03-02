@@ -6,7 +6,7 @@ import { SelectField } from "@/my-components/form/SelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
 import { MultiSelectTagField } from "@/my-components/form/MultiSelectTagField";
-import { ALLERGEN_TAGS, DIETARY_FLAGS } from "@/constants/allergenTags";
+import { ALLERGEN_TAGS } from "@/constants/allergenTags";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -41,9 +41,9 @@ export default function OnboardingPage() {
       gender: undefined,
       activityLevel: undefined,
       fitnessGoal: undefined,
-      dietaryRestrictions: "",
+      // dietaryRestrictions: "",
       allergyTags: [],
-      dietaryFlags: [],
+      // dietaryFlags: [],
       exclusionNotes: "",
     },
     mode: "onBlur",
@@ -205,7 +205,7 @@ export default function OnboardingPage() {
                     }))}
                     description="Select any food allergens that apply to you"
                   />
-                  <MultiSelectTagField
+                  {/* <MultiSelectTagField
                     name="dietaryFlags"
                     label="Dietary Preferences"
                     control={control}
@@ -214,7 +214,7 @@ export default function OnboardingPage() {
                       label: t.charAt(0).toUpperCase() + t.slice(1),
                     }))}
                     description="Select any dietary preferences"
-                  />
+                  /> */}
                   <TextAreaField
                     name="exclusionNotes"
                     label="Exclusion Notes (Optional)"
@@ -223,14 +223,14 @@ export default function OnboardingPage() {
                     register={register}
                     error={errors.exclusionNotes?.message}
                   />
-                  <TextAreaField
+                  {/* <TextAreaField
                     name="dietaryRestrictions"
                     label="Other Dietary Restrictions (Optional)"
                     placeholder="e.g., Vegetarian, Lactose intolerant..."
                     description="Any other dietary information not covered above"
                     register={register}
                     error={errors.dietaryRestrictions?.message}
-                  />
+                  /> */}
                 </FieldGroup>
               </FieldSet>
             </div>
