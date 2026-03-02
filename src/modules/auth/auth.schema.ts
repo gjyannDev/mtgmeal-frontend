@@ -49,13 +49,14 @@ export const verifyOTPSchema = z.object({
     .regex(/^\d{6}$/, "Code must be numeric"),
 });
 
-export const resetPasswordSchema = signUpSchema
-  .omit({
-    email: true,
-    password: true,
-  })
-  .extend({
+export const resetPasswordSchema = z
+  .object({
     newPassword: passwordSchema,
+    confirmPassword: passwordSchema,
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
   });
 
 export const ResetPasswordSelfServiceSchema = z
