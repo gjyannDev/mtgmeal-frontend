@@ -53,3 +53,13 @@ export type ChangePasswordSelfServiceParams = {
 export type ResetPasswordSerlfServiceFormValues = z.infer<
   typeof ResetPasswordSelfServiceSchema
 >;
+
+export type VerifyOTPParams = {
+  email: string;
+  code: string;
+};
+
+export type SignUpResponse = {
+  message: string;
+  email: string;
+};

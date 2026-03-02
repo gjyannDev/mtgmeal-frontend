@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   adminSignIn,
   customerSignUp,
@@ -17,6 +17,7 @@ import type {
   ResetPasswordByUserIdParams,
   ResetPasswordParams,
   SignInParams,
+  VerifyOTPParams,
 } from "../types/auth.types";
 import type { UserReturnedData } from "@/modules/user/types/user.types";
 
@@ -56,11 +57,12 @@ export const useSignUp = () => {
   });
 };
 
-export const useVerifyEmail = (verificationCode: string) => {
-  return useQuery<UserReturnedData, Error>({
-    queryKey: ["emailVerification", verificationCode],
-    queryFn: () => verifyEmail(verificationCode),
-    enabled: !!verificationCode,
+export const useVerifyEmail = () => {
+  return useMutation<UserReturnedData, Error, VerifyOTPParams>({
+    mutationFn: ({ email, code }) => verifyEmail({ email, code }),
+    onError: (err) => {
+      console.error(err);
+    },
   });
 };
 

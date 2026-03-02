@@ -42,6 +42,13 @@ export const sendPasswordResetEmailSchema = z.object({
   email: emailSchema,
 });
 
+export const verifyOTPSchema = z.object({
+  code: z
+    .string()
+    .length(6, "Code must be 6 digits")
+    .regex(/^\d{6}$/, "Code must be numeric"),
+});
+
 export const resetPasswordSchema = signUpSchema
   .omit({
     email: true,

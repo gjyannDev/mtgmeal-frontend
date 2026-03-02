@@ -9,16 +9,9 @@ export const authRoutes: RouteObject[] = [
     }),
   },
   {
-    path: "/email/verify/:code",
-    lazy: async () => ({
-      Component: (await import("../../../modules/auth/pages/VerifyEmailPage"))
-        .default,
-    }),
-  },
-  {
     path: "/email/verify",
     lazy: async () => ({
-      Component: (await import("../../../modules/auth/pages/EmailSentPage"))
+      Component: (await import("../../../modules/auth/pages/VerifyOTPPage"))
         .default,
     }),
   },

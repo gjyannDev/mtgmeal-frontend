@@ -20,6 +20,8 @@ type SideEffects = SideEffect | SideEffect[] | undefined;
 interface BuildCallbackEffects {
   onSuccess?: SideEffects;
   onError?: SideEffects;
+  successMessage?: string;
+  errorMessage?: string;
 }
 
 interface CustomAPIError {
@@ -120,20 +122,25 @@ export const useMutationCallbacks = ({
     effects?: BuildCallbackEffects,
   ) => ({
     onSuccess: () => {
-      toast.success(`${entityName} ${mode}d`, {
-        description: `${subject} ${
-          mode === "delete"
-            ? "deleted"
-            : mode === "update"
-              ? "updated"
-              : "created"
-        } successfully.`,
-      });
+      toast.success(
+        effects?.successMessage ?? `${entityName} ${mode}d`,
+        effects?.successMessage
+          ? undefined
+          : {
+              description: `${subject} ${
+                mode === "delete"
+                  ? "deleted"
+                  : mode === "update"
+                    ? "updated"
+                    : "created"
+              } successfully.`,
+            },
+      );
       runEffects(effects?.onSuccess);
       onClose?.();
     },
     onError: (error?: unknown) => {
-      toast.error(`${entityName} ${mode} failed`, {
+      toast.error(effects?.errorMessage ?? `${entityName} ${mode} failed`, {
         description: getErrorMessage(error),
       });
       runEffects(effects?.onError);

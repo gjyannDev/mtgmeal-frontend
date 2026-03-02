@@ -3,6 +3,8 @@ import type {
   ResetPasswordResponse,
   SignInParams,
   SignUpParams,
+  SignUpResponse,
+  VerifyOTPParams,
 } from "../types/auth.types";
 import type {
   ChangePasswordSelfServiceParams,
@@ -29,12 +31,16 @@ export const customerSignUp = async ({
     confirmPassword: confirmPassword,
   };
 
-  return apiClient.post<unknown, typeof params>("/api/auth/signup", params);
+  return apiClient.post<SignUpResponse, typeof params>(
+    "/api/auth/signup",
+    params,
+  );
 };
 
-export const verifyEmail = async (verificationCode: string) => {
-  return apiClient.get<UserReturnedData>(
-    `/api/auth/email/verify/${verificationCode}`,
+export const verifyEmail = async ({ email, code }: VerifyOTPParams) => {
+  return apiClient.post<UserReturnedData, VerifyOTPParams>(
+    "/api/auth/email/verify",
+    { email, code },
   );
 };
 
