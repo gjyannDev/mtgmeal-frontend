@@ -334,6 +334,7 @@ export const DeliveryTaskStatusEnum = {
   OutForDelivery: "out_for_delivery",
   Completed: "completed",
   Cancelled: "cancelled",
+  OnHold: "on_hold",
 } as const;
 
 const AddressPopulatedSchema = z.object({
@@ -383,5 +384,43 @@ export const DeliveredOrderSchema = z.object({
 
 export const PaginatedDeliveredOrderSchema = z.object({
   rows: z.array(DeliveredOrderSchema),
+  totalCount: z.number(),
+});
+
+// ============ On-Hold Orders Schemas ============
+const OrderPopulatedSchema = z.object({
+  _id: z.string(),
+  mealPlanName: z.string(),
+  deliveryDate: z.string(),
+  orderStatus: z.string(),
+  amount: z.number(),
+  holdAttempts: z.number().default(0),
+  originalDeliveryDate: z.string().nullable().optional(),
+  numberOfMeals: z.number().optional(),
+  calories: z.number().optional(),
+});
+
+export const OnHoldOrderSchema = z.object({
+  _id: z.string(),
+  orderIds: z.array(z.union([z.string(), OrderPopulatedSchema])),
+  addressId: z.union([z.string(), AddressPopulatedSchema]),
+  userId: z.union([z.string(), UserPopulatedDeliverySchema]),
+  deliveryArea: z.string(),
+  deliveryWindow: z.string(),
+  deliveryDate: z.string(),
+  assignedRiderId: z.union([z.string(), RiderPopulatedSchema]).nullable(),
+  taskStatus: z.string(),
+  notes: z.string(),
+  mealPlanName: z.string(),
+  mealsPerDay: z.number(),
+  calories: z.number(),
+  holdReason: z.string().optional(),
+  originalDeliveryDate: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PaginatedOnHoldOrderSchema = z.object({
+  rows: z.array(OnHoldOrderSchema),
   totalCount: z.number(),
 });

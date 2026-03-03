@@ -6,6 +6,7 @@ import {
   CheckCircle,
   type LucideIcon,
   CreditCard,
+  Wallet,
 } from "lucide-react";
 
 export type UnitValue = (typeof UnitEnum)[keyof typeof UnitEnum];
@@ -15,6 +16,7 @@ export const iconMap: Record<NotificationCategoryType, LucideIcon> = {
   subscription: CreditCard,
   order: Bell,
   system: CheckCircle,
+  payment: Wallet,
 };
 
 const NORMALIZE_MAP: Record<string, UnitValue> = {

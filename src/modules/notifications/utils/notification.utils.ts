@@ -26,7 +26,7 @@ export const showNotificationToast = (notification: NotificationValueTypes) => {
 
 // Show browser notification (if permission granted)
 export const showBrowserNotification = async (
-  notification: NotificationValueTypes
+  notification: NotificationValueTypes,
 ) => {
   if (!("Notification" in window)) {
     return;
@@ -131,7 +131,7 @@ export const getPriorityClassNameIcon = (priority: string) => {
 };
 
 export const getNotificationIcon = (
-  priority: NotificationCategoryType
+  priority: NotificationCategoryType,
 ): LucideIcon => {
-  return iconMap[priority];
+  return iconMap[priority] ?? iconMap.system;
 };
