@@ -83,6 +83,11 @@ export default function AdminDashboardPage() {
       fill: "hsl(0, 84%, 60%)", // red
     },
     {
+      name: "Critical",
+      value: pieChartAlertSummary?.criticalCount ?? 0,
+      fill: "hsl(25, 95%, 53%)", // orange
+    },
+    {
       name: "Low Stock",
       value: pieChartAlertSummary?.lowStockCount ?? 0,
       fill: "hsl(45, 93%, 47%)", // yellow

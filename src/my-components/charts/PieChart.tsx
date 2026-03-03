@@ -65,14 +65,14 @@ export function ChartPieLabel({
 }: ChartPieLabelProps) {
   if (isLoading) {
     return (
-      <Card className={`flex flex-col ${className || ""}`}>
+      <Card className={`flex flex-col h-full ${className || ""}`}>
         {(title || description) && (
           <CardHeader className="items-center pb-0">
             {title && <Skeleton className="h-5 w-32" />}
             {description && <Skeleton className="mt-1 h-4 w-48" />}
           </CardHeader>
         )}
-        <CardContent className="flex-1 pb-0 flex items-center justify-center py-6">
+        <CardContent className="flex flex-1 items-center justify-center py-6">
           <Skeleton className="h-172 w-172 rounded-full" />
         </CardContent>
         {showLegend && (
@@ -88,14 +88,14 @@ export function ChartPieLabel({
 
   if (isError) {
     return (
-      <Card className={`flex flex-col ${className || ""}`}>
+      <Card className={`flex flex-col h-full ${className || ""}`}>
         {(title || description) && (
           <CardHeader className="items-center pb-0">
             {title && <CardTitle>{title}</CardTitle>}
             {description && <CardDescription>{description}</CardDescription>}
           </CardHeader>
         )}
-        <CardContent className="flex-1 pb-0 py-4">
+        <CardContent className="flex flex-1 items-center justify-center py-4">
           <ErrorAlert
             message={
               errorMessage ?? "Failed to load chart data. Please try again."
@@ -108,14 +108,14 @@ export function ChartPieLabel({
 
   if (!chartData || chartData.length === 0) {
     return (
-      <Card className={`flex flex-col ${className || ""}`}>
+      <Card className={`flex flex-col h-full ${className || ""}`}>
         {(title || description) && (
           <CardHeader className="items-center pb-0">
             {title && <CardTitle>{title}</CardTitle>}
             {description && <CardDescription>{description}</CardDescription>}
           </CardHeader>
         )}
-        <CardContent className="flex items-center justify-center py-12">
+        <CardContent className="flex flex-1 items-center justify-center py-12">
           <p className="text-sm text-muted-foreground">
             {noDataMessage ?? "No data available to display."}
           </p>
@@ -125,17 +125,17 @@ export function ChartPieLabel({
   }
 
   return (
-    <Card className={`flex flex-col ${className || ""}`}>
+    <Card className={`flex flex-col h-full ${className || ""}`}>
       {(title || description) && (
         <CardHeader className="items-center pb-0">
           {title && <CardTitle>{title}</CardTitle>}
           {description && <CardDescription>{description}</CardDescription>}
         </CardHeader>
       )}
-      <CardContent className="flex-1 pb-0">
+      <CardContent className="flex flex-1 flex-col items-center justify-center pb-0">
         <ChartContainer
           config={chartConfig}
-          className="[&_.recharts-pie-label-text]:fill-foreground mx-auto aspect-square max-h-[250px] pb-0"
+          className="[&_.recharts-pie-label-text]:fill-foreground mx-auto aspect-square w-full max-h-[250px]"
         >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel />} />

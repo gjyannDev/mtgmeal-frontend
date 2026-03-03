@@ -7,22 +7,27 @@ export const stockConfig = {
 
   "Out of Stock": {
     label: "Out of Stock",
-    color: "hsl(var(--destructive))", // red
+    color: "hsl(0, 84%, 60%)", // red
+  },
+
+  Critical: {
+    label: "Critical",
+    color: "hsl(25, 95%, 53%)", // orange
   },
 
   "Low Stock": {
     label: "Low Stock",
-    color: "hsl(var(--warning))", // yellow
+    color: "hsl(45, 93%, 47%)", // yellow
   },
 
   "Reorder Needed": {
     label: "Reorder Needed",
-    color: "hsl(var(--secondary))", // purple
+    color: "hsl(280, 87%, 65%)", // purple
   },
 
   Adequate: {
     label: "Adequate",
-    color: "hsl(var(--success))", // green
+    color: "hsl(142, 71%, 45%)", // green
   },
 } satisfies ChartConfig;
 

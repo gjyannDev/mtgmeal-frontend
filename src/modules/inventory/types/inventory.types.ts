@@ -21,9 +21,9 @@ export const UnitEnum = {
 
 export const StockAlertCategoryEnum = {
   OutOfStock: "Out of Stock",
+  Critical: "Critical - Reorder Immediately",
   LowsStock: "Low Stock",
   ReorderNeeded: "Reorder Needed",
-  Critical: "Critical - Reorder Immediately",
   Adequate: "Adequate Stock",
 };
 

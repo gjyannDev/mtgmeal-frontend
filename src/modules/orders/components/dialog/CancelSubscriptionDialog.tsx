@@ -165,8 +165,8 @@ export function CancelSubscriptionDialog({
                 placeholder="Select reason"
                 options={reasonOptions}
                 error={errors.reason?.message}
-                width="w-full sm:w-[188px]"
                 isClearable
+                fullWidth
               />
 
               <TextAreaField

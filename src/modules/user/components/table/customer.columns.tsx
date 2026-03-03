@@ -17,7 +17,7 @@ export const getCustomerColumns = ({
     header: "Customer Email",
     cell: ({ row }) => {
       const user = row.original.userId;
-      return typeof user === "object" ? user.email : "-";
+      return user !== null && typeof user === "object" ? user.email : "-";
     },
   },
   {
@@ -58,7 +58,9 @@ export const getCustomerColumns = ({
     header: "Member Since",
     cell: ({ row }) => {
       const user = row.original.userId;
-      return typeof user === "object" ? toISODate(user.createdAt) : "-";
+      return user !== null && typeof user === "object"
+        ? toISODate(user.createdAt)
+        : "-";
     },
   },
   {

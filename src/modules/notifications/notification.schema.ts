@@ -165,6 +165,7 @@ export const SSEMessageSchema = z.union([
 
 export const StockAlertSummarySchema = z.object({
   outOfStockCount: z.number(),
+  criticalCount: z.number(),
   lowStockCount: z.number(),
   reorderNeededCount: z.number(),
   adequateCount: z.number(),
