@@ -45,4 +45,11 @@ export const authRoutes: RouteObject[] = [
         .default,
     }),
   },
+  {
+    path: "/privacy-policy",
+    lazy: async () => ({
+      Component: (await import("../../../modules/auth/pages/PrivacyPolicyPage"))
+        .default,
+    }),
+  },
 ];
