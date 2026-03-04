@@ -86,8 +86,8 @@ export const useResendVerificationEmail = () => {
 
 export const useResetUserPassword = () => {
   return useMutation({
-    mutationFn: ({ verificationCode, password }: ResetPasswordParams) =>
-      resetPassword({ verificationCode, password }),
+    mutationFn: ({ email, code, password }: ResetPasswordParams) =>
+      resetPassword({ email, code, password }),
     onError: (err) => {
       console.error(err);
     },

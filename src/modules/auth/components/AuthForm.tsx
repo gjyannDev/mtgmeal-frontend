@@ -30,6 +30,7 @@ import { signInSchema, signUpSchema } from "../auth.schema";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
 import { CheckboxField } from "@/my-components/form/CheckboxField";
+import { PasswordField } from "@/my-components/form/PasswordField";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
@@ -148,40 +149,30 @@ export default function AuthForm() {
           </Field>
 
           {/* Password */}
-          <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter password"
-              className="placeholder:text-sm placeholder:text-placeholder"
-              {...register("password")}
-            />
-            <FieldError>{errors.password?.message}</FieldError>
-            {checkIfCustomer && (
-              <FieldDescription className="text-black-secondary">
-                <Link to="/password/forgot">Forgot Password?</Link>
-              </FieldDescription>
-            )}
-          </Field>
+          <PasswordField
+            name="password"
+            label="Password"
+            placeholder="Enter password"
+            autoComplete="current-password"
+            register={register}
+            error={errors.password?.message}
+          />
+          {checkIfCustomer && (
+            <FieldDescription className="text-black-secondary">
+              <Link to="/password/forgot">Forgot Password?</Link>
+            </FieldDescription>
+          )}
 
           {/* Confirm Password */}
           {formType && (
-            <Field>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm Password
-              </FieldLabel>
-              <Input
-                id="confirmPassword"
-                type="password"
-                autoComplete="confirm-password"
-                placeholder="Re-enter password"
-                className="placeholder:text-sm placeholder:text-placeholder"
-                {...register("confirmPassword")}
-              />
-              <FieldError>{errors.confirmPassword?.message}</FieldError>
-            </Field>
+            <PasswordField
+              name="confirmPassword"
+              label="Confirm Password"
+              placeholder="Re-enter password"
+              autoComplete="confirm-password"
+              register={register}
+              error={errors.confirmPassword?.message}
+            />
           )}
 
           {/* Privacy Policy Checkbox */}

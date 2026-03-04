@@ -33,7 +33,8 @@ export interface SignInResponse {
 }
 
 export interface ResetPasswordResponse {
-  verificationCode: string;
+  email: string;
+  code: string;
   password: string;
 }
 

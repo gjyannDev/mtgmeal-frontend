@@ -1,17 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-  InputOTPSeparator,
-} from "@/components/ui/input-otp";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from "@/components/ui/field";
+import { FieldGroup, FieldSet } from "@/components/ui/field";
 import {
   useVerifyEmail,
   useResendVerificationEmail,
@@ -19,7 +7,7 @@ import {
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
 import { useQueryClient } from "@tanstack/react-query";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -28,6 +16,7 @@ import { verifyOTPSchema } from "../auth.schema";
 import type z from "zod";
 import SendEmail from "@/assets/images/email-send-png.png";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { OTPField } from "@/my-components/form/OTPField";
 
 type VerifyOTPFormValues = z.infer<typeof verifyOTPSchema>;
 
@@ -141,55 +130,13 @@ export default function VerifyOTPPage() {
         >
           <FieldSet>
             <FieldGroup>
-              <Field>
-                <FieldLabel className="sr-only">Verification Code</FieldLabel>
-                <div className="flex justify-center">
-                  <Controller
-                    name="code"
-                    control={control}
-                    render={({ field }) => (
-                      <InputOTP
-                        maxLength={6}
-                        value={field.value}
-                        onChange={field.onChange}
-                        disabled={isVerifying}
-                        className="w-12 h-12 text-lg"
-                      >
-                        <InputOTPGroup>
-                          <InputOTPSlot
-                            index={0}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                          <InputOTPSlot
-                            index={1}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                          <InputOTPSlot
-                            index={2}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                        </InputOTPGroup>
-                        <InputOTPSeparator />
-                        <InputOTPGroup>
-                          <InputOTPSlot
-                            index={3}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                          <InputOTPSlot
-                            index={4}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                          <InputOTPSlot
-                            index={5}
-                            className="w-10 h-10 text-xl rounded-md"
-                          />
-                        </InputOTPGroup>
-                      </InputOTP>
-                    )}
-                  />
-                </div>
-                <FieldError>{errors.code?.message}</FieldError>
-              </Field>
+              <OTPField
+                name="code"
+                control={control}
+                srOnlyLabel
+                error={errors.code?.message}
+                disabled={isVerifying}
+              />
             </FieldGroup>
           </FieldSet>
 

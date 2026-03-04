@@ -32,6 +32,14 @@ export const authRoutes: RouteObject[] = [
     }),
   },
   {
+    path: "/password/verify",
+    lazy: async () => ({
+      Component: (
+        await import("../../../modules/auth/pages/VerifyPasswordResetOTPPage")
+      ).default,
+    }),
+  },
+  {
     path: "/email/reset",
     lazy: async () => ({
       Component: (await import("../../../modules/auth/pages/EmailSentPage"))
