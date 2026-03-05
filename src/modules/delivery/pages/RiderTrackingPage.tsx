@@ -46,10 +46,8 @@ export default function RiderTrackingPage() {
     [deliveryAreas],
   );
 
-  // Get the actual filter value (convert "all" back to undefined)
   const filterDeliveryArea = deliveryArea === "all" ? undefined : deliveryArea;
 
-  // Get online riders from API (fallback/initial load)
   const {
     data: onlineRidersData,
     isLoading,
@@ -59,13 +57,10 @@ export default function RiderTrackingPage() {
     filterDeliveryArea ? { deliveryArea: filterDeliveryArea } : undefined,
   );
 
-  // Subscribe to real-time updates via SSE (pass initial API data)
   const { isConnected, onlineRiders: sseRiders } =
     useRiderLocationStream(onlineRidersData);
 
-  // Filter SSE data by delivery area if selected
   const onlineRiders = useMemo(() => {
-    // Filter by delivery area if selected
     if (filterDeliveryArea) {
       return sseRiders.filter((rider) =>
         rider.deliveryAreas.includes(filterDeliveryArea),
@@ -145,7 +140,7 @@ export default function RiderTrackingPage() {
           placeholder="All Areas"
           control={control}
           options={deliveryAreaOptions}
-          fullWidth
+          width="w-full md:w-[240px]"
           isClearable
         />
       </div>

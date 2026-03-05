@@ -36,7 +36,7 @@ export function SlotRow({
   const { data: mealOptions } = useGetMealOptions(selectedSlot);
 
   return (
-    <div className="flex flex-row gap-12 items-end">
+    <div className="flex flex-wrap gap-3 items-end sm:gap-12">
       <SelectField
         name={`days.${dayIndex}.slots.${slotIndex}.slot`}
         label="Slot"
@@ -47,21 +47,29 @@ export function SlotRow({
         error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.slot?.message}
       />
 
-      <SelectField
-        name={`days.${dayIndex}.slots.${slotIndex}.mealId`}
-        label="Meal"
-        control={control}
-        placeholder="Select meal"
-        options={mealOptions ?? []}
-        width="w-[164px]"
-        error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.mealId?.message}
-        isClearable
-        showTooltip
-      />
+      <div className="flex flex-1 items-end gap-2 min-w-0">
+        <SelectField
+          name={`days.${dayIndex}.slots.${slotIndex}.mealId`}
+          label="Meal"
+          control={control}
+          placeholder="Select meal"
+          options={mealOptions ?? []}
+          fullWidth
+          error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.mealId?.message}
+          isClearable
+          showTooltip
+        />
 
-      <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-        <Trash2Icon />
-      </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="shrink-0 self-end"
+          onClick={onRemove}
+        >
+          <Trash2Icon />
+        </Button>
+      </div>
     </div>
   );
 }

@@ -140,13 +140,13 @@ export default function DeliveryBoardPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6 p-4 sm:p-6">
       <Helmet>
         <title>Delivery Board | MTG Meal</title>
       </Helmet>
       {/* Filters */}
-      <div className="flex justify-between items-end">
-        <div className="flex gap-24">
+      <div className="flex flex-col gap-24 sm:flex-row sm:justify-between sm:items-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-24">
           <DateSelectField
             name="kitchenDate"
             label="Delivery Date"
@@ -161,7 +161,8 @@ export default function DeliveryBoardPage() {
               placeholder="Select area"
               options={deliveryAreaOptions}
               error={errors.deliveryArea?.message}
-              width="w-[188px]"
+              className="flex-1 sm:flex-none"
+              width="w-full sm:w-[188px]"
               isClearable
             />
             <SelectField
@@ -174,7 +175,8 @@ export default function DeliveryBoardPage() {
                 { value: "PM", label: "PM" },
               ]}
               error={errors.deliveryWindow?.message}
-              width="w-[188px]"
+              className="flex-1 sm:flex-none"
+              width="w-full sm:w-[188px]"
               isClearable
             />
           </div>
@@ -182,6 +184,7 @@ export default function DeliveryBoardPage() {
         <Button
           type="button"
           size="sm2"
+          className="w-full sm:w-auto"
           onClick={(e) => handleCreateTasks(e)}
           disabled={isCreating || activeTab === "deliveryTask" || isTableEmpty}
         >

@@ -16,7 +16,6 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
-
 import { CreateAdminDialog } from "../../components/dialog/CreateAdminDialog";
 import { CreateRiderDialog } from "../../components/dialog/CreateRiderDialog";
 import { EditAdminDialog } from "../../components/dialog/EditAdminDialog";
@@ -52,7 +51,6 @@ export default function UsersPage() {
   });
   const roleFilter = filterForm.watch("role");
 
-  // Dialog state â€” createRole drives both admin & kitchen dialogs via a single state
   const [createRole, setCreateRole] = useState<"admin" | "kitchen" | null>(
     null,
   );
@@ -174,7 +172,6 @@ export default function UsersPage() {
     );
   };
 
-  // Column definitions
   const columns = useMemo(
     () =>
       getStaffColumns({
@@ -187,7 +184,6 @@ export default function UsersPage() {
     [],
   );
 
-  // Table
   const table = useReactTable({
     data: staffData?.users ?? [],
     columns,
@@ -212,7 +208,6 @@ export default function UsersPage() {
     },
   });
 
-  // Stats
   const adminCount =
     staffData?.users.filter((u) => u.role === "admin").length ?? 0;
   const kitchenCount =
@@ -225,8 +220,9 @@ export default function UsersPage() {
       <Helmet>
         <title>Users | MTG Meal</title>
       </Helmet>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Admin Users</CardTitle>
@@ -264,41 +260,56 @@ export default function UsersPage() {
       </div>
 
       {/* Actions and Filters */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-12">
+      <div className="flex flex-col gap-4">
+        {/* Search + Role filter */}
+        <div className="flex flex-col sm:flex-row gap-3">
           <Input
             placeholder="Search by email..."
             value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn("email")?.setFilterValue(event.target.value)
             }
-            className="max-w-xs"
+            className="w-full sm:max-w-xs"
           />
-          <SelectField
-            name="role"
-            control={filterForm.control}
-            placeholder="Filter by role"
-            fullWidth
-            options={[
-              { value: "all", label: "All Roles" },
-              { value: "admin", label: "Admin" },
-              { value: "kitchen", label: "Kitchen" },
-              { value: "rider", label: "Rider" },
-            ]}
-            isClearable
-          />
+          <div className="w-full sm:w-180">
+            <SelectField
+              name="role"
+              control={filterForm.control}
+              placeholder="Filter by role"
+              fullWidth
+              options={[
+                { value: "all", label: "All Roles" },
+                { value: "admin", label: "Admin" },
+                { value: "kitchen", label: "Kitchen" },
+                { value: "rider", label: "Rider" },
+              ]}
+              isClearable
+            />
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setCreateRole("admin")}>
+        {/* Action buttons */}
+        <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+          <Button
+            variant="outline"
+            onClick={() => setCreateRole("admin")}
+            className="w-full sm:w-auto"
+          >
             <Plus className="h-4 w-4 mr-2" />
             Add Admin
           </Button>
-          <Button variant="outline" onClick={() => setCreateRole("kitchen")}>
+          <Button
+            variant="outline"
+            onClick={() => setCreateRole("kitchen")}
+            className="w-full sm:w-auto"
+          >
             <Plus className="h-4 w-4 mr-2" />
             Add Kitchen
           </Button>
-          <Button onClick={() => setCreateRiderOpen(true)}>
+          <Button
+            onClick={() => setCreateRiderOpen(true)}
+            className="w-full sm:w-auto"
+          >
             <Plus className="h-4 w-4 mr-2" />
             Add Rider
           </Button>
@@ -320,7 +331,6 @@ export default function UsersPage() {
       </div>
 
       {/* Dialogs */}
-      {/* Single dialog covers both admin and kitchen creation */}
       <CreateAdminDialog
         open={createRole !== null}
         onClose={() => setCreateRole(null)}
@@ -346,7 +356,6 @@ export default function UsersPage() {
         user={selectedUser}
       />
 
-      {/* Edit dialog â€” determined by selected user's role */}
       {selectedUser?.role === "rider" ? (
         <EditRiderDialog
           open={editOpen}

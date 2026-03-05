@@ -98,15 +98,11 @@ export default function NotificationPage() {
   const canGoNext = pageIndex < totalPages - 1;
 
   const handlePreviousPage = () => {
-    if (canGoBack) {
-      setPageIndex((prev) => prev - 1);
-    }
+    if (canGoBack) setPageIndex((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (canGoNext) {
-      setPageIndex((prev) => prev + 1);
-    }
+    if (canGoNext) setPageIndex((prev) => prev + 1);
   };
 
   const handlePageSizeChange = (value: string) => {
@@ -115,67 +111,71 @@ export default function NotificationPage() {
   };
 
   return (
-    <div className="flex flex-col gap-24">
+    <div className="flex flex-col gap-6">
       <Helmet>
         <title>Notifications | MTG Meal</title>
       </Helmet>
-      <div className="flex items-start justify-between">
-        <div className="flex gap-16">
+
+      {/* Filters */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap sm:gap-24">
+        <div className="w-full sm:w-160">
           <SelectField
             name="status"
             control={control}
-            placeholder="status"
+            placeholder="Status"
             options={notificationStatusOptions}
             error={errors.status?.message}
-            width="w-[140px]"
-            isClearable
-          />
-          {!isKitchen && (
-            <SelectField
-              name="category"
-              control={control}
-              placeholder="category"
-              options={notificationCategoryOptions}
-              error={errors.category?.message}
-              width="w-[140px]"
-              isClearable
-            />
-          )}
-          <SelectField
-            name="priority"
-            control={control}
-            placeholder="priority"
-            options={notificationPriorityOptions}
-            error={errors.priority?.message}
-            width="w-[140px]"
+            fullWidth
             isClearable
           />
         </div>
-        <div></div>
+
+        <div className="flex gap-3 sm:contents">
+          {!isKitchen && (
+            <div className="flex-1 sm:flex-none sm:w-160">
+              <SelectField
+                name="category"
+                control={control}
+                placeholder="Category"
+                options={notificationCategoryOptions}
+                error={errors.category?.message}
+                fullWidth
+                isClearable
+              />
+            </div>
+          )}
+          <div className="flex-1 sm:flex-none sm:w-160">
+            <SelectField
+              name="priority"
+              control={control}
+              placeholder="Priority"
+              options={notificationPriorityOptions}
+              error={errors.priority?.message}
+              fullWidth
+              isClearable
+            />
+          </div>
+        </div>
       </div>
-      <div className="flex flex-col gap-12">
+
+      {/* Notification List */}
+      <div className="flex flex-col gap-3">
         {isNotificationsLoading ? (
           Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
               className="py-3 px-4 border-b border-gray-200 flex gap-3"
             >
-              {/* Icon placeholder */}
               <Skeleton className="h-5 w-5 mt-0.5 shrink-0 rounded-full" />
               <div className="flex-1 flex flex-col gap-2">
-                {/* Title row */}
                 <div className="flex items-center justify-between gap-2">
                   <Skeleton className="h-4 w-2/5 rounded-md" />
                   <Skeleton className="h-3 w-16 rounded-md" />
                 </div>
-                {/* Message */}
                 <Skeleton
-                  className={`h-3 rounded-md ${
-                    i % 2 === 0 ? "w-3/4" : "w-5/6"
-                  }`}
+                  className={`h-3 rounded-md ${i % 2 === 0 ? "w-3/4" : "w-5/6"}`}
                 />
                 <Skeleton className="h-3 w-1/2 rounded-md" />
-                {/* Footer row */}
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-3 w-16 rounded-md" />
                   <Skeleton className="h-5 w-14 rounded-full" />
@@ -194,7 +194,7 @@ export default function NotificationPage() {
             />
           ))
         ) : (
-          <div className="col-span-full flex justify-center">
+          <div className="flex justify-center">
             <EmptyPage
               imageSrc={NoDataImage}
               imageAlt="No Notifications Found"
@@ -206,7 +206,8 @@ export default function NotificationPage() {
         )}
       </div>
 
-      <div className="flex items-center justify-between mt-6 gap-4">
+      {/* Pagination */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-2">
         <div className="flex items-center gap-3">
           <span className="text-sm text-gray-600">Show</span>
           <Select
@@ -230,45 +231,44 @@ export default function NotificationPage() {
               : "entries"}
           </span>
         </div>
-        <div className="flex items-center gap-4">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handlePreviousPage();
-                  }}
-                  className={
-                    !canGoBack
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
-                />
-              </PaginationItem>
-              <PaginationItem>
-                <span className="text-sm px-3 text-gray-700">
-                  Page {pageIndex + 1} of {totalPages || 1}
-                </span>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNextPage();
-                  }}
-                  className={
-                    !canGoNext
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
+
+        <Pagination className="w-auto mx-0">
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePreviousPage();
+                }}
+                className={
+                  !canGoBack
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer"
+                }
+              />
+            </PaginationItem>
+            <PaginationItem>
+              <span className="text-sm px-3 text-gray-700">
+                Page {pageIndex + 1} of {totalPages || 1}
+              </span>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNextPage();
+                }}
+                className={
+                  !canGoNext
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer"
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       </div>
     </div>
   );

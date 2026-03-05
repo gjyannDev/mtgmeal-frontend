@@ -14,7 +14,7 @@ export default function AdminMyOrderPage() {
       </Helmet>
       <div className="flex flex-col gap-24">
         <Tabs defaultValue="delivered" className="w-full">
-          <TabsList className="flex gap-24 bg-transparent justify-start border-none shadow-none p-0">
+          <TabsList className="flex flex-wrap gap-3 sm:gap-6 bg-transparent justify-start border-none shadow-none p-0 h-auto">
             <TabsTrigger value="delivered" className={tabTriggerClass}>
               <Package className="h-4 w-4" />
               Delivered Orders

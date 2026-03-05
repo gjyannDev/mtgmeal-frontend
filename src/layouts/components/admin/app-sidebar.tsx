@@ -74,7 +74,16 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar
+      collapsible="icon"
+      style={
+        {
+          "--sidebar-width": "200px",
+          "--sidebar-width-icon": "3.5rem",
+        } as React.CSSProperties
+      }
+      className="md:[--sidebar-width:220px] lg:[--sidebar-width:260px] h-full"
+    >
       <SidebarContent className="flex h-full flex-col bg-[#07171F] text-white">
         <SidebarHeader className="flex overflow-hidden">
           {!isCollapsed && <img src={Logo} className="w-132" />}
@@ -118,7 +127,6 @@ export function AppSidebar() {
                     );
                   }
 
-                  // ✅ No asChild — SidebarMenuButton stays as <button>, Link is inside
                   return (
                     <SidebarMenuItem key={item.key}>
                       <SidebarMenuButton
@@ -141,7 +149,6 @@ export function AppSidebar() {
                   const Icon = item.icon;
                   return (
                     <SidebarMenuItem key={item.key}>
-                      {/* ✅ No asChild — icon centering works properly */}
                       <SidebarMenuButton
                         size="lg"
                         tooltip={item.title}
