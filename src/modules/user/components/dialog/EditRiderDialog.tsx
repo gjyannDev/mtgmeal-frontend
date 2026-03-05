@@ -6,7 +6,9 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { TextField } from "@/my-components/form/TextField";
+import { Eye, EyeOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -52,6 +54,7 @@ export function EditRiderDialog({
       const profile = user.profile as RiderProfile;
       reset({
         email: user.email,
+        password: "",
         profile: {
           riderName: profile?.riderName || "",
           phoneNumber: profile?.phoneNumber || "",
@@ -65,6 +68,7 @@ export function EditRiderDialog({
   }, [user, open, reset]);
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleRequestClose = () => {
     if (isDirty) {
@@ -140,6 +144,38 @@ export function EditRiderDialog({
                   error={errors.email?.message}
                   disabled
                 />
+
+                <div className="space-y-1">
+                  <label className="text-sm font-display font-bold text-black-secondary">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Leave blank to keep current password"
+                      autoComplete="new-password"
+                      className="placeholder:text-sm placeholder:text-placeholder pr-10"
+                      {...register("password")}
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      tabIndex={-1}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-sm text-destructive">
+                      {errors.password.message as string}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Rider Profile */}
