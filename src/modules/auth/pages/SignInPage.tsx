@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link, useLocation } from "react-router-dom";
 import type { UserRole } from "../../user/types/user.types";
@@ -26,6 +27,18 @@ export default function SignInPage() {
 
   return (
     <section className="min-h-screen flex justify-center py-40">
+      <Helmet>
+        <title>
+          {intent === "customer"
+            ? "Sign In"
+            : intent === "admin"
+              ? "Admin Sign In"
+              : intent === "kitchen"
+                ? "Kitchen Sign In"
+                : "Rider Sign In"}
+          {" | MTG Meal"}
+        </title>
+      </Helmet>
       <div className="w-full max-w-md p-6">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-xl text-black text-center">

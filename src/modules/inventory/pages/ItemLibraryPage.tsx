@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,6 +68,9 @@ export default function ItemLibraryPage() {
 
   return (
     <div className="flex flex-col">
+      <Helmet>
+        <title>Item Library | MTG Meal</title>
+      </Helmet>
       <CustomDialog
         open={showCloseConfirm}
         onOpenChange={setShowCloseConfirm}

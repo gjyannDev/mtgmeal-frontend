@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import NotificationItem from "@/modules/notifications/components/NotificationItem";
 import {
   NotificationFiltlerFormSchema,
@@ -115,6 +116,9 @@ export default function NotificationPage() {
 
   return (
     <div className="flex flex-col gap-24">
+      <Helmet>
+        <title>Notifications | MTG Meal</title>
+      </Helmet>
       <div className="flex items-start justify-between">
         <div className="flex gap-16">
           <SelectField

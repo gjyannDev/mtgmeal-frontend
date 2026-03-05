@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useEffect } from "react";
@@ -61,6 +62,9 @@ export default function VerifyPasswordResetOTPPage() {
 
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
+      <Helmet>
+        <title>Verify Reset Code | MTG Meal</title>
+      </Helmet>
       <div className="space-y-4">
         <img
           src={SendEmail}

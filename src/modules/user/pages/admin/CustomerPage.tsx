@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
@@ -201,6 +202,9 @@ export default function CustomerPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Helmet>
+        <title>Customers | MTG Meal</title>
+      </Helmet>
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-stretch">
         <CustomerStatCard

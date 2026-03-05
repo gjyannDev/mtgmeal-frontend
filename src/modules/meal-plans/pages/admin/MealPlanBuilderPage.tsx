@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +78,9 @@ export default function MealPlanBuilderPage() {
 
   return (
     <section className="flex flex-col gap-24">
+      <Helmet>
+        <title>Meal Plan Builder | MTG Meal</title>
+      </Helmet>
       <CustomDialog
         open={showCloseConfirm}
         onOpenChange={setShowCloseConfirm}

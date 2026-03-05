@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
 import CustomerDetailsPage from "@/modules/user/components/profile/CustomerDetailsPage";
@@ -20,6 +21,9 @@ export default function UserProfilePage() {
 
   return (
     <section className="py-24">
+      <Helmet>
+        <title>Profile | MTG Meal</title>
+      </Helmet>
       <Tabs
         className="my-12"
         value={activeTab}

@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import SubscriptionCard from "@/modules/orders/components/cards/SubscriptionCard";
 import { useGetAllCustomerSubscription } from "@/modules/orders/queries/orders.queries";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
@@ -16,6 +17,9 @@ export default function MyOrdersPage() {
 
   return (
     <section className="flex flex-col gap-32 mb-40">
+      <Helmet>
+        <title>Orders & Subscriptions | MTG Meal</title>
+      </Helmet>
       <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
         <h1 className="font-display text-black text-3xl">
           Orders & Subscriptions

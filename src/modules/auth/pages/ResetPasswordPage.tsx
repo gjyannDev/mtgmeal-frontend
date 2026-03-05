@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
@@ -66,6 +67,9 @@ export default function ResetPasswordPage() {
 
   return (
     <section className="min-h-screen flex justify-center py-40">
+      <Helmet>
+        <title>Set New Password | MTG Meal</title>
+      </Helmet>
       <div className="w-full max-w-md p-6">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-xl text-black text-center">

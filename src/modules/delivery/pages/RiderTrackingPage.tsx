@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,6 +84,9 @@ export default function RiderTrackingPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Helmet>
+        <title>Rider Tracking | MTG Meal</title>
+      </Helmet>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div></div>

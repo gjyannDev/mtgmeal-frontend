@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
@@ -5,6 +6,9 @@ import AuthForm from "../components/AuthForm";
 export default function SignUpPage() {
   return (
     <section className="min-h-screen flex justify-center py-40">
+      <Helmet>
+        <title>Sign Up | MTG Meal</title>
+      </Helmet>
       <div className="w-full max-w-md p-6">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-xl text-black text-center">

@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
 import queryClient from "./app/config/query.client";
 import { mainRouter } from "./app/router/main.routes";
 import "./styles/index.css";
@@ -25,7 +26,7 @@ const TOAST_OFFSET = Number(import.meta.env.VITE_TOAST_OFFSET ?? 64);
 setNavigate(mainRouter.navigate);
 
 createRoot(document.getElementById("root")!).render(
-  <>
+  <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       {import.meta.env.NODE_ENV ? (
         <StrictMode>
@@ -37,5 +38,5 @@ createRoot(document.getElementById("root")!).render(
       <Toaster position={TOAST_POSITION} offset={TOAST_OFFSET} richColors />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
-  </>,
+  </HelmetProvider>,
 );

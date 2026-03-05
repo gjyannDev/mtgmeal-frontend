@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -140,6 +141,9 @@ export default function DeliveryBoardPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
+      <Helmet>
+        <title>Delivery Board | MTG Meal</title>
+      </Helmet>
       {/* Filters */}
       <div className="flex justify-between items-end">
         <div className="flex gap-24">

@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
@@ -83,6 +84,9 @@ export default function SalesTransactionsPage() {
 
   return (
     <section className="flex flex-col gap-24">
+      <Helmet>
+        <title>Sales Transactions | MTG Meal</title>
+      </Helmet>
       <div className="flex justify-between items-center">
         <div className="flex items-center py-4 gap-40">
           <div className="flex flex-col justify-self-start">

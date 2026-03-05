@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { ReportsCard } from "@/modules/sales/components/cards/ReportsCard";
 import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
 import {
@@ -122,6 +123,9 @@ export default function SalesReportPage() {
 
   return (
     <div>
+      <Helmet>
+        <title>Sales Report | MTG Meal</title>
+      </Helmet>
       <div className="flex flex-col gap-40">
         <div className="flex flex-col gap-24">
           <div className="flex flex-row justify-between">

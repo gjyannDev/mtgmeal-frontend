@@ -1,4 +1,5 @@
-﻿import { Button } from "@/components/ui/button";
+﻿import { Helmet } from "react-helmet-async";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { DataTable } from "@/my-components/ui/data-table";
@@ -221,6 +222,9 @@ export default function UsersPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Helmet>
+        <title>Users | MTG Meal</title>
+      </Helmet>
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <Card>

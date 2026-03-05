@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -222,6 +223,9 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Helmet>
+        <title>Settings | MTG Meal</title>
+      </Helmet>
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex gap-24 bg-transparent justify-between border-none shadow-none p-0 ">

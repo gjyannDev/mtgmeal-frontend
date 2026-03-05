@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -309,6 +310,9 @@ export default function RouteOptimizerPage() {
 
   return (
     <div className="flex flex-col gap-28 py-24">
+      <Helmet>
+        <title>Route Optimizer | MTG Meal</title>
+      </Helmet>
       {/* Filter Bar */}
       <Card>
         <CardContent className="py-24 px-16">

@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import {
@@ -102,6 +103,9 @@ export default function VerifyOTPPage() {
 
   return (
     <section className="min-h-screen flex flex-col justify-center items-center text-center px-4 gap-8">
+      <Helmet>
+        <title>Verify Email | MTG Meal</title>
+      </Helmet>
       <div className="space-y-4">
         <img
           src={SendEmail}

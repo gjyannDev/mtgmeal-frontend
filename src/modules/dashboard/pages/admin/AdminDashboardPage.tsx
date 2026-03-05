@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { stockAlertColumns } from "@/modules/dashboard/components/table/stock.alert.columns";
 import {
@@ -127,6 +128,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
+      <Helmet>
+        <title>Dashboard | MTG Meal</title>
+      </Helmet>
       <div></div>
       <div className="flex flex-col gap-24">
         {/* ===== STAT CARDS ===== */}
