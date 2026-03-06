@@ -63,6 +63,12 @@ export function StaffDetailsDialog({
                 <p className="text-sm text-muted-foreground">Created At</p>
                 <p className="font-medium">{toISODate(user.createdAt)}</p>
               </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Last Login</p>
+                <p className="font-medium">
+                  {user.lastLoginAt ? toISODate(user.lastLoginAt) : "Never"}
+                </p>
+              </div>
             </div>
           </div>
 
