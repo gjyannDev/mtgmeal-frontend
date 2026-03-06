@@ -144,8 +144,8 @@ export default function ItemLibraryPage() {
         </Sheet>
       </div>
       <div className="flex flex-col gap-24  ">
-        <div className="w-1/2 flex flex-row flex-wrap gap-24 items-end">
-          <div className="flex flex-col flex-1 min-w-24">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-end w-full lg:w-1/2">
+          <div className="flex flex-col w-full sm:flex-1 sm:min-w-40">
             <label className="text-sm text-gray-500 invisible">Search</label>
             <Input
               placeholder="Filter item name...."
@@ -156,7 +156,7 @@ export default function ItemLibraryPage() {
             />
           </div>
 
-          <div className="flex-1 min-w-24">
+          <div className="w-full sm:flex-1 sm:min-w-36">
             <SelectField
               name="itemCategory"
               label="Category"
@@ -168,7 +168,7 @@ export default function ItemLibraryPage() {
             />
           </div>
 
-          <div className="flex-1 min-w-24">
+          <div className="w-full sm:flex-1 sm:min-w-36">
             <SelectField
               name="stockStatus"
               label="Stock Status"

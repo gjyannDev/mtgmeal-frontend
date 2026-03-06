@@ -92,12 +92,15 @@ export const SaleTransactionPopulatedOrderSchema = z.object({
 
 export const SaleTransactionPopulatedSubSchema = z.object({
   _id: ObjectIdStringSchema,
+  customerName: z.string().optional(),
   amount: z.number().optional(),
-  metadata: z.object({
-    label: z.string(),
-    address: AddressSchema,
-    customerNotes: z.string().optional(),
-  }),
+  metadata: z
+    .object({
+      label: z.string(),
+      address: AddressSchema,
+      customerNotes: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const UpdateOrderDtoSchema = OrderSchema.partial();

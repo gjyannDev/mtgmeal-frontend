@@ -12,6 +12,17 @@ export const getCustomerColumns = ({
   onCancelSubscription,
 }: CustomerColumnsProps): ColumnDef<SubscriptionWithUser>[] => [
   {
+    id: "customerName",
+    accessorKey: "saleTransactionId",
+    header: "Customer Name",
+    cell: ({ row }) => {
+      const sale = row.original.saleTransactionId;
+      return sale !== null && typeof sale === "object" && "customerName" in sale
+        ? sale.customerName || "-"
+        : "-";
+    },
+  },
+  {
     id: "email",
     accessorKey: "userId",
     header: "Customer Email",
@@ -53,14 +64,12 @@ export const getCustomerColumns = ({
     },
   },
   {
-    id: "createdAt",
-    accessorKey: "userId",
-    header: "Member Since",
+    id: "subscriptionEndDate",
+    accessorKey: "endDate",
+    header: "Subscription End",
     cell: ({ row }) => {
-      const user = row.original.userId;
-      return user !== null && typeof user === "object"
-        ? toISODate(user.createdAt)
-        : "-";
+      const date = row.original.endDate;
+      return date ? toISODate(date) : "-";
     },
   },
   {

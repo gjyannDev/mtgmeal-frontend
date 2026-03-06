@@ -106,6 +106,16 @@ export function mapMealPlanCategoryToOptions(
   }));
 }
 
+export function mapMealPlanNameToOptions(
+  categories?: MealPlanCategoryReturnedData[],
+): OptionType[] {
+  if (!categories) return [];
+  return categories.map((category) => ({
+    label: category.mealPlanName,
+    value: category.mealPlanName,
+  }));
+}
+
 export function mapMealOptions(
   categories: Array<MealOptionsReturnedData>,
   defaultValue?: string,

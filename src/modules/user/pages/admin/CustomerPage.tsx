@@ -16,8 +16,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/my-components/form/SelectField";
 import { FeedbackDetailsDialog } from "../../components/dialog/FeedbackDetailsDialog";
 import { getCustomerColumns } from "../../components/table/customer.columns";
 import { getFeedbackColumns } from "../../components/table/feedback.columns";
@@ -35,6 +37,14 @@ import type {
 import { CustomerStatCard } from "@/modules/user/components/cards/CustomerStatsCard";
 import type { SubscriptionWithUser } from "@/modules/orders/types/orders.types";
 import { CancelSubscriptionAdmin } from "@/modules/user/components/dialog/CancelSubscriptionDialogAdmin";
+import { useGetAllMealPlanCategory } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { mapMealPlanNameToOptions } from "@/utils/select-options.utils";
+
+const SUBSCRIPTION_STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "completed", label: "Completed" },
+];
 
 export default function CustomerPage() {
   const [activeTab, setActiveTab] = useState("customers");
@@ -42,11 +52,23 @@ export default function CustomerPage() {
   // Customer tab state
   const [customerPageIndex, setCustomerPageIndex] = useState(0);
   const [customerPageSize, setCustomerPageSize] = useState(10);
-  const [customerColumnFilters, setCustomerColumnFilters] =
-    useState<ColumnFiltersState>([]);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] =
     useState<SubscriptionWithUser | null>(null);
+
+  // Customer filter form
+  const filterForm = useForm({
+    defaultValues: {
+      search: "",
+      mealPlanName: "",
+      subscriptionStatus: "",
+    },
+  });
+
+  const { watch, control } = filterForm;
+  const search = watch("search");
+  const mealPlanName = watch("mealPlanName");
+  const subscriptionStatus = watch("subscriptionStatus");
 
   // Feedback tab state
   const [feedbackPageIndex, setFeedbackPageIndex] = useState(0);
@@ -59,6 +81,7 @@ export default function CustomerPage() {
 
   // Queries
   const { data: stats } = useGetCustomerStats();
+  const { data: mealPlanCategories } = useGetAllMealPlanCategory();
   const {
     data: customersData,
     isLoading: isCustomersLoading,
@@ -66,6 +89,9 @@ export default function CustomerPage() {
   } = useGetAllCustomers({
     page: customerPageIndex + 1,
     limit: customerPageSize,
+    search,
+    mealPlanName,
+    subscriptionStatus,
   });
   const {
     data: feedbacksData,
@@ -153,13 +179,10 @@ export default function CustomerPage() {
       ? Math.ceil(customersData.pagination.total / customerPageSize)
       : 0,
     state: {
-      columnFilters: customerColumnFilters,
       pagination: { pageIndex: customerPageIndex, pageSize: customerPageSize },
     },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnFiltersChange: setCustomerColumnFilters,
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -247,36 +270,58 @@ export default function CustomerPage() {
           </TabsTrigger>
         </TabsList>
         {/* Customers Tab */}
-        <TabsContent value="customers" className="space-y-4">
-          <div className="flex items-center py-4">
-            <Input
-              placeholder="Filter by email..."
-              value={
-                (customerTable
-                  .getColumn("email")
-                  ?.getFilterValue() as string) ?? ""
-              }
-              onChange={(event) =>
-                customerTable
-                  .getColumn("email")
-                  ?.setFilterValue(event.target.value)
-              }
-              className="max-w-xs"
-            />
-          </div>
-          <div className="space-y-3">
-            <DataTable
-              table={customerTable}
-              isLoading={isCustomersLoading}
-              isError={isCustomersError}
-              errorMessage="Failed to load customers."
-              noDataMessage={
-                customersData?.subscriptions.length === 0
-                  ? "No customers found."
-                  : undefined
-              }
-            />
-            <DataTablePagination table={customerTable} />
+        <TabsContent value="customers">
+          <div className="flex flex-col gap-24">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-end w-full lg:w-1/2">
+              <div className="flex flex-col w-full sm:flex-1 sm:min-w-40">
+                <label className="text-sm text-gray-500 invisible">
+                  Search
+                </label>
+                <Input
+                  placeholder="Search by name or email..."
+                  value={search}
+                  onChange={(event) =>
+                    filterForm.setValue("search", event.target.value)
+                  }
+                />
+              </div>
+              <div className="w-full sm:flex-1 sm:min-w-36">
+                <SelectField
+                  name="mealPlanName"
+                  label="Meal Plan"
+                  control={control}
+                  placeholder="All Plans"
+                  options={mapMealPlanNameToOptions(mealPlanCategories)}
+                  isClearable
+                  fullWidth
+                />
+              </div>
+              <div className="w-full sm:flex-1 sm:min-w-36">
+                <SelectField
+                  name="subscriptionStatus"
+                  label="Status"
+                  control={control}
+                  placeholder="All Statuses"
+                  options={SUBSCRIPTION_STATUS_OPTIONS}
+                  isClearable
+                  fullWidth
+                />
+              </div>
+            </div>
+            <div className="space-y-3">
+              <DataTable
+                table={customerTable}
+                isLoading={isCustomersLoading}
+                isError={isCustomersError}
+                errorMessage="Failed to load customers."
+                noDataMessage={
+                  customersData?.subscriptions.length === 0
+                    ? "No customers found."
+                    : undefined
+                }
+              />
+              <DataTablePagination table={customerTable} />
+            </div>
           </div>
         </TabsContent>
 
