@@ -1,10 +1,12 @@
 import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { stockAlertColumns } from "@/modules/dashboard/components/table/stock.alert.columns";
 import {
   useStockAlertSummary,
   useStockAlertTable,
 } from "@/modules/inventory/queries/inventory.queries";
+import { useGeneratePurchaseRequest } from "@/modules/inventory/queries/purchase-request.queries";
 import { useGetCancellationRequests } from "@/modules/orders/queries/orders.queries";
 import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
 import { PeriodFilter } from "@/modules/sales/types/sales.types";
@@ -22,22 +24,31 @@ import {
 } from "@tanstack/react-table";
 import {
   AlertTriangle,
+  ClipboardList,
   MessageSquareWarningIcon,
   ShoppingBag,
   TrendingUp,
   Users,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { formatCurrencyAmount } from "@/utils/utils";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import {
   stockConfig,
   topMealPlansConfig,
 } from "@/modules/dashboard/config/dashboard.chart.config";
 
 export default function AdminDashboardPage() {
+  const navigate = useNavigate();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  const generatePR = useGeneratePurchaseRequest();
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Purchase Request",
+  });
 
   const {
     data: salesAnalytics,
@@ -171,11 +182,38 @@ export default function AdminDashboardPage() {
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-lg">Inventory Status</h1>
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-lg font-semibold text-primary">
                 <MessageSquareWarningIcon className="h-16 w-16 text-primary" />
                 Stock Alert
               </CardTitle>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    generatePR.mutate(
+                      {},
+                      buildCallbacks("create", "Purchase Request", {
+                        onSuccess: () =>
+                          navigate("/admin/inventory/purchase-requests"),
+                      }),
+                    )
+                  }
+                  disabled={generatePR.isPending}
+                >
+                  <ClipboardList className="mr-1 h-4 w-4" />
+                  {generatePR.isPending
+                    ? "Generating..."
+                    : "Generate Purchase Request"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate("/admin/inventory/purchase-requests")}
+                >
+                  View All PRs
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               <DataTable

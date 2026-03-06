@@ -12,6 +12,8 @@ import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
 import type { Table as RTTable } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 import { List } from "lucide-react";
+import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
+import { TooltipTrigger } from "@radix-ui/react-tooltip";
 
 interface DataTableProps<TData> {
   table: RTTable<TData>;
@@ -94,21 +96,30 @@ export function DataTable<TData>({
 
     // Data rows
     return table.getRowModel().rows.map((row) => (
-      <TableRow
-        key={row.id}
-        data-state={row.getIsSelected() && "selected"}
-        className={`hover:bg-gray-50 transition-colors${onRowClick ? " cursor-pointer" : ""}`}
-        onClick={() => onRowClick?.(row.original)}
-      >
-        {row.getVisibleCells().map((cell) => (
-          <TableCell
-            key={cell.id}
-            className="px-6 py-4.5 text-sm text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+      <Tooltip key={row.id}>
+        <TooltipTrigger asChild>
+          <TableRow
+            key={row.id}
+            data-state={row.getIsSelected() && "selected"}
+            className={`hover:bg-gray-50 transition-colors${onRowClick ? " cursor-pointer" : ""}`}
+            onClick={() => onRowClick?.(row.original)}
           >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </TableCell>
-        ))}
-      </TableRow>
+            {row.getVisibleCells().map((cell) => (
+              <TableCell
+                key={cell.id}
+                className="px-6 py-4.5 text-sm text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+              >
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </TableCell>
+            ))}
+          </TableRow>
+        </TooltipTrigger>
+        {onRowClick && (
+          <TooltipContent side="top">
+            <p>Click to view details</p>
+          </TooltipContent>
+        )}
+      </Tooltip>
     ));
   };
 
