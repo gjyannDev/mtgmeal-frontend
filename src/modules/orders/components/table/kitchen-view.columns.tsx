@@ -41,11 +41,13 @@ export const kitchenViewColumns: ColumnDef<DailyKitchenViewTableData>[] = [
       />
     ),
     cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      </div>
     ),
   },
   {
@@ -72,10 +74,6 @@ export const kitchenViewColumns: ColumnDef<DailyKitchenViewTableData>[] = [
   {
     accessorKey: "kitchenDate",
     header: "Kitchen Date",
-  },
-  {
-    accessorKey: "deliveryDate",
-    header: "Delivery Date",
   },
   {
     accessorKey: "deliveryArea",

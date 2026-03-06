@@ -132,6 +132,7 @@ export default function TodayViewTab() {
 
   const selectedRows = customerOrdersTable.getSelectedRowModel().rows;
   const selectedCount = selectedRows.length;
+  const hasData = customerOrdersTable.getRowModel().rows.length > 0;
 
   const handleBulkUpdateStatus = () => {
     if (!targetStatus) return;
@@ -234,7 +235,7 @@ export default function TodayViewTab() {
                 type="button"
                 className="w-full sm:w-auto"
                 onClick={handleDownloadAllergyReport}
-                disabled={!kitchenDate || isDownloadingReport}
+                disabled={!kitchenDate || isDownloadingReport || !hasData}
               >
                 {isDownloadingReport ? (
                   <Loader2 className="animate-spin" />
