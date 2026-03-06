@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { formatDate } from "@/utils/date.utils";
 import {
   ItemSchema,
   type ItemFormValues,
@@ -38,10 +39,14 @@ export default function ItemSheet({
       sku: initialData?.sku ?? "",
       itemName: initialData?.itemName ?? "",
       unit: initialData?.unit ?? undefined,
-      itemCategory: initialData?.itemCategory ?? "",
+      itemUnit: initialData?.itemUnit ?? undefined,
+      itemCategory: initialData?.itemCategory ?? undefined,
       itemNotes: initialData?.itemNotes ?? "",
       currentStock: initialData?.currentStock ?? undefined,
       reorderLevel: initialData?.reorderLevel ?? undefined,
+      expirationDate: initialData?.expirationDate
+        ? formatDate(initialData.expirationDate)
+        : null,
       unitCost: initialData?.unitCost ?? undefined,
     },
   });
@@ -67,7 +72,7 @@ export default function ItemSheet({
           id: initialData._id,
           values: data,
         },
-        buildCallbacks("update", data.itemName)
+        buildCallbacks("update", data.itemName),
       );
 
       return;
@@ -83,6 +88,7 @@ export default function ItemSheet({
       "sku",
       "itemName",
       "itemCategory",
+      "itemUnit",
       "unit",
       "unitCost",
     ]);
@@ -147,8 +153,8 @@ export default function ItemSheet({
                   ? "Saving..."
                   : "Save Changes"
                 : isCreatingItem
-                ? "Saving..."
-                : "Create Item"}
+                  ? "Saving..."
+                  : "Create Item"}
             </Button>
           ) : (
             <Button

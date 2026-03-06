@@ -45,7 +45,7 @@ export function DataTable<TData>({
               {Array.from({ length: colSpan }).map((_, j) => (
                 <TableCell
                   key={j}
-                  className="px-6 py-4.5 border-b border-gray-200 last:border-r-0"
+                  className="px-3 py-3 border-b border-gray-200 last:border-r-0"
                 >
                   <Skeleton
                     className={`h-12 ${widthPattern[(i + j) % widthPattern.length]} rounded-md`}
@@ -64,7 +64,7 @@ export function DataTable<TData>({
         <TableRow>
           <TableCell
             colSpan={colSpan}
-            className="h-32 border-b border-gray-200 px-6"
+            className="h-32 border-b border-gray-200 px-3"
           >
             <ErrorAlert message={errorMessage} />
           </TableCell>
@@ -107,7 +107,7 @@ export function DataTable<TData>({
             {row.getVisibleCells().map((cell) => (
               <TableCell
                 key={cell.id}
-                className="px-6 py-4.5 text-sm text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+                className="px-3 py-3 text-sm text-gray-700 text-left border-b border-gray-200 last:border-r-0"
               >
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </TableCell>
@@ -133,7 +133,7 @@ export function DataTable<TData>({
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
-                  className="px-6 py-4.5 text-sm font-semibold text-gray-700 text-left border-b border-gray-200 last:border-r-0"
+                  className="px-3 py-3 text-sm font-semibold text-gray-700 text-left border-b border-gray-200 last:border-r-0"
                 >
                   {header.isPlaceholder
                     ? null

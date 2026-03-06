@@ -19,6 +19,36 @@ export const UnitEnum = {
   Milliliter: "ml",
 } as const;
 
+export const ItemPackagingEnum = {
+  Sack: "sack",
+  Box: "box",
+  Tray: "tray",
+  Pack: "pack",
+  Bottle: "bottle",
+  Can: "can",
+} as const;
+
+export const ItemCategoryEnum = {
+  Meat: "meat",
+  Vegetables: "vegetables",
+  Fruits: "fruits",
+  Dairy: "dairy",
+  DryGoods: "dry_goods",
+  Spices: "spices",
+  Beverages: "beverages",
+  Condiments: "condiments",
+  FrozenGoods: "frozen_goods",
+  Packaging: "packaging",
+} as const;
+
+export const StockStatusEnum = {
+  Critical: "critical",
+  High: "high",
+  Medium: "medium",
+  Low: "low",
+  Good: "good",
+} as const;
+
 export const StockAlertCategoryEnum = {
   OutOfStock: "Out of Stock",
   Critical: "Critical - Reorder Immediately",
@@ -40,6 +70,9 @@ export type ItemSheetParams = {
 export type ItemTableFilterValue = {
   pageIndex: number;
   pageSize: number;
+  itemName?: string;
+  itemCategory?: string;
+  stockStatus?: string;
 };
 
 export type UpdateItemMutationParams = {

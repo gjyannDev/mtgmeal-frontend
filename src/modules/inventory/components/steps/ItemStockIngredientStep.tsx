@@ -1,4 +1,5 @@
 import { FieldGroup, FieldSet } from "@/components/ui/field";
+import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { TextField } from "@/my-components/form/TextField";
 import { useFormContext } from "react-hook-form";
@@ -7,6 +8,7 @@ import type { ItemFormValues } from "../../inventory.schema";
 export default function ItemStockIngredientStep() {
   const {
     register,
+    control,
     formState: { errors },
   } = useFormContext<ItemFormValues>();
 
@@ -42,6 +44,14 @@ export default function ItemStockIngredientStep() {
             error={errors.reorderLevel?.message}
           />
         </div>
+      </FieldGroup>
+      <FieldGroup>
+        <DateSelectField
+          name="expirationDate"
+          label="Expiration Date *"
+          control={control}
+          error={errors.expirationDate?.message}
+        />
       </FieldGroup>
       <FieldGroup>
         {/* Item Notes */}

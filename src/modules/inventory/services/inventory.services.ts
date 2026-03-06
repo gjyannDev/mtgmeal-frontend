@@ -49,11 +49,17 @@ export class InventoryService {
   getItemTableDataService = async ({
     pageIndex,
     pageSize,
+    itemName,
+    itemCategory,
+    stockStatus,
   }: ItemTableFilterValue): Promise<PaginatedItemTableResponse> => {
     const params = new URLSearchParams();
 
     if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
     if (pageSize) params.append("pageSize", String(pageSize));
+    if (itemName) params.append("itemName", itemName);
+    if (itemCategory) params.append("itemCategory", itemCategory);
+    if (stockStatus) params.append("stockStatus", stockStatus);
 
     return apiClient.get<PaginatedItemTableResponse>(
       `${this.itemBasepath}/get?${params.toString()}`,

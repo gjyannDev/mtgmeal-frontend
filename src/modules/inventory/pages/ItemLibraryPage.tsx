@@ -10,26 +10,34 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { SelectField } from "@/my-components/form/SelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  useReactTable,
-  type ColumnFiltersState,
-} from "@tanstack/react-table";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import ItemDetailDialog from "../components/dialog/ItemDetailDialog";
 import ItemSheet from "../components/sheet/ItemSheet";
 import { itemColumns } from "../components/table/item.columns";
 import { useGetItemTableData } from "../queries/inventory.queries";
+import type { ItemTableData } from "../inventory.schema";
+import { mapItemCategoryToOptions } from "@/utils/select-options.utils";
+
+const STOCK_STATUS_OPTIONS = [
+  { value: "critical", label: "Critical" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
+  { value: "good", label: "Good" },
+];
 
 export default function ItemLibraryPage() {
   const [open, setOpen] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
   const handleSheetOpenChange = (isOpen: boolean) => {
     if (!isOpen) setShowCloseConfirm(true);
@@ -41,21 +49,42 @@ export default function ItemLibraryPage() {
     setOpen(false);
   };
 
+  const handleRowClick = (row: ItemTableData) => {
+    setSelectedItemId(row._id);
+  };
+
+  const filterForm = useForm({
+    defaultValues: {
+      itemName: "",
+      itemCategory: "",
+      stockStatus: "",
+    },
+  });
+
+  const { watch, control } = filterForm;
+  const itemName = watch("itemName");
+  const itemCategory = watch("itemCategory");
+  const stockStatus = watch("stockStatus");
+
   const {
     data: itemData,
     isLoading: isItemLoading,
     isError: isItemError,
-  } = useGetItemTableData({ pageIndex, pageSize });
+  } = useGetItemTableData({
+    pageIndex,
+    pageSize,
+    itemName,
+    itemCategory,
+    stockStatus,
+  });
 
   const table = useReactTable({
     data: itemData?.rows ?? [],
     columns: itemColumns,
     pageCount: itemData ? Math.ceil(itemData.totalCount / pageSize) : 0,
-    state: { columnFilters, pagination: { pageIndex, pageSize } },
+    state: { pagination: { pageIndex, pageSize } },
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnFiltersChange: setColumnFilters,
     onPaginationChange: (updater) => {
       const newState =
         typeof updater === "function"
@@ -114,19 +143,40 @@ export default function ItemLibraryPage() {
           </SheetContent>
         </Sheet>
       </div>
-      <div className="flex flex-col gap-24">
-        <div>
-          <div className="flex flex-col justify-self-start w-224">
+      <div className="flex flex-col gap-24  ">
+        <div className="w-1/2 flex flex-row flex-wrap gap-24 items-end">
+          <div className="flex flex-col flex-1 min-w-24">
             <label className="text-sm text-gray-500 invisible">Search</label>
             <Input
               placeholder="Filter item name...."
-              value={
-                (table.getColumn("itemName")?.getFilterValue() as string) ?? ""
-              }
+              value={itemName}
               onChange={(event) =>
-                table.getColumn("itemName")?.setFilterValue(event.target.value)
+                filterForm.setValue("itemName", event.target.value)
               }
-              className="max-w-sm"
+            />
+          </div>
+
+          <div className="flex-1 min-w-24">
+            <SelectField
+              name="itemCategory"
+              label="Category"
+              control={control}
+              placeholder="All Categories"
+              options={mapItemCategoryToOptions()}
+              isClearable
+              fullWidth
+            />
+          </div>
+
+          <div className="flex-1 min-w-24">
+            <SelectField
+              name="stockStatus"
+              label="Stock Status"
+              control={control}
+              placeholder="All Statuses"
+              options={STOCK_STATUS_OPTIONS}
+              isClearable
+              fullWidth
             />
           </div>
         </div>
@@ -139,10 +189,19 @@ export default function ItemLibraryPage() {
             noDataMessage={
               itemData?.rows.length === 0 ? "No items found." : undefined
             }
+            onRowClick={handleRowClick}
           />
           <DataTablePagination table={table} showSelected={false} />
         </div>
       </div>
+
+      <ItemDetailDialog
+        itemId={selectedItemId}
+        open={selectedItemId !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedItemId(null);
+        }}
+      />
     </div>
   );
 }

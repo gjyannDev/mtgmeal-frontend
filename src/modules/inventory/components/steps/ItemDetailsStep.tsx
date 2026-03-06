@@ -1,7 +1,11 @@
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
-import { mapUnitToOptions } from "@/utils/select-options.utils";
+import {
+  mapItemCategoryToOptions,
+  mapItemPackagingToOptions,
+  mapUnitToOptions,
+} from "@/utils/select-options.utils";
 import { useFormContext } from "react-hook-form";
 import type { ItemFormValues } from "../../inventory.schema";
 
@@ -13,6 +17,8 @@ export default function ItemDetailsStep() {
   } = useFormContext<ItemFormValues>();
 
   const unitOptions = mapUnitToOptions("Kilogram");
+  const categoryOptions = mapItemCategoryToOptions();
+  const packagingOptions = mapItemPackagingToOptions();
 
   return (
     <FieldSet>
@@ -27,12 +33,15 @@ export default function ItemDetailsStep() {
         />
 
         {/* Category */}
-        <TextField
+        <SelectField
           name="itemCategory"
-          label="Category"
-          placeholder="Enter category"
-          register={register}
+          label="Category *"
+          control={control}
+          placeholder="Select category"
+          options={categoryOptions}
           error={errors.itemCategory?.message}
+          isClearable
+          fullWidth
         />
       </FieldGroup>
 
@@ -47,6 +56,19 @@ export default function ItemDetailsStep() {
           width="w-[172px]"
         />
 
+        <SelectField
+          name="itemUnit"
+          label="Packaging Type *"
+          control={control}
+          placeholder="Select packaging"
+          options={packagingOptions}
+          error={errors.itemUnit?.message}
+          isClearable
+          width="w-[172px]"
+        />
+      </FieldGroup>
+
+      <FieldGroup className="flex flex-col gap-0">
         <TextField
           name="sku"
           label="Stock Keeping Unit"
@@ -54,6 +76,9 @@ export default function ItemDetailsStep() {
           register={register}
           error={errors.sku?.message}
         />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Leave blank to auto-generate.
+        </p>
       </FieldGroup>
 
       <FieldGroup className="flex flex-col gap-3">

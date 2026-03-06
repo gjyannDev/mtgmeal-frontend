@@ -80,6 +80,9 @@ export const useGetItemTableData = (filters: ItemTableFilterValue) => {
       await inventoryService.getItemTableDataService({
         pageIndex: filters.pageIndex,
         pageSize: filters.pageSize,
+        itemName: filters.itemName,
+        itemCategory: filters.itemCategory,
+        stockStatus: filters.stockStatus,
       }),
     select: (data) => ({
       rows: transformItemTableData(data.rows),
@@ -230,6 +233,15 @@ export const useGetItemById = (id: string) => {
     queryKey: inventoryKeys.items.detail(id),
     queryFn: () => inventoryService.getItemByIdService(id),
     select: (payload) => transformItemReturnedToItem(payload),
+    enabled: !!id,
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useGetItemDetailById = (id: string) => {
+  return useQuery<ItemReturnedData>({
+    queryKey: [...inventoryKeys.items.detail(id), "full"],
+    queryFn: () => inventoryService.getItemByIdService(id),
     enabled: !!id,
     staleTime: 1000 * 60 * 3,
   });
