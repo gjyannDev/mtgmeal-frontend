@@ -12,11 +12,14 @@ import {
 } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import WeeklyMenuDetailDialog from "@/modules/meal-plans/components/dialog/WeeklyMenuDetailDialog";
+import type { WeeklyMenuTableData } from "@/modules/meal-plans/meal-plans.schema";
 
 export default function WeeklyMenuBuilderPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [selectedMenuId, setSelectedMenuId] = useState<string | null>(null);
 
   const {
     data: weeklyMenuData,
@@ -48,6 +51,10 @@ export default function WeeklyMenuBuilderPage() {
     },
   });
 
+  const handleRowClick = (row: WeeklyMenuTableData) => {
+    setSelectedMenuId(row._id);
+  };
+
   return (
     <section className="flex flex-col gap-24">
       <div className="flex justify-between items-center">
@@ -73,9 +80,18 @@ export default function WeeklyMenuBuilderPage() {
               ? "No weekly menu found."
               : undefined
           }
+          onRowClick={handleRowClick}
         />
         <DataTablePagination table={table} showSelected={false} />
       </div>
+
+      <WeeklyMenuDetailDialog
+        menuId={selectedMenuId}
+        open={selectedMenuId !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedMenuId(null);
+        }}
+      />
     </section>
   );
 }

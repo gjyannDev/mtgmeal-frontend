@@ -48,17 +48,19 @@ export function SlotRow({
       />
 
       <div className="flex flex-1 items-end gap-2 min-w-0">
-        <SelectField
-          name={`days.${dayIndex}.slots.${slotIndex}.mealId`}
-          label="Meal"
-          control={control}
-          placeholder="Select meal"
-          options={mealOptions ?? []}
-          fullWidth
-          error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.mealId?.message}
-          isClearable
-          showTooltip
-        />
+        <div className="flex-1 min-w-0">
+          <SelectField
+            name={`days.${dayIndex}.slots.${slotIndex}.mealId`}
+            label="Meal"
+            control={control}
+            placeholder="Select meal"
+            options={mealOptions ?? []}
+            fullWidth
+            error={errors.days?.[dayIndex]?.slots?.[slotIndex]?.mealId?.message}
+            isClearable
+            showTooltip
+          />
+        </div>
 
         <Button
           type="button"

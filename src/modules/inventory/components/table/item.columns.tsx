@@ -17,11 +17,11 @@ export const itemColumns: ColumnDef<ItemTableData>[] = [
   },
   {
     accessorKey: "currentStock",
-    header: "Quantity",
+    header: "Qty on Hand",
   },
   {
     accessorKey: "unit",
-    header: "Item Unit",
+    header: "UOM",
   },
   {
     accessorKey: "itemCategory",

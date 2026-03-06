@@ -23,7 +23,7 @@ export default function ItemStockIngredientStep() {
           {/* Initial Quantity */}
           <TextField
             name="currentStock"
-            label="Initial Quantity"
+            label="Initial Quantity *"
             type="number"
             placeholder="Enter initial quantity"
             register={register}
@@ -34,7 +34,7 @@ export default function ItemStockIngredientStep() {
           {/* Reorder Level */}
           <TextField
             name="reorderLevel"
-            label="Reorder Level"
+            label="Reorder Level *"
             type="number"
             placeholder="Enter reorder level"
             register={register}

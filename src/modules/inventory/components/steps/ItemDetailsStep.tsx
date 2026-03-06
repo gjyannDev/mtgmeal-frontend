@@ -20,7 +20,7 @@ export default function ItemDetailsStep() {
         {/* Item Name */}
         <TextField
           name="itemName"
-          label="Item Name"
+          label="Item Name *"
           placeholder="Enter item name"
           register={register}
           error={errors.itemName?.message}
@@ -39,7 +39,7 @@ export default function ItemDetailsStep() {
       <FieldGroup className="flex flex-row gap-2">
         <SelectField
           name="unit"
-          label="Unit of Measurement"
+          label="Unit of Measurement *"
           control={control}
           placeholder="Select unit"
           options={unitOptions}
@@ -65,7 +65,7 @@ export default function ItemDetailsStep() {
         </div>
         <TextField
           name="unitCost"
-          label="Purchase Cost"
+          label="Unit Cost *"
           type="number"
           placeholder="Enter cost"
           register={register}

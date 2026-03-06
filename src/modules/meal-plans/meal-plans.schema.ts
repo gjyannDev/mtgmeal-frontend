@@ -241,3 +241,41 @@ export type WeeklyMenuTableData = z.infer<typeof WeeklyMenuReturnedTableSchema>;
 export type PaginatedWeeklyMenuResponse = z.infer<
   typeof PaginatedWeeklyMenuSchema
 >;
+
+// Populated slot schema (when mealId is populated with mealName)
+export const WeeklyMenuPopulatedSlotSchema = z.object({
+  slot: z.enum([
+    MenuSlots.Breakfast,
+    MenuSlots.Snack,
+    MenuSlots.MealOne,
+    MenuSlots.MealTwo,
+    MenuSlots.MealThree,
+  ]),
+  mealId: z.object({
+    _id: z.string(),
+    mealName: z.string(),
+  }),
+});
+
+export const WeeklyMenuPopulatedDaySchema = z.object({
+  date: DateSchema,
+  slots: z.array(WeeklyMenuPopulatedSlotSchema).default([]),
+});
+
+export type WeeklyMenuPopulatedSlot = z.infer<
+  typeof WeeklyMenuPopulatedSlotSchema
+>;
+export type WeeklyMenuPopulatedDay = z.infer<
+  typeof WeeklyMenuPopulatedDaySchema
+>;
+
+export interface WeeklyMenuDetailData {
+  _id: string;
+  mealPlanId: { _id: string; mealPlanName: string };
+  weekStart: string;
+  weekEnd: string;
+  status: string;
+  days: WeeklyMenuPopulatedDay[];
+  createdAt: string;
+  updatedAt: string;
+}
