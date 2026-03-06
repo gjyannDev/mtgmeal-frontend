@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PurchaseRequestStatusEnum } from "@/modules/inventory/purchase-request.schema";
 import {
   usePurchaseRequestById,
@@ -25,6 +26,7 @@ import { ArrowLeft, Download, Pencil, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PurchaseRequestPDF from "../components/pdf/PurchaseRequestPDF";
+import { formatPeso } from "@/utils/utils";
 
 const PRIORITY_BADGE_STYLE: Record<string, string> = {
   critical: "bg-red-100 text-red-700 border-red-200",
@@ -70,20 +72,26 @@ export default function PurchaseRequestDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center text-muted-foreground">
-        Loading purchase request...
+      <div className="flex flex-col gap-16 my-16">
+        <Skeleton className="h-16 w-48" />
+        <Skeleton className="h-[372px] w-full" />
       </div>
     );
   }
 
   if (isError || !data) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 text-muted-foreground">
-        <p>Failed to load purchase request.</p>
-        <Button variant="outline" onClick={() => navigate(-1)}>
+      <div className="flex flex-col gap-16 my-12">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-fit"
+          onClick={() => navigate("/admin/inventory/purchase-requests")}
+        >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Go Back
+          Back to Purchase Requests
         </Button>
+        <p className="text-muted-foreground">Purchase request not found.</p>
       </div>
     );
   }
@@ -239,7 +247,7 @@ export default function PurchaseRequestDetailPage() {
               )}
               {data.totalEstimatedCost != null && !isEditing && (
                 <span>
-                  Total Estimated Cost: ₱{data.totalEstimatedCost.toFixed(2)}
+                  Total Estimated Cost: {formatPeso(data.totalEstimatedCost)}
                 </span>
               )}
             </div>
@@ -332,7 +340,7 @@ export default function PurchaseRequestDetailPage() {
                       </TableCell>
                       <TableCell className="px-6 py-4.5 text-sm text-gray-700 text-right border-b border-gray-200 tabular-nums">
                         {item.unitCost != null
-                          ? `₱${item.unitCost.toFixed(2)}`
+                          ? formatPeso(item.unitCost)
                           : "—"}
                       </TableCell>
                       <TableCell className="px-6 py-4.5 text-sm text-gray-700 text-right border-b border-gray-200 tabular-nums">
@@ -342,10 +350,10 @@ export default function PurchaseRequestDetailPage() {
                                 item.itemId,
                                 item.unitCost,
                               );
-                              return cost != null ? `₱${cost.toFixed(2)}` : "—";
+                              return cost != null ? formatPeso(cost) : "—";
                             })()
                           : item.totalCost != null
-                            ? `₱${item.totalCost.toFixed(2)}`
+                            ? formatPeso(item.totalCost)
                             : "—"}
                       </TableCell>
                     </TableRow>
@@ -369,9 +377,9 @@ export default function PurchaseRequestDetailPage() {
                     />
                     <TableCell className="px-6 py-4.5 text-sm text-gray-700 text-right border-b border-gray-100 tabular-nums">
                       {isEditing
-                        ? `₱${getEditedTotalEstimated().toFixed(2)}`
+                        ? formatPeso(getEditedTotalEstimated())
                         : data.totalEstimatedCost != null
-                          ? `₱${data.totalEstimatedCost.toFixed(2)}`
+                          ? formatPeso(data.totalEstimatedCost)
                           : "—"}
                     </TableCell>
                   </TableRow>

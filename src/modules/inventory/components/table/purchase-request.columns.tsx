@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import type { PurchaseRequestData } from "@/modules/inventory/purchase-request.schema";
 import { cn } from "@/lib/utils";
 import type { ColumnDef } from "@tanstack/react-table";
+import { formatPeso } from "@/utils/utils";
 
 const STATUS_BADGE_STYLE: Record<string, string> = {
   draft: "bg-gray-100 text-gray-700 border-gray-200",
@@ -51,11 +52,7 @@ export const purchaseRequestColumns: ColumnDef<PurchaseRequestData>[] = [
       if (cost == null) {
         return <span className="text-sm text-gray-400">—</span>;
       }
-      return (
-        <span className="tabular-nums text-sm">
-          ₱{cost.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-        </span>
-      );
+      return <span className="tabular-nums text-sm">{formatPeso(cost)}</span>;
     },
   },
   {
