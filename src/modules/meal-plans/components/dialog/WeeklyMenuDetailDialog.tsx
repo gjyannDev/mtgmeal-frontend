@@ -5,6 +5,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -93,19 +99,49 @@ export default function WeeklyMenuDetailDialog({
                   </CardHeader>
                   <CardContent className="flex flex-col gap-2">
                     {day.slots.length > 0 ? (
-                      day.slots.map((slot) => (
-                        <div
-                          key={`${day.date}-${slot.slot}`}
-                          className="flex items-center justify-between rounded-md px-3 py-2"
-                        >
-                          <span className="text-sm font-medium text-muted-foreground">
-                            {SLOT_LABELS[slot.slot] ?? slot.slot}
-                          </span>
-                          <span className="text-sm text-foreground">
-                            {slot.mealId.mealName}
-                          </span>
-                        </div>
-                      ))
+                      <Accordion type="multiple" className="cursor-pointer">
+                        {day.slots.map((slot) => (
+                          <AccordionItem
+                            key={`${day.date}-${slot.slot}`}
+                            value={`${day.date}-${slot.slot}`}
+                          >
+                            <AccordionTrigger className="rounded-md px-3 py-2 hover:no-underline">
+                              <div className="flex items-center justify-between w-full pr-2">
+                                <span className="text-sm font-medium text-muted-foreground">
+                                  {SLOT_LABELS[slot.slot] ?? slot.slot}
+                                </span>
+                                <span className="text-sm text-foreground">
+                                  {slot.mealId.mealName}
+                                </span>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-3">
+                              {slot.mealId.ingredientEntry &&
+                              slot.mealId.ingredientEntry.length > 0 ? (
+                                <ul className="space-y-1">
+                                  {slot.mealId.ingredientEntry.map(
+                                    (ing, idx) => (
+                                      <li
+                                        key={idx}
+                                        className="flex items-center justify-between text-xs text-muted-foreground"
+                                      >
+                                        <span>{ing.ingredientId.itemName}</span>
+                                        <span>
+                                          {ing.quantity} {ing.unit}
+                                        </span>
+                                      </li>
+                                    ),
+                                  )}
+                                </ul>
+                              ) : (
+                                <p className="text-xs text-muted-foreground italic">
+                                  No ingredients listed
+                                </p>
+                              )}
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
                     ) : (
                       <p className="text-sm text-muted-foreground italic">
                         No meals assigned

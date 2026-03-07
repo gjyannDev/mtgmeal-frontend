@@ -243,6 +243,16 @@ export type PaginatedWeeklyMenuResponse = z.infer<
 >;
 
 // Populated slot schema (when mealId is populated with mealName)
+export const PopulatedIngredientSchema = z.object({
+  ingredientId: z.object({
+    _id: z.string(),
+    itemName: z.string(),
+    unit: z.string(),
+  }),
+  quantity: z.number(),
+  unit: z.string(),
+});
+
 export const WeeklyMenuPopulatedSlotSchema = z.object({
   slot: z.enum([
     MenuSlots.Breakfast,
@@ -254,6 +264,7 @@ export const WeeklyMenuPopulatedSlotSchema = z.object({
   mealId: z.object({
     _id: z.string(),
     mealName: z.string(),
+    ingredientEntry: z.array(PopulatedIngredientSchema).default([]),
   }),
 });
 

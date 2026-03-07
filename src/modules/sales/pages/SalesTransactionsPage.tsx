@@ -131,7 +131,7 @@ export default function SalesTransactionsPage() {
           width="w-full sm:w-[240px]"
           isClearable
         />
-        <div className="flex items-end gap-w2 ml-auto">
+        <div className="flex items-end gap-12 ml-auto">
           <Button
             variant="outline"
             size="sm"
@@ -149,7 +149,7 @@ export default function SalesTransactionsPage() {
             disabled={!saleTransactions?.rows?.length}
           >
             <FileText className="mr-2 h-4 w-4" />
-            Export PDF Report
+            Export Report
           </Button>
         </div>
       </div>

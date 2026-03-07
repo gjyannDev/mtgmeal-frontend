@@ -260,56 +260,45 @@ export default function UsersPage() {
       </div>
 
       {/* Actions and Filters */}
-      <div className="flex flex-col gap-4">
-        {/* Search + Role filter */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Input
-            placeholder="Search by email..."
-            value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-              table.getColumn("email")?.setFilterValue(event.target.value)
-            }
-            className="w-full sm:max-w-xs"
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        {/* Search */}
+        <Input
+          placeholder="Search by email..."
+          value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
+          onChange={(event) =>
+            table.getColumn("email")?.setFilterValue(event.target.value)
+          }
+          className="w-full sm:max-w-xs"
+        />
+
+        {/* Role filter */}
+        <div className="w-full sm:w-148">
+          <SelectField
+            name="role"
+            control={filterForm.control}
+            placeholder="Filter by role"
+            fullWidth
+            options={[
+              { value: "all", label: "All Roles" },
+              { value: "admin", label: "Admin" },
+              { value: "kitchen", label: "Kitchen" },
+              { value: "rider", label: "Rider" },
+            ]}
+            isClearable
           />
-          <div className="w-full sm:w-180">
-            <SelectField
-              name="role"
-              control={filterForm.control}
-              placeholder="Filter by role"
-              fullWidth
-              options={[
-                { value: "all", label: "All Roles" },
-                { value: "admin", label: "Admin" },
-                { value: "kitchen", label: "Kitchen" },
-                { value: "rider", label: "Rider" },
-              ]}
-              isClearable
-            />
-          </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
-          <Button
-            variant="outline"
-            onClick={() => setCreateRole("admin")}
-            className="w-full sm:w-auto"
-          >
+        {/* Action buttons — pushed to the right */}
+        <div className="flex gap-3 sm:ml-auto">
+          <Button variant="outline" onClick={() => setCreateRole("admin")}>
             <Plus className="h-4 w-4 mr-2" />
             Add Admin
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => setCreateRole("kitchen")}
-            className="w-full sm:w-auto"
-          >
+          <Button variant="outline" onClick={() => setCreateRole("kitchen")}>
             <Plus className="h-4 w-4 mr-2" />
             Add Kitchen
           </Button>
-          <Button
-            onClick={() => setCreateRiderOpen(true)}
-            className="w-full sm:w-auto"
-          >
+          <Button onClick={() => setCreateRiderOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Rider
           </Button>
@@ -327,7 +316,7 @@ export default function UsersPage() {
             staffData?.users.length === 0 ? "No staff users found." : undefined
           }
         />
-        <DataTablePagination table={table} />
+        <DataTablePagination table={table} showSelected={false} />
       </div>
 
       {/* Dialogs */}
