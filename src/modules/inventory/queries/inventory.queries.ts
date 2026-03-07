@@ -420,3 +420,10 @@ export const useAdjustStock = () => {
     },
   });
 };
+
+export const useDownloadStockStatusReport = () => {
+  return useMutation({
+    mutationKey: ["download-stock-status-report"],
+    mutationFn: () => inventoryService.downloadStockStatusReport(),
+  });
+};

@@ -5,6 +5,7 @@ import { stockAlertColumns } from "@/modules/dashboard/components/table/stock.al
 import {
   useStockAlertSummary,
   useStockAlertTable,
+  useDownloadStockStatusReport,
 } from "@/modules/inventory/queries/inventory.queries";
 import { useGeneratePurchaseRequest } from "@/modules/inventory/queries/purchase-request.queries";
 import { useGetCancellationRequests } from "@/modules/orders/queries/orders.queries";
@@ -25,6 +26,7 @@ import {
 import {
   AlertTriangle,
   ClipboardList,
+  FileDown,
   MessageSquareWarningIcon,
   ShoppingBag,
   TrendingUp,
@@ -46,6 +48,7 @@ export default function AdminDashboardPage() {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const generatePR = useGeneratePurchaseRequest();
+  const downloadReport = useDownloadStockStatusReport();
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Purchase Request",
   });
@@ -188,6 +191,21 @@ export default function AdminDashboardPage() {
                 Stock Alert
               </CardTitle>
               <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    downloadReport.mutate(undefined, {
+                      onError: () => {},
+                    })
+                  }
+                  disabled={downloadReport.isPending}
+                >
+                  <FileDown className="mr-1 h-4 w-4" />
+                  {downloadReport.isPending
+                    ? "Generating..."
+                    : "Stock Status Report"}
+                </Button>
                 <Button
                   size="sm"
                   onClick={() =>

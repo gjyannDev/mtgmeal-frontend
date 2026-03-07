@@ -14,15 +14,19 @@ import { SelectField } from "@/my-components/form/SelectField";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, FileDown } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import ItemDetailDialog from "../components/dialog/ItemDetailDialog";
 import ItemSheet from "../components/sheet/ItemSheet";
 import { itemColumns } from "../components/table/item.columns";
-import { useGetItemTableData } from "../queries/inventory.queries";
+import {
+  useGetItemTableData,
+  useDownloadStockStatusReport,
+} from "../queries/inventory.queries";
 import type { ItemTableData } from "../inventory.schema";
 import { mapItemCategoryToOptions } from "@/utils/select-options.utils";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 const STOCK_STATUS_OPTIONS = [
   { value: "critical", label: "Critical" },
@@ -38,6 +42,11 @@ export default function ItemLibraryPage() {
   const [pageSize, setPageSize] = useState(10);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+
+  const downloadReport = useDownloadStockStatusReport();
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Stock Status Report",
+  });
 
   const handleSheetOpenChange = (isOpen: boolean) => {
     if (!isOpen) setShowCloseConfirm(true);
@@ -115,33 +124,49 @@ export default function ItemLibraryPage() {
           <h2 className="font-display text-accent">Total Items</h2>
           <p className="font-body text-2xl">{itemData?.totalCount}</p>
         </div>
-        <Sheet open={open} onOpenChange={handleSheetOpenChange}>
-          <SheetTrigger asChild>
-            <Button variant="default" size="sm">
-              <PlusIcon />
-              New Item
-            </Button>
-          </SheetTrigger>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              downloadReport.mutate(
+                undefined,
+                buildCallbacks("download", "Stock Status Report"),
+              )
+            }
+            disabled={downloadReport.isPending}
+          >
+            <FileDown className="mr-1 h-4 w-4" />
+            {downloadReport.isPending ? "Generating..." : "Stock Status Report"}
+          </Button>
+          <Sheet open={open} onOpenChange={handleSheetOpenChange}>
+            <SheetTrigger asChild>
+              <Button variant="default" size="sm">
+                <PlusIcon />
+                New Item
+              </Button>
+            </SheetTrigger>
 
-          <SheetContent className="p-0 flex flex-col">
-            <div className="p-4.5 border-b sticky top-0 bg-background z-10">
-              <SheetHeader className="flex flex-col gap-0">
-                <SheetTitle className="text-lg font-display">
-                  Create Item
-                </SheetTitle>
-                <SheetDescription className="text-sm text-black-secondary font-body">
-                  Create a new item by providing the details.
-                </SheetDescription>
-              </SheetHeader>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
-              <div className="ml-1.5">
-                <ItemSheet mode="create" onClose={() => setOpen(false)} />
+            <SheetContent className="p-0 flex flex-col">
+              <div className="p-4.5 border-b sticky top-0 bg-background z-10">
+                <SheetHeader className="flex flex-col gap-0">
+                  <SheetTitle className="text-lg font-display">
+                    Create Item
+                  </SheetTitle>
+                  <SheetDescription className="text-sm text-black-secondary font-body">
+                    Create a new item by providing the details.
+                  </SheetDescription>
+                </SheetHeader>
               </div>
-            </div>
-          </SheetContent>
-        </Sheet>
+
+              <div className="flex-1 overflow-y-auto p-4.5 scroll-area">
+                <div className="ml-1.5">
+                  <ItemSheet mode="create" onClose={() => setOpen(false)} />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
       <div className="flex flex-col gap-24  ">
         <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-end w-full lg:w-1/2">

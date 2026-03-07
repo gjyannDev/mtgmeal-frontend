@@ -252,6 +252,30 @@ export class InventoryService {
       data,
     );
   };
+
+  downloadStockStatusReport = async (): Promise<void> => {
+    const response = await fetch(
+      `${apiClient.defaults.baseURL}/api/inventory/stock-status-report/download`,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to download stock status report");
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `stock-status-report-${new Date().toISOString().split("T")[0]}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  };
 }
 
 export const inventoryService = new InventoryService();
