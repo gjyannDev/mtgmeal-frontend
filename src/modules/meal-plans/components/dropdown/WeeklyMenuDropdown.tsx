@@ -10,14 +10,20 @@ import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { navigate } from "@/lib/navigation";
 import { useDeleteWeeklyMenu } from "@/modules/meal-plans/queries/meal.plan.queries";
 import type { WeeklyMenuDropDownProps } from "@/modules/meal-plans/types/meal.plan.types";
+import type { WeeklyMenuDetailData } from "@/modules/meal-plans/meal-plans.schema";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
-import { Edit2, MoreHorizontal, Trash2 } from "lucide-react";
+import { Edit2, Download, MoreHorizontal, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { pdf } from "@react-pdf/renderer";
+import { toast } from "sonner";
+import { mealPlanService } from "@/modules/meal-plans/services/meal.plan.services";
+import WeeklyMenuPDF from "../pdf/WeeklyMenuPDF";
 
 export default function WeeklyMenuDropdown({
   weeklyMenu,
 }: WeeklyMenuDropDownProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Weekly Menu",
@@ -39,6 +45,27 @@ export default function WeeklyMenuDropdown({
     navigate(`/admin/weekly-menu-builder/${weeklyMenu._id}/edit`);
   };
 
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    try {
+      const data = (await mealPlanService.getWeeklyMenuByIdService(
+        weeklyMenu._id,
+      )) as unknown as WeeklyMenuDetailData;
+
+      const blob = await pdf(<WeeklyMenuPDF data={data} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `weekly-menu-${data.weekStart}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Failed to generate PDF.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -50,6 +77,19 @@ export default function WeeklyMenuDropdown({
 
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
+        {/* DOWNLOAD PDF */}
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            handleDownloadPdf();
+          }}
+          disabled={isDownloading}
+          className="flex items-center gap-2"
+        >
+          <Download className="text-black" />
+          {isDownloading ? "Generating..." : "Download PDF"}
+        </DropdownMenuItem>
 
         {/* UPDATE WEEKLY MENU */}
         <DropdownMenuItem

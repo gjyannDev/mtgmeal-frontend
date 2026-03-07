@@ -72,6 +72,7 @@ export interface StaffUser {
   verified: boolean;
   createdAt: string;
   updatedAt: string;
+  lastLoginAt: string | null;
   profile: AdminProfile | RiderProfile | null;
 }
 

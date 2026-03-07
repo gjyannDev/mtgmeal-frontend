@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import WeeklyMenuForm from "@/modules/meal-plans/components/form/WeeklyMenuForm";
 import { type WeeklyMenuFormValues } from "@/modules/meal-plans/meal-plans.schema";
@@ -40,6 +41,9 @@ export default function WeeklyMenuEditPage() {
 
   return (
     <section className="flex flex-col h-full">
+      <Helmet>
+        <title>Edit Weekly Menu | MTG Meal</title>
+      </Helmet>
       <div className="flex-1 scroll-area">
         <WeeklyMenuForm
           onSubmit={(data: WeeklyMenuFormValues) => {

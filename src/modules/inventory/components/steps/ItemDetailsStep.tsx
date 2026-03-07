@@ -1,7 +1,11 @@
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SelectField } from "@/my-components/form/SelectField";
 import { TextField } from "@/my-components/form/TextField";
-import { mapUnitToOptions } from "@/utils/select-options.utils";
+import {
+  mapItemCategoryToOptions,
+  mapItemPackagingToOptions,
+  mapUnitToOptions,
+} from "@/utils/select-options.utils";
 import { useFormContext } from "react-hook-form";
 import type { ItemFormValues } from "../../inventory.schema";
 
@@ -13,6 +17,8 @@ export default function ItemDetailsStep() {
   } = useFormContext<ItemFormValues>();
 
   const unitOptions = mapUnitToOptions("Kilogram");
+  const categoryOptions = mapItemCategoryToOptions();
+  const packagingOptions = mapItemPackagingToOptions();
 
   return (
     <FieldSet>
@@ -20,26 +26,29 @@ export default function ItemDetailsStep() {
         {/* Item Name */}
         <TextField
           name="itemName"
-          label="Item Name"
+          label="Item Name *"
           placeholder="Enter item name"
           register={register}
           error={errors.itemName?.message}
         />
 
         {/* Category */}
-        <TextField
+        <SelectField
           name="itemCategory"
-          label="Category"
-          placeholder="Enter category"
-          register={register}
+          label="Category *"
+          control={control}
+          placeholder="Select category"
+          options={categoryOptions}
           error={errors.itemCategory?.message}
+          isClearable
+          fullWidth
         />
       </FieldGroup>
 
       <FieldGroup className="flex flex-row gap-2">
         <SelectField
           name="unit"
-          label="Unit of Measurement"
+          label="Unit of Measurement *"
           control={control}
           placeholder="Select unit"
           options={unitOptions}
@@ -47,6 +56,19 @@ export default function ItemDetailsStep() {
           width="w-[172px]"
         />
 
+        <SelectField
+          name="itemUnit"
+          label="Packaging Type *"
+          control={control}
+          placeholder="Select packaging"
+          options={packagingOptions}
+          error={errors.itemUnit?.message}
+          isClearable
+          width="w-[172px]"
+        />
+      </FieldGroup>
+
+      <FieldGroup className="flex flex-col gap-0">
         <TextField
           name="sku"
           label="Stock Keeping Unit"
@@ -54,6 +76,9 @@ export default function ItemDetailsStep() {
           register={register}
           error={errors.sku?.message}
         />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Leave blank to auto-generate.
+        </p>
       </FieldGroup>
 
       <FieldGroup className="flex flex-col gap-3">
@@ -65,7 +90,7 @@ export default function ItemDetailsStep() {
         </div>
         <TextField
           name="unitCost"
-          label="Purchase Cost"
+          label="Unit Cost *"
           type="number"
           placeholder="Enter cost"
           register={register}

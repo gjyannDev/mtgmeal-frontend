@@ -285,7 +285,7 @@ export class DeliveryBoardService {
       `${apiClient.defaults.baseURL}/api/delivery-labels/download?${params.toString()}`,
       {
         method: "GET",
-        headers: apiClient.defaults.headers.common as Record<string, string>,
+        credentials: "include",
       },
     );
 

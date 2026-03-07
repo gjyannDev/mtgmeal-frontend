@@ -186,7 +186,12 @@ export const transformWeeklyMenuToFormValues = (
       date: day.date,
       slots: day.slots.map((slot) => ({
         slot: slot.slot as "breakfast" | "snack" | "meal1" | "meal2" | "meal3",
-        mealId: String(slot.mealId),
+        mealId:
+          typeof slot.mealId === "object" &&
+          slot.mealId !== null &&
+          "_id" in slot.mealId
+            ? (slot.mealId as { _id: string })._id
+            : String(slot.mealId),
       })),
     })),
   };

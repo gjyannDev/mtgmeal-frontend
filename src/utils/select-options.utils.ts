@@ -5,6 +5,8 @@ import type {
   MealOptionsReturnedData,
 } from "@/modules/inventory/inventory.schema";
 import {
+  ItemCategoryEnum,
+  ItemPackagingEnum,
   UnitEnum,
   type ItemOption,
   type OptionType,
@@ -34,6 +36,40 @@ export function mapUnitToOptions(defaultValue?: keyof typeof UnitEnum) {
     label: key,
     value,
     default: key === defaultValue,
+  }));
+}
+
+export function mapItemPackagingToOptions() {
+  const labels: Record<string, string> = {
+    Sack: "Sack",
+    Box: "Box",
+    Tray: "Tray",
+    Pack: "Pack",
+    Bottle: "Bottle",
+    Can: "Can",
+  };
+  return Object.entries(ItemPackagingEnum).map(([key, value]) => ({
+    label: labels[key] ?? key,
+    value,
+  }));
+}
+
+export function mapItemCategoryToOptions() {
+  const labels: Record<string, string> = {
+    Meat: "Meat",
+    Vegetables: "Vegetables",
+    Fruits: "Fruits",
+    Dairy: "Dairy",
+    DryGoods: "Dry Goods",
+    Spices: "Spices",
+    Beverages: "Beverages",
+    Condiments: "Condiments",
+    FrozenGoods: "Frozen Goods",
+    Packaging: "Packaging",
+  };
+  return Object.entries(ItemCategoryEnum).map(([key, value]) => ({
+    label: labels[key] ?? key,
+    value,
   }));
 }
 
@@ -67,6 +103,16 @@ export function mapMealPlanCategoryToOptions(
   return categories.map((category) => ({
     label: category.mealPlanName,
     value: category._id,
+  }));
+}
+
+export function mapMealPlanNameToOptions(
+  categories?: MealPlanCategoryReturnedData[],
+): OptionType[] {
+  if (!categories) return [];
+  return categories.map((category) => ({
+    label: category.mealPlanName,
+    value: category.mealPlanName,
   }));
 }
 

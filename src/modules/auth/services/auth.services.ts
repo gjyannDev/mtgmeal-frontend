@@ -59,12 +59,14 @@ export const resendVerificationEmail = async (email: string) => {
 };
 
 export const resetPassword = async ({
-  verificationCode,
+  email,
+  code,
   password,
 }: ResetPasswordResponse) => {
   const params = {
-    verificationCode: verificationCode,
-    password: password,
+    email,
+    code,
+    password,
   };
 
   return apiClient.post<{ reset: boolean }, typeof params>(

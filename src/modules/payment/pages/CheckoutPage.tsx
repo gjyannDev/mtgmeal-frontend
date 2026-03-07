@@ -50,6 +50,7 @@ import { TextAreaField } from "@/my-components/form/TextAreaField";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { EmptyStateSmallPage } from "@/my-components/empty/EmptyStateSmallPage";
+import { useGetAppSettings } from "@/modules/user/queries/app-settings.queries";
 
 export default function CheckoutPage() {
   const [open, setOpen] = useState(false);
@@ -70,9 +71,12 @@ export default function CheckoutPage() {
     isPending: isCheckoutSessionProcessing,
   } = useCreateCheckoutSession();
   const { user } = useAuthUserStore();
+  const { data: appSettings } = useGetAppSettings();
 
   const isMealPlanEmpty = !currentMealPlanSelection?.length;
   const isDefaultAddressMissing = !getDefaultAddress;
+  const allowNewSubscriptions =
+    appSettings?.subscriptionSettings?.allowNewSubscriptions ?? true;
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(CheckoutFormSchema),
@@ -304,19 +308,25 @@ export default function CheckoutPage() {
             </div>
           </CardContent>
 
-          <CardFooter className="py-32 pt-0 border-none">
+          <CardFooter className="flex py-32 pt-0 border-none flex-col">
             <Button
               key="cotinue-payment-btn"
               data-testid="checkout-continue-payment-btn"
               className="w-full text-sm md:text-base"
               size="lg"
               onClick={handleContinuePayment}
-              disabled={isCheckoutSessionProcessing}
+              disabled={isCheckoutSessionProcessing || !allowNewSubscriptions}
             >
               {isCheckoutSessionProcessing
                 ? "Redirecting to Payment...."
                 : "Continue to Payment"}
             </Button>
+            {!allowNewSubscriptions && (
+              <p className="text-sm text-destructive font-medium">
+                New subscriptions are currently not available. Please check back
+                later.
+              </p>
+            )}
           </CardFooter>
         </Card>
       </div>

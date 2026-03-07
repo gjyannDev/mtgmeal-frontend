@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -90,6 +91,9 @@ export default function YourCartPage() {
 
   return (
     <section className="flex flex-col gap-24 mb-40">
+      <Helmet>
+        <title>Your Cart | MTG Meal</title>
+      </Helmet>
       <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
         <h1 className="font-display text-black text-3xl">Your Cart</h1>
       </div>

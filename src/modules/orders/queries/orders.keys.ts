@@ -66,4 +66,21 @@ export const orderKeys = {
     detail: (id: string) =>
       [...orderKeys.deliveredOrder.details(), id] as const,
   },
+
+  onHoldOrder: {
+    all: () => [...orderKeys.all, "on-hold-orders"] as const,
+
+    lists: () => [...orderKeys.onHoldOrder.all(), "list"] as const,
+
+    tableList: (filters?: {
+      deliveryArea?: string;
+      deliveryWindow?: string;
+      pageIndex?: number;
+      pageSize?: number;
+    }) => [...orderKeys.onHoldOrder.lists(), filters] as const,
+
+    details: () => [...orderKeys.onHoldOrder.all(), "detail"] as const,
+
+    detail: (id: string) => [...orderKeys.onHoldOrder.details(), id] as const,
+  },
 };

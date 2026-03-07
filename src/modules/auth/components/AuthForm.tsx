@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -31,7 +30,7 @@ import { signInSchema, signUpSchema } from "../auth.schema";
 import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 import { syncGuestCartToUser } from "@/modules/meal-plans/stores/use-user-cart";
 import { CheckboxField } from "@/my-components/form/CheckboxField";
-import { PrivacyPolicyModal } from "./PrivacyPolicyModal";
+import { PasswordField } from "@/my-components/form/PasswordField";
 
 export default function AuthForm() {
   const { pathname } = useLocation();
@@ -58,8 +57,6 @@ export default function AuthForm() {
     control,
     formState: { errors, isSubmitting },
   } = form;
-
-  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
 
   const { setUser, clearUser } = useAuthUserStore();
   const { buildCallbacks } = useMutationCallbacks({ entityName: "Auth" });
@@ -152,40 +149,30 @@ export default function AuthForm() {
           </Field>
 
           {/* Password */}
-          <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter password"
-              className="placeholder:text-sm placeholder:text-placeholder"
-              {...register("password")}
-            />
-            <FieldError>{errors.password?.message}</FieldError>
-            {checkIfCustomer && (
-              <FieldDescription className="text-black-secondary">
-                <Link to="/password/forgot">Forgot Password?</Link>
-              </FieldDescription>
-            )}
-          </Field>
+          <PasswordField
+            name="password"
+            label="Password"
+            placeholder="Enter password"
+            autoComplete="current-password"
+            register={register}
+            error={errors.password?.message}
+          />
+          {checkIfCustomer && (
+            <FieldDescription className="text-black-secondary">
+              <Link to="/password/forgot">Forgot Password?</Link>
+            </FieldDescription>
+          )}
 
           {/* Confirm Password */}
           {formType && (
-            <Field>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm Password
-              </FieldLabel>
-              <Input
-                id="confirmPassword"
-                type="password"
-                autoComplete="confirm-password"
-                placeholder="Re-enter password"
-                className="placeholder:text-sm placeholder:text-placeholder"
-                {...register("confirmPassword")}
-              />
-              <FieldError>{errors.confirmPassword?.message}</FieldError>
-            </Field>
+            <PasswordField
+              name="confirmPassword"
+              label="Confirm Password"
+              placeholder="Re-enter password"
+              autoComplete="confirm-password"
+              register={register}
+              error={errors.confirmPassword?.message}
+            />
           )}
 
           {/* Privacy Policy Checkbox */}
@@ -200,22 +187,22 @@ export default function AuthForm() {
                   className="flex flex-col"
                 />
                 <p className="text-sm text-black-secondary leading-snug mt-0.5">
-                  I Agree to the term and conditions of{" "}
-                  <button
-                    type="button"
+                  By signing up, you agree to our{" "}
+                  <Link
+                    to="/privacy-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-primary underline underline-offset-2 hover:opacity-80"
-                    onClick={() => setIsPolicyOpen(true)}
                   >
-                    Privacy Act.
-                  </button>
+                    Privacy Policy & Terms of Service
+                  </Link>
+                  .
                 </p>
               </div>
             </Field>
           )}
         </FieldGroup>
       </FieldSet>
-
-      <PrivacyPolicyModal open={isPolicyOpen} onOpenChange={setIsPolicyOpen} />
 
       <Button
         type="submit"

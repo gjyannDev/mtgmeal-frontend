@@ -17,10 +17,18 @@ export default function AdminLayout() {
     HEADER_CONFIG[location.pathname] ?? HEADER_CONFIG["/admin"];
 
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      className="flex min-h-screen items-stretch md:[--sidebar-width:220px] lg:[--sidebar-width:260px]"
+      style={
+        {
+          "--sidebar-width": "200px",
+          "--sidebar-width-icon": "3.5rem",
+        } as React.CSSProperties
+      }
+    >
       <AppSidebar />
 
-      <SidebarInset className="flex min-h-screen flex-col font-body">
+      <SidebarInset className="flex flex-1 flex-col font-body min-h-full">
         <SmartHeader>
           <header className="flex h-14 items-center gap-2 border-b bg-background px-4 mt-8">
             <SidebarTrigger className="m-2" />

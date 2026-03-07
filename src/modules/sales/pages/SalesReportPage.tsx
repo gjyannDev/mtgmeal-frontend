@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { ReportsCard } from "@/modules/sales/components/cards/ReportsCard";
 import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
 import {
@@ -55,16 +56,13 @@ export default function SalesReportPage() {
         setValue("startDate", formatDateToDisplay(dateRange.startDate));
         setValue("endDate", formatDateToDisplay(dateRange.endDate));
       } else {
-        // All time - clear dates
         setValue("startDate", "");
         setValue("endDate", "");
       }
     }
   }, [reportDuration, setValue]);
 
-  // Build query params
   const queryParams = useMemo(() => {
-    // If custom dates are set (different from period default), use them
     const periodDateRange = reportDuration
       ? getDateRangeFromPeriod(reportDuration)
       : null;
@@ -72,7 +70,6 @@ export default function SalesReportPage() {
     const currentStartISO = startDate ? parseDateToISO(startDate) : "";
     const currentEndISO = endDate ? parseDateToISO(endDate) : "";
 
-    // Check if dates are custom (different from period defaults)
     const isCustomDates =
       periodDateRange &&
       (currentStartISO !== periodDateRange.startDate ||
@@ -121,10 +118,15 @@ export default function SalesReportPage() {
   );
 
   return (
-    <div>
-      <div className="flex flex-col gap-40">
-        <div className="flex flex-col gap-24">
-          <div className="flex flex-row justify-between">
+    <div className="flex flex-col gap-8">
+      <Helmet>
+        <title>Sales Report | MTG Meal</title>
+      </Helmet>
+
+      {/* Filters */}
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4 md:justify-between">
+          <div className="w-full sm:w-[296px]">
             <SelectField
               name="reportDuration"
               label="Report Duration"
@@ -132,11 +134,14 @@ export default function SalesReportPage() {
               placeholder="Select period"
               options={reportDurationOptions}
               error={errors.reportDuration?.message}
-              width="w-[296px]"
+              fullWidth
               isClearable
             />
-            <div className="flex flex-col w-xs">
-              <p className="text-sm font-display font-bold text-black-secondary">
+          </div>
+
+          <div className="flex gap-3 w-full sm:w-auto">
+            <div className="flex-1 sm:flex-none">
+              <p className="text-sm font-display font-bold text-black-secondary mb-1">
                 Start Date
               </p>
               <DateSelectField
@@ -146,8 +151,8 @@ export default function SalesReportPage() {
               />
             </div>
 
-            <div className="flex flex-col w-xs">
-              <p className="text-sm font-display font-bold text-black-secondary">
+            <div className="flex-1 sm:flex-none">
+              <p className="text-sm font-display font-bold text-black-secondary mb-1">
                 End Date
               </p>
               <DateSelectField
@@ -157,106 +162,109 @@ export default function SalesReportPage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-16 sm:grid-cols-2 lg:grid-cols-3">
-            <ReportsCard
-              label="Total Revenue"
-              value={formatCurrencyAmount(
-                analyticsData?.totalRevenue.totalRevenue ?? 0,
-              )}
-              icon={CreditCard}
-            />
-            <ReportsCard
-              label="Total Transactions"
-              value={analyticsData?.totalRevenue.totalTransactions ?? 0}
-              icon={Calculator}
-            />
-            <ReportsCard
-              label="Average Order Value"
-              value={formatCurrencyAmount(
-                analyticsData?.totalRevenue.averageOrderValue ?? 0,
-              )}
-              icon={SquareDivide}
-            />
-            <ReportsCard
-              label="Total Refunds"
-              value={formatCurrencyAmount(
-                analyticsData?.totalRevenue.totalRefunds ?? 0,
-              )}
-              icon={RefreshCcw}
-            />
-            <ReportsCard
-              label="Refund Count"
-              value={analyticsData?.totalRevenue.totalRefundCount ?? 0}
-              icon={RotateCcw}
-            />
-            <ReportsCard
-              label="Net Revenue"
-              value={formatCurrencyAmount(
-                analyticsData?.totalRevenue.netRevenue ?? 0,
-              )}
-              icon={TrendingUp}
-            />
-          </div>
         </div>
-        <div className="flex flex-col gap-24">
-          <div>
-            <ChartLineLabel
-              chartData={dailySalesChartData}
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 gap-16 sm:grid-cols-2 lg:grid-cols-3">
+          <ReportsCard
+            label="Total Revenue"
+            value={formatCurrencyAmount(
+              analyticsData?.totalRevenue.totalRevenue ?? 0,
+            )}
+            icon={CreditCard}
+          />
+          <ReportsCard
+            label="Total Transactions"
+            value={analyticsData?.totalRevenue.totalTransactions ?? 0}
+            icon={Calculator}
+          />
+          <ReportsCard
+            label="Average Order Value"
+            value={formatCurrencyAmount(
+              analyticsData?.totalRevenue.averageOrderValue ?? 0,
+            )}
+            icon={SquareDivide}
+          />
+          <ReportsCard
+            label="Total Refunds"
+            value={formatCurrencyAmount(
+              analyticsData?.totalRevenue.totalRefunds ?? 0,
+            )}
+            icon={RefreshCcw}
+          />
+          <ReportsCard
+            label="Refund Count"
+            value={analyticsData?.totalRevenue.totalRefundCount ?? 0}
+            icon={RotateCcw}
+          />
+          <ReportsCard
+            label="Net Revenue"
+            value={formatCurrencyAmount(
+              analyticsData?.totalRevenue.netRevenue ?? 0,
+            )}
+            icon={TrendingUp}
+          />
+        </div>
+      </div>
+
+      {/* Charts */}
+      <div className="flex flex-col gap-6 mt-6">
+        <ChartLineLabel
+          chartData={dailySalesChartData}
+          chartConfig={{
+            value: { label: "Revenue (₱)", color: "hsl(142, 71%, 45%)" },
+          }}
+          dataKey="value"
+          xAxisKey="name"
+          title="Daily Sales"
+          description="Revenue over time"
+          className="w-full"
+          xAxisFormatter={(date) => {
+            const d = new Date(date);
+            return d.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            });
+          }}
+          height={250}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage="Failed to load daily sales data."
+          noDataMessage="No sales data for the selected period."
+        />
+
+        <div className="flex flex-col gap-16 lg:flex-row">
+          <div className="w-full lg:w-1/2">
+            <ChartBarLabel
+              chartData={topMealPlansChartData}
               chartConfig={{
-                value: { label: "Revenue (₱)", color: "hsl(142, 71%, 45%)" },
+                value: { label: "Sales", color: "hsl(142, 71%, 45%)" },
               }}
               dataKey="value"
               xAxisKey="name"
-              title="Daily Sales"
-              description="Revenue over time"
-              className="w-full "
-              xAxisFormatter={(date) => {
-                const d = new Date(date);
-                return d.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                });
-              }}
-              height={250}
+              title="Top Meal Plans"
+              height={300}
               isLoading={isLoading}
               isError={isError}
-              errorMessage="Failed to load daily sales data."
-              noDataMessage="No sales data for the selected period."
+              errorMessage="Failed to load top meal plans data."
+              noDataMessage="No meal plan sales data for the selected period."
             />
           </div>
-          <div className="flex gap-24">
-            <div className="w-1/2">
-              <ChartBarLabel
-                chartData={topMealPlansChartData}
-                chartConfig={{
-                  value: { label: "Sales", color: "hsl(142, 71%, 45%)" },
-                }}
-                dataKey="value"
-                xAxisKey="name"
-                title="Top Meal Plans"
-                height={300}
-                isLoading={isLoading}
-                isError={isError}
-                errorMessage="Failed to load top meal plans data."
-                noDataMessage="No meal plan sales data for the selected period."
-              />
-            </div>
-            <div className="w-1/2">
-              <ChartPieDonutActive
-                chartData={activeCustomersChartData}
-                chartConfig={{ value: { label: "Value" } }}
-                dataKey="value"
-                nameKey="name"
-                title="Top Customer"
-                maxHeight="262px"
-                showFooter={true}
-                footerDescription="Showing the most active customers."
-                isLoading={isLoading}
-                isError={isError}
-                errorMessage="Failed to load customer data."
-                noDataMessage="No active customer data for the selected period."
-              />
-            </div>
+          <div className="w-full lg:w-1/2">
+            <ChartPieDonutActive
+              chartData={activeCustomersChartData}
+              chartConfig={{ value: { label: "Value" } }}
+              dataKey="value"
+              nameKey="name"
+              title="Top Customer"
+              maxHeight="262px"
+              showFooter={true}
+              footerDescription="Showing the most active customers."
+              isLoading={isLoading}
+              isError={isError}
+              errorMessage="Failed to load customer data."
+              noDataMessage="No active customer data for the selected period."
+            />
           </div>
         </div>
       </div>

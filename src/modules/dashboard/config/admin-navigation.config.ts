@@ -91,6 +91,10 @@ export const HEADER_CONFIG: Record<
     description:
       "View delivered orders and manage subscription cancellation requests",
   },
+  "/admin/inventory/purchase-requests": {
+    title: "Purchase Request",
+    description: "View All of the purchase request.",
+  },
 };
 
 export const MAIN_ITEMS = [
@@ -184,6 +188,12 @@ export const MAIN_ITEMS = [
         description: "Description",
         key: "inventory-meals",
         url: "/admin/inventory/meal-library",
+      },
+      {
+        title: "Purchase Request",
+        description: "Description",
+        key: "purchase-request",
+        url: "/admin/inventory/purchase-requests",
       },
     ],
   },

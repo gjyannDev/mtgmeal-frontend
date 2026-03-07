@@ -12,6 +12,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import type { SalesTransactionTableData } from "../types/sales.types";
 import TransactionDetailsModal from "./modals/TransactionDetailsModal";
+import { downloadReceipt } from "../utils/download.utils";
 
 export type SalesTransDropDownProps = {
   payment: SalesTransactionTableData;
@@ -32,11 +33,6 @@ export default function SalesTransActionDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-        <DropdownMenuItem
-          onClick={() => navigator.clipboard.writeText(payment.id)}
-        >
-          Copy payment ID
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
           <DialogTrigger asChild>
@@ -53,6 +49,9 @@ export default function SalesTransActionDropdown({
             onClose={() => setIsModalOpen(false)}
           />
         </Dialog>
+        <DropdownMenuItem onClick={() => downloadReceipt(payment)}>
+          Download Receipt
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

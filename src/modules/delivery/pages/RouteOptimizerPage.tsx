@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 import DeliveryMap from "@/modules/delivery/components/map/DeliveryMap";
 import { SortableDataTable } from "@/my-components/ui/sortable-data-table";
 import { routeOptimizerColumns } from "@/modules/delivery/components/table/route-optimizer.columns";
@@ -309,12 +311,21 @@ export default function RouteOptimizerPage() {
 
   return (
     <div className="flex flex-col gap-28 py-24">
+      <GeneratingOverlay
+        isGenerating={isGeneratingLabel}
+        message="Generating Delivery Labels..."
+        description="Please wait while we prepare the label PDF."
+      />
+      <Helmet>
+        <title>Route Optimizer | MTG Meal</title>
+      </Helmet>
       {/* Filter Bar */}
-      <Card>
-        <CardContent className="py-24 px-16">
-          <div className="flex flex-col gap-24">
-            <div className="flex flex-row gap-40">
-              <div className="flex flex-col gap-1">
+      <Card className="overflow-hidden">
+        <CardContent className="py-5 px-5 sm:py-6 sm:px-6">
+          <div className="flex flex-col gap-5">
+            {/* Row 1: Filters */}
+            <div className="flex flex-col gap-32 md:gap-24 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+              <div className="flex flex-col gap-1 w-full sm:w-auto">
                 <DateSelectField
                   control={control}
                   name="deliveryDate"
@@ -323,41 +334,49 @@ export default function RouteOptimizerPage() {
                 />
                 {isDeliveryDatePast && (
                   <p className="flex items-center gap-1 text-xs text-amber-600">
-                    <AlertTriangle className="h-3 w-3" />
+                    <AlertTriangle className="h-3 w-3 shrink-0" />
                     Viewing a past date — saving sequence is disabled.
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-row gap-12">
-                <SelectField
-                  control={control}
-                  name="deliveryArea"
-                  label="Delivery Area"
-                  placeholder="Select area"
-                  options={deliveryAreaOptions}
-                  error={formState.errors.deliveryArea?.message}
-                  width="w-[188px]"
-                  isClearable
-                />
+              <div className="flex flex-col md:flex-row gap-3 w-full sm:w-auto">
+                <div className="flex-1 sm:flex-none">
+                  <SelectField
+                    control={control}
+                    name="deliveryArea"
+                    label="Delivery Area"
+                    placeholder="Select area"
+                    options={deliveryAreaOptions}
+                    error={formState.errors.deliveryArea?.message}
+                    fullWidth
+                    isClearable
+                  />
+                </div>
 
-                <SelectField
-                  control={control}
-                  name="deliveryWindow"
-                  label="Delivery Window"
-                  placeholder="Select window"
-                  options={DELIVERY_WINDOWS}
-                  error={formState.errors.deliveryWindow?.message}
-                  width="w-[188px]"
-                  isClearable
-                />
+                <div className="flex-1 sm:flex-none">
+                  <SelectField
+                    control={control}
+                    name="deliveryWindow"
+                    label="Delivery Window"
+                    placeholder="Select window"
+                    options={DELIVERY_WINDOWS}
+                    error={formState.errors.deliveryWindow?.message}
+                    fullWidth
+                    isClearable
+                  />
+                </div>
               </div>
             </div>
-            <div className="flex flex-row justify-between">
-              <div className="flex gap-2">
+
+            {/* Row 2: Actions */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {/* Left actions */}
+              <div className="flex flex-col md:flex-row gap-3">
                 <Button
                   onClick={handleLoadTasks}
                   disabled={!filtersValid || isFetching}
+                  className="flex-1 sm:flex-none"
                 >
                   {isFetching ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -371,13 +390,15 @@ export default function RouteOptimizerPage() {
                   variant="outline"
                   onClick={handleOptimizeRoute}
                   disabled={!canOptimize || isDeliveryDatePast}
+                  className="flex-1 sm:flex-none"
                 >
                   <Route className="h-4 w-4 mr-2" />
                   Optimize Route
                 </Button>
               </div>
 
-              <div className="ml-auto flex gap-2">
+              {/* Right actions */}
+              <div className="flex flex-wrap gap-3">
                 <Button
                   variant="outline"
                   onClick={handleSaveSequence}
@@ -387,6 +408,7 @@ export default function RouteOptimizerPage() {
                     localTasks.length === 0 ||
                     isDeliveryDatePast
                   }
+                  className="flex-1 sm:flex-none"
                 >
                   {isUpdating ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -400,6 +422,7 @@ export default function RouteOptimizerPage() {
                   variant="outline"
                   onClick={handleOnClickGenerateLabel}
                   disabled={assignedTasks.length === 0 || isGeneratingLabel}
+                  className="flex-1 sm:flex-none"
                 >
                   {isGeneratingLabel ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -412,6 +435,7 @@ export default function RouteOptimizerPage() {
                 <Button
                   onClick={handleOpenAssignModal}
                   disabled={pendingTasks.length === 0}
+                  className="w-full sm:w-auto"
                 >
                   <UserPlus className="h-4 w-4 mr-2" />
                   Assign Rider

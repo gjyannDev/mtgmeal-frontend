@@ -5,9 +5,12 @@ import type {
   DKVOrdersTableFilterValue,
   DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
+  OnHoldOrderData,
+  OnHoldOrdersFilterValue,
   OrdersSubscriptionReturnedRes,
   PaginatedCancellationRequestResponse,
   PaginatedDeliveredOrderResponse,
+  PaginatedOnHoldOrderResponse,
   ProcessCancellationRequestDto,
   CancellationRequestData,
   DeliveredOrderData,
@@ -169,6 +172,38 @@ export class OrderService {
 
     return apiClient.downloadBlob(
       `${this.adminBasePath}/allergy-report/download?${searchParams.toString()}`,
+    );
+  };
+
+  // ============ On-Hold Order Services ============
+  getOnHoldOrders = async ({
+    deliveryArea,
+    deliveryWindow,
+    pageIndex,
+    pageSize,
+  }: OnHoldOrdersFilterValue): Promise<PaginatedOnHoldOrderResponse> => {
+    const params = new URLSearchParams();
+
+    if (deliveryArea) params.append("deliveryArea", deliveryArea);
+    if (deliveryWindow) params.append("deliveryWindow", deliveryWindow);
+    params.append("pageIndex", String(pageIndex));
+    params.append("pageSize", String(pageSize));
+
+    return apiClient.get<PaginatedOnHoldOrderResponse>(
+      `${this.adminBasePath}/on-hold-orders?${params.toString()}`,
+    );
+  };
+
+  getOnHoldOrderById = (taskId: string): Promise<OnHoldOrderData> => {
+    return apiClient.get<OnHoldOrderData>(
+      `${this.adminBasePath}/on-hold-orders/${taskId}`,
+    );
+  };
+
+  cancelOnHoldTask = (taskId: string, data?: { adminNotes?: string }) => {
+    return apiClient.post(
+      `${this.adminBasePath}/on-hold-orders/${taskId}/cancel`,
+      data || {},
     );
   };
 }

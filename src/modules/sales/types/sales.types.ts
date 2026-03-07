@@ -61,6 +61,9 @@ export interface AnalyticsFilterParams {
 
 export type SalesTransactionTableData = {
   id: string;
+  transactionId: string;
+  invoiceNumber: string;
+  paymentReferenceNumber: string;
   mealPlanName: string;
   paymentMethod: string;
   transactionDate: string;
@@ -72,15 +75,19 @@ export type SalesTransactionTableData = {
 
 export type SalesTransactionsRawData = {
   _id: string;
+  transactionId: string;
+  invoiceNumber: string;
+  paymentId: string;
   amount: number;
-  transactionDate: Date;
+  transactionDate: string;
+  createdAt: string;
   currency: string;
   customerEmail: string;
   customerName: string;
   paymentMethodUsed: string;
   status: string;
   mealPlanName: string;
-  updatedAt: Date;
+  updatedAt: string;
 };
 
 export type SaleTransactionTableFilterValue = {

@@ -7,6 +7,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { SlotItem } from "@/modules/meal-plans/components/cards/admin/SlotItem";
 import AddWeeklyMenuSheet from "@/modules/meal-plans/components/sheets/AddWeeklyMenuSheet";
 import type { WeeklyMenuFormValues } from "@/modules/meal-plans/meal-plans.schema";
 import type { WeeklyMenuCardProps } from "@/modules/meal-plans/types/meal.plan.types";
@@ -14,17 +15,6 @@ import { format } from "date-fns";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-
-const SLOT_LABEL: Record<
-  "breakfast" | "snack" | "meal1" | "meal2" | "meal3",
-  string
-> = {
-  breakfast: "Breakfast",
-  snack: "Snack",
-  meal1: "Meal One",
-  meal2: "Meal Two",
-  meal3: "Meal Three",
-};
 
 export default function WeeklyMenuDayCard({
   date,
@@ -131,9 +121,7 @@ export default function WeeklyMenuDayCard({
       ) : (
         <ul className="flex flex-col gap-4">
           {fieldSlots.map((slot, i) => (
-            <li key={`${slot.slot}-${i}`} className="text-sm">
-              {SLOT_LABEL[slot.slot]}
-            </li>
+            <SlotItem key={`${slot.slot}-${i}`} slot={slot} />
           ))}
         </ul>
       )}

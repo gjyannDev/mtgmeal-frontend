@@ -24,20 +24,18 @@ export function DataTablePagination<TData>({
   showSelected = true,
 }: DataTablePaginationProps<TData>) {
   return (
-    <div className="flex items-center justify-between px-2">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-2">
       {showSelected ? (
-        <div className="text-muted-foreground flex-1 text-sm">
+        <div className="text-muted-foreground text-sm">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>
       ) : (
-        <>
-          <div></div>
-        </>
+        <div />
       )}
-      <div className="flex items-center space-x-6 lg:space-x-8">
-        <div className="flex items-center space-x-2">
-          <p className="text-sm font-display">Rows per page</p>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-6 lg:gap-8">
+        <div className="flex items-center gap-2">
+          <p className="hidden text-sm font-display sm:block">Rows per page</p>
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
@@ -56,11 +54,11 @@ export function DataTablePagination<TData>({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex w-100 items-center justify-center text-sm font-display">
+        <div className="flex min-w-96 items-center justify-center text-sm font-display">
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Button
             variant="outline"
             size="icon"

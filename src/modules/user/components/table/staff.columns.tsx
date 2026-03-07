@@ -104,6 +104,16 @@ export const getStaffColumns = ({
     },
   },
   {
+    id: "lastLoginAt",
+    header: "Last Login",
+    cell: ({ row }) => {
+      const lastLogin = row.original.lastLoginAt;
+      if (!lastLogin)
+        return <span className="text-muted-foreground">Never</span>;
+      return toISODate(lastLogin);
+    },
+  },
+  {
     id: "createdAt",
     accessorKey: "createdAt",
     header: "Created At",

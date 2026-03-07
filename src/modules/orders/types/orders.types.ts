@@ -6,11 +6,13 @@ import type {
   DKVOrdersTableResponseSchema,
   DKVTableFilterSchema,
   GetCustomerSubscriptionSchema,
+  OnHoldOrderSchema,
   OrderReturnedSchema,
   OrderSchema,
   OrdersSubscriptionSchema,
   PaginatedCancellationRequestSchema,
   PaginatedDeliveredOrderSchema,
+  PaginatedOnHoldOrderSchema,
   PaginatedOrderSchema,
   PaginatedSubscriptionSchema,
   ProcessCancellationRequestSchema,
@@ -162,3 +164,16 @@ export type WeeklySubscriptionCount = {
 };
 
 export type NoteType = "allergy" | "delivery" | "general";
+
+// On-Hold Order Types
+export type OnHoldOrderData = z.infer<typeof OnHoldOrderSchema>;
+export type PaginatedOnHoldOrderResponse = z.infer<
+  typeof PaginatedOnHoldOrderSchema
+>;
+
+export type OnHoldOrdersFilterValue = {
+  deliveryArea?: string;
+  deliveryWindow?: string;
+  pageIndex: number;
+  pageSize: number;
+};

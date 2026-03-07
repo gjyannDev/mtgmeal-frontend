@@ -43,7 +43,7 @@ export const cancellationRequestsColumns: ColumnDef<CancellationRequestData>[] =
       cell: ({ row }) => {
         const userId = row.original.userId;
         if (!userId || typeof userId === "string") return userId || "-";
-        return userId.email;
+        return userId.email ?? "-";
       },
     },
     {

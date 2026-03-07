@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -13,9 +14,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import type z from "zod";
 import { sendPasswordResetEmailSchema } from "../auth.schema";
+import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -30,27 +31,28 @@ export default function ForgotPasswordPage() {
   } = form;
 
   const { mutate: sendPasswordReset } = useSendPasswordResetEmail();
+  const { buildCallbacks } = useMutationCallbacks({
+    entityName: "Password reset email",
+  });
 
   const handleOnSubmit = (
-    data: z.infer<typeof sendPasswordResetEmailSchema>
+    data: z.infer<typeof sendPasswordResetEmailSchema>,
   ) => {
-    sendPasswordReset(data.email, {
-      onSuccess: () => {
-        toast.success("Password reset email sent!");
-        navigate("/email/reset", {
-          state: {
-            email: data.email,
-          },
-        });
-      },
-      onError: () => {
-        toast.error("Failed to send password reset email.");
-      },
-    });
+    sendPasswordReset(
+      data.email,
+      buildCallbacks("send", "Check your inbox", {
+        successMessage: "Password reset code sent to your email!",
+        onSuccess: () =>
+          navigate("/password/verify", { state: { email: data.email } }),
+      }),
+    );
   };
 
   return (
     <section className="min-h-screen flex justify-center py-40">
+      <Helmet>
+        <title>Reset Password | MTG Meal</title>
+      </Helmet>
       <div className="w-full max-w-md p-6">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-xl text-black text-center">

@@ -132,6 +132,7 @@ export default function TodayViewTab() {
 
   const selectedRows = customerOrdersTable.getSelectedRowModel().rows;
   const selectedCount = selectedRows.length;
+  const hasData = customerOrdersTable.getRowModel().rows.length > 0;
 
   const handleBulkUpdateStatus = () => {
     if (!targetStatus) return;
@@ -203,8 +204,8 @@ export default function TodayViewTab() {
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
       <div className="flex flex-col gap-24 pt-12">
-        <div className="flex flex-col gap-20 items-start justify-between">
-          <div className="flex gap-32">
+        <div className="flex flex-col gap-20 items-start justify-between w-full">
+          <div className="flex flex-wrap gap-3 sm:gap-8 w-full">
             <SelectField
               name="deliveryArea"
               label="Delivery Area"
@@ -212,7 +213,7 @@ export default function TodayViewTab() {
               placeholder="Select area"
               options={deliveryAreaOptions}
               error={errors.deliveryArea?.message}
-              width="w-[188px]"
+              width="w-full sm:w-[188px]"
               isClearable
             />
             <SelectField
@@ -225,15 +226,16 @@ export default function TodayViewTab() {
                 { value: "PM", label: "PM" },
               ]}
               error={errors.deliveryWindow?.message}
-              width="w-[188px]"
+              width="w-full sm:w-[188px]"
               isClearable
             />
-            <div className="flex items-end">
+            <div className="flex items-end w-full sm:w-auto">
               <Button
                 size="sm2"
                 type="button"
+                className="w-full sm:w-auto"
                 onClick={handleDownloadAllergyReport}
-                disabled={!kitchenDate || isDownloadingReport}
+                disabled={!kitchenDate || isDownloadingReport || !hasData}
               >
                 {isDownloadingReport ? (
                   <Loader2 className="animate-spin" />
@@ -244,7 +246,7 @@ export default function TodayViewTab() {
               </Button>
             </div>
           </div>
-          <div className="flex items-end gap-12">
+          <div className="flex flex-wrap items-end gap-3 sm:gap-12 w-full">
             <SelectField
               name="targetStatus"
               label="Target Status"
@@ -255,12 +257,13 @@ export default function TodayViewTab() {
                 { value: "prepared", label: "Prepared" },
               ]}
               error={errors.targetStatus?.message}
-              width="w-[188px]"
+              width="w-full sm:w-[188px]"
               isClearable
             />
             <Button
               size="sm2"
               type="button"
+              className="w-full sm:w-auto"
               onClick={() => setIsDialogOpen(true)}
               disabled={selectedCount === 0 || !targetStatus}
             >
@@ -295,7 +298,7 @@ export default function TodayViewTab() {
               >
                 <div className="flex flex-col gap-3">
                   <h3 className="font-display">Today Customer Orders Table</h3>
-                  <div className="flex flex-row gap-24 items-center">
+                  <div className="flex flex-wrap gap-3 sm:gap-6 items-end">
                     <SelectField
                       name="customerNotes"
                       label="Customer Notes"
@@ -306,14 +309,14 @@ export default function TodayViewTab() {
                         { value: "without_notes", label: "Without Notes" },
                       ]}
                       error={errors.customerNotes?.message}
-                      width="w-[188px]"
+                      width="w-full sm:w-[188px]"
                       isClearable
                     />
                     <TableSearchInput
                       column={customerOrdersTable.getColumn("customerName")}
                       placeholder="Search customer name..."
                       debounce={300}
-                      className="max-w-sm w-[272px] self-end"
+                      className="w-full sm:max-w-sm sm:w-[272px] self-end"
                     />
                   </div>
                 </div>

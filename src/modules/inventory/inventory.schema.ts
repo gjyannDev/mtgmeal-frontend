@@ -1,5 +1,9 @@
 import z from "zod";
-import { UnitEnum } from "./types/inventory.types";
+import {
+  ItemCategoryEnum,
+  ItemPackagingEnum,
+  UnitEnum,
+} from "./types/inventory.types";
 import { ObjectIdStringSchema } from "@/schema/common.schema";
 
 export const ItemUnitSchema = z
@@ -14,6 +18,14 @@ export const ItemUnitSchema = z
     message: "Unit must be a valid option",
   });
 
+export const ItemPackagingSchema = z
+  .enum(Object.values(ItemPackagingEnum) as [string, ...string[]])
+  .optional();
+
+export const ItemCategorySchema = z
+  .enum(Object.values(ItemCategoryEnum) as [string, ...string[]])
+  .optional();
+
 // Item Library Zod Schema
 export const ItemSchema = z.object({
   sku: z
@@ -25,12 +37,14 @@ export const ItemSchema = z.object({
     .min(1, { message: "Item name is required" })
     .transform((val) => val.trim()),
   unit: ItemUnitSchema,
-  itemCategory: z.string().optional(),
+  itemUnit: ItemPackagingSchema,
+  itemCategory: ItemCategorySchema,
   itemNotes: z.string().optional(),
   currentStock: z.number().refine((val) => !isNaN(val), {
     message: "Current stock must be a number",
   }),
   reorderLevel: z.number().optional(),
+  expirationDate: z.string().optional().nullable(),
   unitCost: z
     .number()
     .nonnegative("Purchase cost cannot be negative.")
@@ -40,6 +54,7 @@ export const ItemSchema = z.object({
 export const UpdateItemDtoSchema = ItemSchema.partial();
 export const ItemReturnedSchema = ItemSchema.extend({
   _id: z.string(),
+  stockStatus: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

@@ -15,6 +15,9 @@ export interface CustomerListResponse {
 export interface GetAllCustomersParams {
   page?: number;
   limit?: number;
+  search?: string;
+  mealPlanName?: string;
+  subscriptionStatus?: string;
 }
 
 export class UserService {
@@ -32,6 +35,11 @@ export class UserService {
 
     if (params?.page) queryParams.append("page", String(params.page));
     if (params?.limit) queryParams.append("limit", String(params.limit));
+    if (params?.search) queryParams.append("search", params.search);
+    if (params?.mealPlanName)
+      queryParams.append("mealPlanName", params.mealPlanName);
+    if (params?.subscriptionStatus)
+      queryParams.append("subscriptionStatus", params.subscriptionStatus);
 
     const queryString = queryParams.toString();
     const url = queryString

@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import MealPlanPageCard from "../../components/cards/customer/MealPlanPageCard";
 import { MealPlanSkeletonList } from "../../components/skeletons/MealPlanSkeletonList";
@@ -20,6 +21,9 @@ export default function MealPansPage() {
   if (isMealPlanLoading) {
     return (
       <section className="flex flex-col gap-32 mb-40">
+        <Helmet>
+          <title>Meal Plans | MTG Meal</title>
+        </Helmet>
         <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
           <h1 className="font-display text-black text-3xl">Meal Plans</h1>
           <p className="font-body text-black-secondary text-sm xl:text-lg">
@@ -35,6 +39,9 @@ export default function MealPansPage() {
   if (isMealPlanError) {
     return (
       <section className="flex flex-col gap-32 mb-40">
+        <Helmet>
+          <title>Meal Plans | MTG Meal</title>
+        </Helmet>
         <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
           <h1 className="font-display text-black text-3xl">Meal Plans</h1>
           <p className="font-body text-black-secondary text-sm xl:text-lg">
@@ -50,6 +57,9 @@ export default function MealPansPage() {
   if (!activePlans || activePlans.length === 0) {
     return (
       <section className="flex flex-col gap-32 mb-40">
+        <Helmet>
+          <title>Meal Plans | MTG Meal</title>
+        </Helmet>
         <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
           <h1 className="font-display text-black text-3xl">Meal Plans</h1>
           <p className="font-body text-black-secondary text-sm xl:text-lg">
@@ -68,6 +78,9 @@ export default function MealPansPage() {
 
   return (
     <section className="flex flex-col gap-32 mb-40">
+      <Helmet>
+        <title>Meal Plans | MTG Meal</title>
+      </Helmet>
       <div className="max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
         <h1 className="font-display text-black text-3xl">Meal Plans</h1>
         <p className="font-body text-black-secondary text-sm xl:text-lg">

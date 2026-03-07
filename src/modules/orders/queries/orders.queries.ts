@@ -10,9 +10,12 @@ import type {
   DKVOrdersTableFilterValue,
   DKVOrdersTableResponse,
   GetCustomerSubscriptionReturnedRes,
+  OnHoldOrderData,
+  OnHoldOrdersFilterValue,
   OrdersSubscriptionReturnedRes,
   PaginatedCancellationRequestResponse,
   PaginatedDeliveredOrderResponse,
+  PaginatedOnHoldOrderResponse,
   ProcessCancellationRequestDto,
   WeeklySubscriptionCount,
 } from "../types/orders.types";
@@ -186,6 +189,43 @@ export const useBulkUpdateOrderStatus = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: orderKeys.order.lists(),
+      });
+    },
+  });
+};
+
+// ============ On-Hold Order Queries ============
+export const useGetOnHoldOrders = (filters: OnHoldOrdersFilterValue) => {
+  return useQuery<PaginatedOnHoldOrderResponse, Error>({
+    queryKey: orderKeys.onHoldOrder.tableList(filters),
+    queryFn: () => orderService.getOnHoldOrders(filters),
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useGetOnHoldOrderById = (taskId: string) => {
+  return useQuery<OnHoldOrderData, Error>({
+    queryKey: orderKeys.onHoldOrder.detail(taskId),
+    queryFn: () => orderService.getOnHoldOrderById(taskId),
+    enabled: !!taskId,
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useCancelOnHoldTask = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      taskId,
+      adminNotes,
+    }: {
+      taskId: string;
+      adminNotes?: string;
+    }) => orderService.cancelOnHoldTask(taskId, { adminNotes }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.onHoldOrder.lists(),
       });
     },
   });

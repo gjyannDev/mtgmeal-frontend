@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
+import { Helmet } from "react-helmet-async";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { SelectField } from "@/my-components/form/SelectField";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
@@ -12,13 +13,17 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { FileDown, FileText } from "lucide-react";
 import { DataTable } from "../../../my-components/ui/data-table";
 import { salesColumns } from "../components/sales-table/sale-transactions.column";
 import { SaleTransactionsSchema } from "../sales.schema";
 import { useGetSalesTransactions } from "@/modules/sales/queries/sales.queries";
+import {
+  exportSalesCSV,
+  handleDownloadPdfreport,
+} from "@/modules/sales/utils/download.utils";
 
 export default function SalesTransactionsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -83,57 +88,70 @@ export default function SalesTransactionsPage() {
 
   return (
     <section className="flex flex-col gap-24">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center py-4 gap-40">
-          <div className="flex flex-col justify-self-start">
-            <label className="text-sm text-gray-500 invisible">Search</label>
-            <Input
-              placeholder="Filter name..."
-              value={
-                (table.getColumn("customerName")?.getFilterValue() as string) ??
-                ""
-              }
-              onChange={(event) =>
-                table
-                  .getColumn("customerName")
-                  ?.setFilterValue(event.target.value)
-              }
-              className="max-w-sm"
-            />
-          </div>
-          <div className="flex gap-24">
-            <DateSelectField
-              control={control}
-              label="Transaction Date"
-              name="transactionDate"
-              error={errors.transactionDate?.message}
-            />
-            <SelectField
-              name="paymentMethodUsed"
-              label="Payment Method"
-              control={control}
-              placeholder="Select payment method"
-              options={[
-                { value: "gcash", label: "Gcash" },
-                { value: "paymaya", label: "Paymaya" },
-                { value: "card", label: "Card" },
-                { value: "qrph", label: "Qrph" },
-              ]}
-              error={errors.paymentMethodUsed?.message}
-              width="w-[188px]"
-              isClearable
-            />
-          </div>
+      <Helmet>
+        <title>Sales Transactions | MTG Meal</title>
+      </Helmet>
+      <div className="flex flex-wrap items-end gap-3 py-4 sm:gap-6">
+        <div className="w-full sm:w-auto">
+          <label className="text-sm text-gray-500 invisible block">
+            Search
+          </label>
+          <Input
+            placeholder="Filter name..."
+            value={
+              (table.getColumn("customerName")?.getFilterValue() as string) ??
+              ""
+            }
+            onChange={(event) =>
+              table
+                .getColumn("customerName")
+                ?.setFilterValue(event.target.value)
+            }
+            className="w-full sm:max-w-sm"
+          />
         </div>
-        <Button
-          data-testid="export-cv-transactions"
-          size="sm2"
-          type="button"
-          className="hidden"
-        >
-          <DownloadIcon />
-          Export CSV
-        </Button>
+        <DateSelectField
+          control={control}
+          label="Transaction Date"
+          name="transactionDate"
+          error={errors.transactionDate?.message}
+        />
+        <SelectField
+          name="paymentMethodUsed"
+          label="Payment Method"
+          control={control}
+          placeholder="Select payment method"
+          options={[
+            { value: "gcash", label: "Gcash" },
+            { value: "paymaya", label: "Paymaya" },
+            { value: "card", label: "Card" },
+            { value: "qrph", label: "Qrph" },
+          ]}
+          error={errors.paymentMethodUsed?.message}
+          width="w-full sm:w-[240px]"
+          isClearable
+        />
+        <div className="flex items-end gap-12 ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportSalesCSV(saleTransactions?.rows ?? [])}
+            disabled={!saleTransactions?.rows?.length}
+          >
+            <FileDown className="mr-2 h-4 w-4" />
+            Export CSV
+          </Button>
+          <Button
+            size="sm"
+            onClick={() =>
+              handleDownloadPdfreport(saleTransactions?.rows ?? [])
+            }
+            disabled={!saleTransactions?.rows?.length}
+          >
+            <FileText className="mr-2 h-4 w-4" />
+            Export Report
+          </Button>
+        </div>
       </div>
       <div className="space-y-3">
         <DataTable

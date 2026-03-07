@@ -15,8 +15,9 @@ export const deliveredOrdersColumns: ColumnDef<DeliveredOrderData>[] = [
     header: "Customer",
     cell: ({ row }) => {
       const userId = row.original.userId;
+      if (!userId) return "-";
       if (typeof userId === "string") return userId;
-      return userId.email;
+      return userId.email ?? "-";
     },
   },
   {

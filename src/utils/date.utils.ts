@@ -1,11 +1,10 @@
 import { DateTime } from "luxon";
 import z from "zod";
 
-export function formatDate(date: Date | undefined) {
-  if (!date) {
-    return "";
-  }
-  return date.toLocaleDateString("en-US", {
+export function formatDate(date: Date | string | undefined) {
+  if (!date) return "";
+  const d = typeof date === "string" ? new Date(date) : date;
+  return d.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "long",
     year: "numeric",

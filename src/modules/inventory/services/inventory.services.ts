@@ -49,11 +49,17 @@ export class InventoryService {
   getItemTableDataService = async ({
     pageIndex,
     pageSize,
+    itemName,
+    itemCategory,
+    stockStatus,
   }: ItemTableFilterValue): Promise<PaginatedItemTableResponse> => {
     const params = new URLSearchParams();
 
     if (pageIndex !== undefined) params.append("pageIndex", String(pageIndex));
     if (pageSize) params.append("pageSize", String(pageSize));
+    if (itemName) params.append("itemName", itemName);
+    if (itemCategory) params.append("itemCategory", itemCategory);
+    if (stockStatus) params.append("stockStatus", stockStatus);
 
     return apiClient.get<PaginatedItemTableResponse>(
       `${this.itemBasepath}/get?${params.toString()}`,
@@ -245,6 +251,30 @@ export class InventoryService {
       `${this.itemBasepath}/stock-adjustment`,
       data,
     );
+  };
+
+  downloadStockStatusReport = async (): Promise<void> => {
+    const response = await fetch(
+      `${apiClient.defaults.baseURL}/api/inventory/stock-status-report/download`,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to download stock status report");
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `stock-status-report-${new Date().toISOString().split("T")[0]}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   };
 }
 

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 import { ALLERGEN_TAGS } from "@/constants/allergenTags";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { MultiSelectTagField } from "@/my-components/form/MultiSelectTagField";
@@ -144,6 +145,11 @@ export default function PreferencesDetailsPage() {
 
   return (
     <div className="space-y-6">
+      <GeneratingOverlay
+        isGenerating={isRegenerating}
+        message="Generating Recommendation..."
+        description="We're analyzing your health profile to find the best meal plan for you."
+      />
       {/* Health Profile Form */}
       <Card className="border-sm">
         <CardHeader>
