@@ -50,6 +50,14 @@ export const formatPeso = (amount: number) => {
   }).format(amount);
 };
 
+// PDF-safe peso formatter: avoids ₱ (U+20B1) which is unsupported by Helvetica
+export const formatPesoPDF = (amount: number) => {
+  return `PHP ${new Intl.NumberFormat("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)}`;
+};
+
 export async function generateMealPlanHash(
   input: MealPlanHashInput,
 ): Promise<string> {

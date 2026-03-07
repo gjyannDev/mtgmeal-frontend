@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { DateSelectField } from "@/my-components/date/DateSelectField";
 import { SelectField } from "@/my-components/form/SelectField";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
@@ -14,10 +15,15 @@ import {
 } from "@tanstack/react-table";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { FileDown, FileText } from "lucide-react";
 import { DataTable } from "../../../my-components/ui/data-table";
 import { salesColumns } from "../components/sales-table/sale-transactions.column";
 import { SaleTransactionsSchema } from "../sales.schema";
 import { useGetSalesTransactions } from "@/modules/sales/queries/sales.queries";
+import {
+  exportSalesCSV,
+  handleDownloadPdfreport,
+} from "@/modules/sales/utils/download.utils";
 
 export default function SalesTransactionsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -125,6 +131,27 @@ export default function SalesTransactionsPage() {
           width="w-full sm:w-[240px]"
           isClearable
         />
+        <div className="flex items-end gap-w2 ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportSalesCSV(saleTransactions?.rows ?? [])}
+            disabled={!saleTransactions?.rows?.length}
+          >
+            <FileDown className="mr-2 h-4 w-4" />
+            Export CSV
+          </Button>
+          <Button
+            size="sm"
+            onClick={() =>
+              handleDownloadPdfreport(saleTransactions?.rows ?? [])
+            }
+            disabled={!saleTransactions?.rows?.length}
+          >
+            <FileText className="mr-2 h-4 w-4" />
+            Export PDF Report
+          </Button>
+        </div>
       </div>
       <div className="space-y-3">
         <DataTable

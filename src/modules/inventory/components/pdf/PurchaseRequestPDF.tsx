@@ -2,7 +2,7 @@ import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { PurchaseRequestData } from "@/modules/inventory/purchase-request.schema";
 import { purchaseStyles } from "@/modules/inventory/styles/purchase.request.style";
 import { formatDate } from "@/utils/date.utils";
-import { formatPeso } from "@/utils/utils";
+import { formatPesoPDF } from "@/utils/utils";
 
 interface PurchaseRequestPDFProps {
   data: PurchaseRequestData;
@@ -96,10 +96,10 @@ export default function PurchaseRequestPDF({ data }: PurchaseRequestPDFProps) {
             <Text style={purchaseStyles.colQty}>{item.orderQty}</Text>
             <Text style={purchaseStyles.colUnit}>{item.unit}</Text>
             <Text style={purchaseStyles.colUnitCost}>
-              {item.unitCost != null ? formatPeso(item.unitCost) : "—"}
+              {item.unitCost != null ? formatPesoPDF(item.unitCost) : "—"}
             </Text>
             <Text style={purchaseStyles.colTotalCost}>
-              {item.totalCost != null ? formatPeso(item.totalCost) : "—"}
+              {item.totalCost != null ? formatPesoPDF(item.totalCost) : "—"}
             </Text>
           </View>
         ))}
@@ -117,7 +117,7 @@ export default function PurchaseRequestPDF({ data }: PurchaseRequestPDFProps) {
           <Text style={purchaseStyles.colUnitCost} />
           <Text style={purchaseStyles.colTotalCost}>
             {data.totalEstimatedCost != null
-              ? formatPeso(data.totalEstimatedCost)
+              ? formatPesoPDF(data.totalEstimatedCost)
               : "—"}
           </Text>
         </View>

@@ -8,6 +8,7 @@ import { mainRouter } from "./app/router/main.routes";
 import "./styles/index.css";
 import { Toaster } from "sonner";
 import { setNavigate } from "@/lib/navigation";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 type ToastPosition =
   | "top-left"
@@ -35,6 +36,8 @@ createRoot(document.getElementById("root")!).render(
         <RouterProvider router={mainRouter} />
       )}
       <Toaster position={TOAST_POSITION} offset={TOAST_OFFSET} richColors />
+
+      <ReactQueryDevtools initialIsOpen={false} position="right" />
     </QueryClientProvider>
   </HelmetProvider>,
 );
