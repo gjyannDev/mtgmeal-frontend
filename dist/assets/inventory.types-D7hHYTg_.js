@@ -1,0 +1,1 @@
+const e={Kilogram:"kg",Gram:"g",Piece:"pc",Liter:"L",Milliliter:"ml"},a={Sack:"sack",Box:"box",Tray:"tray",Pack:"pack",Bottle:"bottle",Can:"can"},t={Meat:"meat",Vegetables:"vegetables",Fruits:"fruits",Dairy:"dairy",DryGoods:"dry_goods",Spices:"spices",Beverages:"beverages",Condiments:"condiments",FrozenGoods:"frozen_goods",Packaging:"packaging"};export{t as I,e as U,a};

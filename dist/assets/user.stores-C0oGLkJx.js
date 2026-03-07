@@ -1,0 +1,1 @@
+import{p as s}from"./middleware-BFCXRDQO.js";import{c as t}from"./react-D57QlQp7.js";const o=t()(s(r=>({user:null,setUser:e=>r({user:e}),clearUser:()=>r({user:null})}),{name:"auth-user-storage"}));export{o as u};

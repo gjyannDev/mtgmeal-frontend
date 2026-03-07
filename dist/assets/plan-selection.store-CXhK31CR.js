@@ -1,1 +1,0 @@
-import{p as c}from"./middleware-BFCXRDQO.js";import{c as r}from"./react-CGO0Qci3.js";const o=r(c(e=>({currentMealPlanSelection:[],selectedCartItemIds:[],setMealPlanSelection:t=>e({currentMealPlanSelection:t}),setSelectedCartItemIds:t=>e({selectedCartItemIds:t}),clearSelection:()=>e({currentMealPlanSelection:[],selectedCartItemIds:[]})}),{name:"checkout-storage"}));export{o as u};

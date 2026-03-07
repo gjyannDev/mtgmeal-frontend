@@ -1,1 +1,0 @@
-import{p as i}from"./middleware-BFCXRDQO.js";import{c as o}from"./react-CGO0Qci3.js";const c=o()(i(s=>({subscription:null,setSubscription:r=>s({subscription:r}),clearSubscription:()=>s({subscription:null})}),{name:"subscription-storage"}));export{c as u};
