@@ -492,7 +492,7 @@ export default function MealPlanDetailsPage() {
                 </Button>
               </div>
               {!allowNewSubscriptions && (
-                <p className="text-sm text-destructive font-medium -mt-32 mb-56">
+                <p className="text-sm text-destructive font-medium">
                   New subscriptions are currently not available. Please check
                   back later.
                 </p>

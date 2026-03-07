@@ -165,7 +165,7 @@ export default function SalesReportPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-16 sm:grid-cols-2 lg:grid-cols-3">
           <ReportsCard
             label="Total Revenue"
             value={formatCurrencyAmount(
@@ -208,7 +208,7 @@ export default function SalesReportPage() {
       </div>
 
       {/* Charts */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 mt-6">
         <ChartLineLabel
           chartData={dailySalesChartData}
           chartConfig={{
@@ -233,7 +233,7 @@ export default function SalesReportPage() {
           noDataMessage="No sales data for the selected period."
         />
 
-        <div className="flex flex-col gap-4 lg:flex-row">
+        <div className="flex flex-col gap-16 lg:flex-row">
           <div className="w-full lg:w-1/2">
             <ChartBarLabel
               chartData={topMealPlansChartData}

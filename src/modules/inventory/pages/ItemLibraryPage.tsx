@@ -140,14 +140,18 @@ export default function ItemLibraryPage() {
                 buildCallbacks("download", "Stock Status Report"),
               )
             }
-            disabled={downloadReport.isPending}
+            disabled={downloadReport.isPending || !itemData?.rows?.length}
           >
             <FileDown className="mr-1 h-4 w-4" />
             {downloadReport.isPending ? "Generating..." : "Stock Status Report"}
           </Button>
           <Sheet open={open} onOpenChange={handleSheetOpenChange}>
             <SheetTrigger asChild>
-              <Button variant="default" size="sm">
+              <Button
+                variant="default"
+                size="sm"
+                disabled={!itemData?.rows?.length}
+              >
                 <PlusIcon />
                 New Item
               </Button>
