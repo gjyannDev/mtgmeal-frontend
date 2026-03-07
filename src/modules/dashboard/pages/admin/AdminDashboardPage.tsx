@@ -36,6 +36,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatCurrencyAmount } from "@/utils/utils";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 import {
   stockConfig,
   topMealPlansConfig,
@@ -142,6 +143,15 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
+      <GeneratingOverlay
+        isGenerating={generatePR.isPending || downloadReport.isPending}
+        message={
+          downloadReport.isPending
+            ? "Generating Report..."
+            : "Generating Purchase Request..."
+        }
+        description="Please wait, this may take a moment."
+      />
       <Helmet>
         <title>Dashboard | MTG Meal</title>
       </Helmet>

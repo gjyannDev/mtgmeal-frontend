@@ -27,6 +27,7 @@ import {
 import type { ItemTableData } from "../inventory.schema";
 import { mapItemCategoryToOptions } from "@/utils/select-options.utils";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 
 const STOCK_STATUS_OPTIONS = [
   { value: "critical", label: "Critical" },
@@ -106,6 +107,11 @@ export default function ItemLibraryPage() {
 
   return (
     <div className="flex flex-col">
+      <GeneratingOverlay
+        isGenerating={downloadReport.isPending}
+        message="Generating Stock Status Report..."
+        description="Please wait while we compile the report."
+      />
       <Helmet>
         <title>Item Library | MTG Meal</title>
       </Helmet>

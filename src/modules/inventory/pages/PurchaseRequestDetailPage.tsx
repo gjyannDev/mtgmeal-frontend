@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PurchaseRequestPDF from "../components/pdf/PurchaseRequestPDF";
 import { formatPeso } from "@/utils/utils";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 
 const PRIORITY_BADGE_STYLE: Record<string, string> = {
   critical: "bg-red-100 text-red-700 border-red-200",
@@ -173,6 +174,11 @@ export default function PurchaseRequestDetailPage() {
 
   return (
     <div>
+      <GeneratingOverlay
+        isGenerating={isGeneratingPdf}
+        message="Generating PDF..."
+        description="Please wait while we prepare your document."
+      />
       <Helmet>
         <title>{data.referenceNumber} | Purchase Request | MTG Meal</title>
       </Helmet>

@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 import DeliveryMap from "@/modules/delivery/components/map/DeliveryMap";
 import { SortableDataTable } from "@/my-components/ui/sortable-data-table";
 import { routeOptimizerColumns } from "@/modules/delivery/components/table/route-optimizer.columns";
@@ -310,6 +311,11 @@ export default function RouteOptimizerPage() {
 
   return (
     <div className="flex flex-col gap-28 py-24">
+      <GeneratingOverlay
+        isGenerating={isGeneratingLabel}
+        message="Generating Delivery Labels..."
+        description="Please wait while we prepare the label PDF."
+      />
       <Helmet>
         <title>Route Optimizer | MTG Meal</title>
       </Helmet>

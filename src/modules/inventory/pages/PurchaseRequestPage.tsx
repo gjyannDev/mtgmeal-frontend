@@ -19,6 +19,7 @@ import {
 import type { PurchaseRequestData } from "../purchase-request.schema";
 import { Button } from "@/components/ui/button";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 
 export default function PurchaseRequestPage() {
   const navigate = useNavigate();
@@ -62,6 +63,11 @@ export default function PurchaseRequestPage() {
 
   return (
     <div>
+      <GeneratingOverlay
+        isGenerating={generatePR.isPending}
+        message="Generating Purchase Request..."
+        description="Please wait while we prepare the purchase request."
+      />
       <Helmet>
         <title>Purchase Requests | MTG Meal</title>
       </Helmet>
