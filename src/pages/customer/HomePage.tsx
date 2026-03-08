@@ -56,6 +56,7 @@ export default function HomePage() {
               <img
                 src={HeroSectionImage}
                 alt="Home Hero"
+                loading="eager"
                 className="w-full h-156 object-cover md:h-[388px] lg:h-[532px] lg:object-contain"
               />
             </div>
@@ -105,7 +106,8 @@ export default function HomePage() {
               <div className="lg:hidden xl:hidden">
                 <img
                   src={MealPlanHighlightsImage}
-                  alt="Home Hero"
+                  alt="Meal Plan Highlights"
+                  loading="lazy"
                   className="w-full h-156 object-cover rounded-xl md:h-[332px]"
                 />
               </div>
@@ -137,7 +139,8 @@ export default function HomePage() {
               <div className="hidden lg:block">
                 <img
                   src={MealPlanHighlightsImage}
-                  alt="Home Hero"
+                  alt="Meal Plan Highlights"
+                  loading="lazy"
                   className="lg:rounded-xl lg:max-w-md"
                 />
               </div>
@@ -169,6 +172,7 @@ export default function HomePage() {
               <img
                 src={ArrowOneImage}
                 alt="Arrow One"
+                loading="lazy"
                 className="lg:rotate-x-368 lg:rotate-y-20 lg:-rotate-z-10 lg:w-xs lg:h-172"
               />
             </div>
@@ -176,6 +180,7 @@ export default function HomePage() {
               <img
                 src={ArrowTwoImage}
                 alt="Arrow Two"
+                loading="lazy"
                 className="lg:rotate-x-336 lg:-rotate-z-8 lg:w-68"
               />
             </div>
@@ -183,6 +188,7 @@ export default function HomePage() {
               <img
                 src={ArrowThreeImage}
                 alt="Arrow Three"
+                loading="lazy"
                 className="lg:h-132 lg:rotate-x-356 lg:rotate-y-25 lg:w-[324px] lg:rotate-z-8"
               />
             </div>
@@ -246,14 +252,16 @@ export default function HomePage() {
             <div className="">
               <img
                 src={PhotoOneImg}
-                alt=""
+                alt="Customer photo"
+                loading="lazy"
                 className="h-[368px] rounded-2xl lg:-rotate-z-10"
               />
             </div>
             <div className="hidden lg:flex">
               <img
                 src={PhotoTwoImg}
-                alt=""
+                alt="Customer photo"
+                loading="lazy"
                 className="h-[368px] w-[268px] rounded-2xl lg:rotate-z-10"
               />
             </div>
