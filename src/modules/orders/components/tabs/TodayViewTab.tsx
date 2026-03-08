@@ -39,6 +39,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
 
 export default function TodayViewTab() {
   const {
@@ -175,6 +176,11 @@ export default function TodayViewTab() {
 
   return (
     <div>
+      <GeneratingOverlay
+        isGenerating={isDownloadingReport}
+        message="Generating Allergy Report..."
+        description="Please wait while we compile the report."
+      />
       <Dialog
         open={selectedOrder !== null}
         onOpenChange={(open) => {

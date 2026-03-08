@@ -168,19 +168,16 @@ export const chatbotFlow: Flow = {
   track_order: {
     message:
       "To track your order, please go to your dashboard where you can see all your subscriptions and daily order statuses.\n\nEach order shows its current stage:\n📋 Scheduled → 👨‍🍳 In Kitchen → ✅ Prepared → 🛵 Assigned → 🚚 Out for Delivery → 📦 Delivered",
-    options: ["Go to Dashboard", "Back to Menu"],
-    path: (params) => {
-      if (params.userInput === "Go to Dashboard") return "redirect_dashboard";
+    options: ["Go to My Orders", "Back to Menu"],
+    path: async (params) => {
+      if (params.userInput === "Go to My Orders") {
+        setTimeout(() => {
+          navigate("/my-orders");
+        }, 1000);
+        return "track_order";
+      }
       if (params.userInput === "Back to Menu") return "main_menu";
       return "track_order";
-    },
-    chatDisabled: true,
-  },
-
-  redirect_dashboard: {
-    message: "Taking you to your dashboard... 📊",
-    function: () => {
-      window.location.href = "/dashboard";
     },
     chatDisabled: true,
   },
@@ -204,7 +201,7 @@ export const chatbotFlow: Flow = {
         return "contact_support";
       }
       if (params.userInput === "Redirect to Agent") {
-        window.open("https://your-agent-url.com", "_blank");
+        window.open("https://web.facebook.com/mtg.mealplan", "_blank");
         return "contact_support";
       }
       if (params.userInput === "Back to Menu") {
