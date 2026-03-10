@@ -138,8 +138,8 @@ export type CreateDeliveryTaskBody = {
 
 export type CreateDeliveryTasksFromGroupingBody = {
   deliveryDate: string;
-  deliveryArea: string;
-  deliveryWindow: string;
+  deliveryArea?: string;
+  deliveryWindow?: string;
 };
 
 export type AssignRiderBody = {

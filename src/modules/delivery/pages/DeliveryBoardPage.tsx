@@ -21,12 +21,13 @@ import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
 import { formatDate } from "@/utils/date.utils";
 import { tabTriggerClass } from "@/constants/classNames";
-import { AssignedRiderFilterSchema } from "@/modules/delivery/delivery.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { z } from "zod";
 
-const DeliveryBoardFilterSchema = AssignedRiderFilterSchema.extend({
+const DeliveryBoardFilterSchema = z.object({
   kitchenDate: z.string().min(1, "Date is required"),
+  deliveryArea: z.string().optional(),
+  deliveryWindow: z.string().optional(),
 });
 
 type DeliveryBoardFilterValues = z.infer<typeof DeliveryBoardFilterSchema>;
@@ -130,11 +131,15 @@ export default function DeliveryBoardPage() {
 
   const handleCreateTasks = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    const isValid = await trigger(["deliveryArea", "deliveryWindow"]);
+    const isValid = await trigger(["kitchenDate"]);
     if (!isValid) return;
 
     createTasks(
-      { deliveryDate: kitchenDate, deliveryArea, deliveryWindow },
+      {
+        deliveryDate: kitchenDate,
+        ...(deliveryArea && { deliveryArea }),
+        ...(deliveryWindow && { deliveryWindow }),
+      },
       buildCallbacks("create", "Delivery tasks"),
     );
   };
