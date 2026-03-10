@@ -28,7 +28,12 @@ export const getCustomerColumns = ({
     header: "Customer Email",
     cell: ({ row }) => {
       const user = row.original.userId;
-      return user !== null && typeof user === "object" ? user.email : "-";
+      if (user === null || typeof user !== "object") return "-";
+      if (user.isAnonymized)
+        return (
+          <span className="text-muted-foreground italic">Deleted User</span>
+        );
+      return user.email || "-";
     },
   },
   {

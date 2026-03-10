@@ -117,3 +117,23 @@ export const changePasswordSelfService = async ({
     body,
   );
 };
+
+export const deleteCustomerAccount = async (password: string) => {
+  return apiClient.post<{ deleted: boolean }, { password: string }>(
+    "/api/auth/account/delete",
+    { password },
+  );
+};
+
+export type DeleteAccountPreCheck = {
+  canDelete: boolean;
+  blockedByActiveOrders: boolean;
+  blockedByBusinessHours: boolean;
+  blockingOrderCount: number;
+  activeSubscriptionCount: number;
+  upcomingOrderCount: number;
+};
+
+export const getDeleteAccountPreCheck = async () => {
+  return apiClient.get<DeleteAccountPreCheck>("/api/auth/account/delete-check");
+};

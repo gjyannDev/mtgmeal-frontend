@@ -71,7 +71,9 @@ export function CustomerDetailsDialog({
                     <div>
                       <p className="text-sm text-muted-foreground">Email</p>
                       <p className="font-medium text-sm">
-                        {user?.email || "N/A"}
+                        {user?.isAnonymized
+                          ? "Deleted User"
+                          : user?.email || "N/A"}
                       </p>
                     </div>
                   </div>

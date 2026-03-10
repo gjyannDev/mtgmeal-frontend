@@ -96,6 +96,7 @@ export const UserSchema = z.object({
 
 export const UserReturnedSchema = UserSchema.extend({
   _id: ObjectIdStringSchema,
+  isAnonymized: z.boolean().optional(),
   updatedAt: DateSchema,
   createdAt: DateSchema,
 });

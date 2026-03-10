@@ -1,8 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminSignIn,
   customerSignUp,
   changePasswordSelfService,
+  deleteCustomerAccount,
+  getDeleteAccountPreCheck,
   kitchenSignIn,
   resendVerificationEmail,
   resetPassword,
@@ -12,6 +14,7 @@ import {
   userSignIn,
   verifyEmail,
 } from "../services/auth.services";
+import type { DeleteAccountPreCheck } from "../services/auth.services";
 import type {
   ChangePasswordSelfServiceParams,
   ResetPasswordByUserIdParams,
@@ -137,5 +140,25 @@ export const useSignout = () => {
     onError: (err) => {
       console.error(err);
     },
+  });
+};
+
+export const useDeleteAccount = () => {
+  return useMutation<{ deleted: boolean }, Error, string>({
+    mutationKey: ["delete-account"],
+    mutationFn: (password: string) => deleteCustomerAccount(password),
+    onError: (err) => {
+      console.error(err);
+    },
+  });
+};
+
+export const useDeleteAccountPreCheck = (enabled: boolean) => {
+  return useQuery<DeleteAccountPreCheck, Error>({
+    queryKey: ["delete-account-precheck"],
+    queryFn: getDeleteAccountPreCheck,
+    enabled,
+    staleTime: 30_000,
+    retry: false,
   });
 };

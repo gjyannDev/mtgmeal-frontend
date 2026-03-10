@@ -17,17 +17,28 @@ export function useRiderLocationStream(initialRiders?: OnlineRider[]) {
     null,
   );
   const reconnectAttempts = useRef(0);
-  const hasInitialized = useRef(false);
 
-  // Initialize Map with API data when it becomes available
+  // Sync Map with API data whenever it changes (initial load + refetch fallback)
   useEffect(() => {
-    if (initialRiders && initialRiders.length > 0 && !hasInitialized.current) {
-      console.log(
-        "📦 Initializing rider map with API data:",
-        initialRiders.length,
-      );
-      setOnlineRiders(new Map(initialRiders.map((r) => [r._id, r])));
-      hasInitialized.current = true;
+    if (initialRiders && initialRiders.length > 0) {
+      console.log("📦 Syncing rider map with API data:", initialRiders.length);
+      setOnlineRiders((prev) => {
+        const newMap = new Map(initialRiders.map((r) => [r._id, r]));
+        // Preserve any SSE updates that are newer than the API data
+        prev.forEach((existingRider, id) => {
+          const apiRider = newMap.get(id);
+          if (
+            apiRider &&
+            existingRider.lastLocationUpdate &&
+            apiRider.lastLocationUpdate &&
+            new Date(existingRider.lastLocationUpdate) >
+              new Date(apiRider.lastLocationUpdate)
+          ) {
+            newMap.set(id, existingRider);
+          }
+        });
+        return newMap;
+      });
     }
   }, [initialRiders]);
 

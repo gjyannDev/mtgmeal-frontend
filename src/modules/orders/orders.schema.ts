@@ -230,6 +230,7 @@ export const UserPopulatedSchema = z.object({
   email: z.string(),
   verified: z.boolean(),
   role: z.string(),
+  isAnonymized: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -363,6 +364,7 @@ const RiderPopulatedSchema = z.object({
 const UserPopulatedDeliverySchema = z.object({
   _id: z.string(),
   email: z.string(),
+  isAnonymized: z.boolean().optional(),
 });
 
 export const DeliveredOrderSchema = z.object({

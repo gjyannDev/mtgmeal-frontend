@@ -371,7 +371,9 @@ export default function CustomerPage() {
         isLoading={cancelSubscription.isPending}
         customerEmail={
           selectedCustomer && typeof selectedCustomer.userId === "object"
-            ? selectedCustomer.userId.email
+            ? selectedCustomer.userId.isAnonymized
+              ? "Deleted User"
+              : selectedCustomer.userId.email
             : undefined
         }
       />

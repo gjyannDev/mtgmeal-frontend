@@ -17,6 +17,10 @@ export const deliveredOrdersColumns: ColumnDef<DeliveredOrderData>[] = [
       const userId = row.original.userId;
       if (!userId) return "-";
       if (typeof userId === "string") return userId;
+      if (userId.isAnonymized)
+        return (
+          <span className="text-muted-foreground italic">Deleted User</span>
+        );
       return userId.email ?? "-";
     },
   },
