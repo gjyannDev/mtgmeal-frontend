@@ -56,9 +56,15 @@ export const customerRoutes: RouteObject = {
       path: "/meal-plans/:id",
       lazy: async () => ({
         Component: (
-          await import(
-            "@/modules/meal-plans/pages/customer/MealPlanDetailsPage"
-          )
+          await import("@/modules/meal-plans/pages/customer/MealPlanDetailsPage")
+        ).default,
+      }),
+    },
+    {
+      path: "/your-cart",
+      lazy: async () => ({
+        Component: (
+          await import("@/modules/meal-plans/pages/customer/YourCartPage")
         ).default,
       }),
     },
@@ -110,17 +116,7 @@ export const customerRoutes: RouteObject = {
           path: "/my-orders/:id",
           lazy: async () => ({
             Component: (
-              await import(
-                "@/modules/orders/pages/customer/OrderSubcriptionDetailsPage"
-              )
-            ).default,
-          }),
-        },
-        {
-          path: "/your-cart",
-          lazy: async () => ({
-            Component: (
-              await import("@/modules/meal-plans/pages/customer/YourCartPage")
+              await import("@/modules/orders/pages/customer/OrderSubcriptionDetailsPage")
             ).default,
           }),
         },

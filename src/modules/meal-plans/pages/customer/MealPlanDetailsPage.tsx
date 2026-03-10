@@ -28,10 +28,11 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useCalendarDays } from "@/modules/meal-plans/hooks/useCalendarDays";
 import { useMealPlanCutOff } from "@/modules/meal-plans/hooks/useMealPlanCutOff";
+import { MealPlanDetailsSkeleton } from "@/modules/meal-plans/components/skeletons/MealPlanDetailsSkeleton";
 
 export default function MealPlanDetailsPage() {
   const { id } = useParams();
-  const { data: mealPlan } = useGetAllMealPlanCategoryById(id ?? "");
+  const { data: mealPlan, isLoading } = useGetAllMealPlanCategoryById(id ?? "");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const { data: appSettings } = useGetAppSettings();
   const { data: weeklyCounts } = useGetWeeklySubscriptionCounts();
@@ -174,6 +175,17 @@ export default function MealPlanDetailsPage() {
       toast.error("PM delivery is not available");
     }
   }, [isPMDeliveryDisabled, selectedDeliveryWindow, setValue]);
+
+  if (isLoading) {
+    return (
+      <>
+        <Helmet>
+          <title>Meal Plan Details | MTG Meal</title>
+        </Helmet>
+        <MealPlanDetailsSkeleton />
+      </>
+    );
+  }
 
   return (
     <>
