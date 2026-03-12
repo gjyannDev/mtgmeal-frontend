@@ -9,6 +9,7 @@ import {
   MapPin,
   User2,
   Clipboard,
+  CreditCard,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ import { useSubscriptionStore } from "@/modules/orders/stores/orders.store";
 import {
   capitalizeFirstLetter,
   formatAddress,
+  formatCurrencyAmount,
   formatDeliveryType,
 } from "@/utils/utils";
 import type { OrderStatusEnum } from "@/modules/orders/types/orders.types";
@@ -78,6 +80,8 @@ export default function OrderSubcriptionDetailsPage() {
     typeof tx === "string"
       ? "Not populated"
       : (tx?.metadata?.customerNotes ?? "No notes provided");
+  const subscriptionPrice =
+    typeof tx === "string" ? null : (tx?.amount ?? null);
 
   // Calculate refund estimate for cancellation dialog
   const refundEstimate = useMemo(() => {
@@ -160,6 +164,25 @@ export default function OrderSubcriptionDetailsPage() {
                     </div>
                   </div>
                 </div>
+
+                <Separator />
+
+                {/* Price */}
+                {subscriptionPrice !== null && (
+                  <div className="flex items-center gap-3">
+                    <span className="shrink-0">
+                      <CreditCard className="h-5 w-5 text-muted-foreground" />
+                    </span>
+                    <div>
+                      <p className="text-sm text-muted-foreground">
+                        Subscription Price
+                      </p>
+                      <p className="font-medium text-sm">
+                        {formatCurrencyAmount(subscriptionPrice)}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <Separator />
 

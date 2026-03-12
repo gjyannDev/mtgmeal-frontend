@@ -167,7 +167,11 @@ export default function MealPlanDetailsPage() {
     setCart(payload);
   };
 
-  const handleSetCart = handleSubmit(onAddToCart);
+  const handleSetCart = handleSubmit((data) => {
+    onAddToCart(data);
+
+    toast.success("Added to order");
+  });
 
   useEffect(() => {
     if (isPMDeliveryDisabled && selectedDeliveryWindow === "PM") {

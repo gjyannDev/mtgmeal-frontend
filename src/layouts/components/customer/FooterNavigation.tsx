@@ -5,85 +5,67 @@ import { Link } from "react-router-dom";
 
 export default function FooterNavigation() {
   return (
-    <footer className="main-container bg-foreground py-24">
-      <div className="space-y-16 mb-48">
-        <div className="space-y-4">
+    <footer className="bg-foreground py-12">
+      <div className="main-container">
+        {/* Logo */}
+        <div className="mb-10">
           <Link to="/" className="flex items-center gap-3">
-            <img src={Logo} alt="MTG Meal Logo" className="w-112" />
+            <img src={Logo} alt="MTG Meal Logo" className="w-104 lg:w-188" />
           </Link>
         </div>
-        <div className="grid gap-32 md:grid-cols-4">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-md font-display text-white">
+
+        {/* Grid */}
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+          {/* Customer Support */}
+          <div className="flex flex-col gap-3">
+            <h2 className="text-sm font-semibold font-display text-white">
               Customer Support
             </h2>
             <ul className="space-y-2 text-xs text-white/85">
-              <li>
-                <Link to="" className="">
-                  FAQs
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Delivery Area Coverage
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Payment Options
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Refund & Cancellation Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Privacy Policy
-                </Link>
-              </li>
+              {[
+                "FAQs",
+                "Delivery Area Coverage",
+                "Payment Options",
+                "Refund & Cancellation Policy",
+                "Terms & Conditions",
+                "Privacy Policy",
+              ].map((item) => (
+                <li key={item}>
+                  <Link to="" className="hover:text-white transition-colors">
+                    {item}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h2 className="text-md font-display text-white">Product</h2>
+          {/* Product */}
+          <div className="flex flex-col gap-3">
+            <h2 className="text-sm font-semibold font-display text-white">
+              Product
+            </h2>
             <ul className="space-y-2 text-xs text-white/85">
-              <li>
-                <Link to="" className="">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Life Style Plan
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  High Protein Plan
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  Order Now
-                </Link>
-              </li>
-              <li>
-                <Link to="" className="">
-                  How It Works
-                </Link>
-              </li>
+              {[
+                "Home",
+                "Life Style Plan",
+                "High Protein Plan",
+                "Order Now",
+                "How It Works",
+              ].map((item) => (
+                <li key={item}>
+                  <Link to="" className="hover:text-white transition-colors">
+                    {item}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h2 className="text-md font-display text-white">Contact</h2>
+          {/* Contact */}
+          <div className="flex flex-col gap-3">
+            <h2 className="text-sm font-semibold font-display text-white">
+              Contact
+            </h2>
             <ul className="space-y-2 text-xs text-white/85">
               <li>
                 <p>341 Dansalan St. Mandaluyong, Metro Manila</p>
@@ -94,10 +76,11 @@ export default function FooterNavigation() {
             </ul>
           </div>
 
-          <div className="text-white flex flex-col gap-24">
-            <div className="space-y-16">
+          {/* Feedback + Social */}
+          <div className="text-white flex flex-col gap-8">
+            <div className="space-y-4">
               <div className="space-y-1">
-                <h2 className="text-md font-display">
+                <h2 className="text-sm font-semibold font-display">
                   Share your thoughts with us.
                 </h2>
                 <p className="text-xs text-white/85">
@@ -112,28 +95,30 @@ export default function FooterNavigation() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-3">Contact Us</h3>
-              <div className="flex items-center gap-16 text-white/85">
+              <h3 className="text-sm font-semibold mb-3">Contact Us</h3>
+              <div className="flex items-center gap-4 text-white/85">
                 <Link to="https://facebook.com" target="_blank">
-                  <Facebook className="size-5 hover:text-[#ED4231]" />
+                  <Facebook className="size-5 hover:text-[#ED4231] transition-colors" />
                 </Link>
                 <Link to="https://twitter.com" target="_blank">
-                  <Twitter className="size-5 hover:text-[#ED4231]" />
+                  <Twitter className="size-5 hover:text-[#ED4231] transition-colors" />
                 </Link>
                 <Link to="https://instagram.com" target="_blank">
-                  <Instagram className="size-5 hover:text-[#ED4231]" />
+                  <Instagram className="size-5 hover:text-[#ED4231] transition-colors" />
                 </Link>
                 <Link to="https://youtube.com" target="_blank">
-                  <Youtube className="size-5 hover:text-[#ED4231]" />
+                  <Youtube className="size-5 hover:text-[#ED4231] transition-colors" />
                 </Link>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="mt-12 border-t border-white/55 pt-6 text-sm text-white/85 text-left">
-        ©2025 <span className="font-semibold text-white">MTGMeal</span> — All
-        rights reserved.
+
+        {/* Bottom bar */}
+        <div className="border-t border-white/20 pt-6 text-xs text-white/70 text-left">
+          ©2025 <span className="font-semibold text-white">MTGMeal</span> — All
+          rights reserved.
+        </div>
       </div>
     </footer>
   );

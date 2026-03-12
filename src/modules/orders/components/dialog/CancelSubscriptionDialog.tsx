@@ -14,6 +14,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   CreateCancellationRequestSchema,
   CancellationReasonEnum,
@@ -86,6 +87,14 @@ export function CancelSubscriptionDialog({
   } = form;
 
   const onSubmit = (data: CreateCancellationRequestDto) => {
+    if (estimatedRefund === 0) {
+      toast.warning("Cancellation not allowed", {
+        description:
+          "Your estimated refund is ₱0.00. Cancellation is not available when there is no refundable amount.",
+      });
+      return;
+    }
+
     createCancellation(
       data,
       buildCallbacks("create", mealPlanName, {

@@ -303,11 +303,14 @@ export default function PreferencesDetailsPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() =>
-                    navigate(
-                      `/meal-plans/${latestRecommendation.recommendedMealPlanId}`,
-                    )
-                  }
+                  onClick={() => {
+                    const id =
+                      typeof latestRecommendation.recommendedMealPlanId ===
+                      "object"
+                        ? latestRecommendation.recommendedMealPlanId._id
+                        : latestRecommendation.recommendedMealPlanId;
+                    navigate(`/meal-plans/${id}`);
+                  }}
                 >
                   View Meal Plan
                   <ArrowRightIcon className="h-4 w-4" />

@@ -98,7 +98,7 @@ export interface RecommendationResult {
 export interface RecommendationHistoryItem {
   _id: string;
   userId: string;
-  recommendedMealPlanId: string;
+  recommendedMealPlanId: string | { _id: string; [key: string]: unknown };
   recommendedMealPlanName: string;
   explanation: string;
   healthProfileSnapshot: HealthProfile;
