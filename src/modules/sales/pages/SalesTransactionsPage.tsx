@@ -24,12 +24,16 @@ import {
   exportSalesCSV,
   handleDownloadPdfreport,
 } from "@/modules/sales/utils/download.utils";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 export default function SalesTransactionsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [isExportCSVConfirmOpen, setIsExportCSVConfirmOpen] = useState(false);
+  const [isExportReportConfirmOpen, setIsExportReportConfirmOpen] =
+    useState(false);
 
   const form = useForm({
     resolver: zodResolver(SaleTransactionsSchema),
@@ -135,7 +139,7 @@ export default function SalesTransactionsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => exportSalesCSV(saleTransactions?.rows ?? [])}
+            onClick={() => setIsExportCSVConfirmOpen(true)}
             disabled={!saleTransactions?.rows?.length}
           >
             <FileDown className="mr-2 h-4 w-4" />
@@ -143,9 +147,7 @@ export default function SalesTransactionsPage() {
           </Button>
           <Button
             size="sm"
-            onClick={() =>
-              handleDownloadPdfreport(saleTransactions?.rows ?? [])
-            }
+            onClick={() => setIsExportReportConfirmOpen(true)}
             disabled={!saleTransactions?.rows?.length}
           >
             <FileText className="mr-2 h-4 w-4" />
@@ -162,6 +164,34 @@ export default function SalesTransactionsPage() {
         />
         <DataTablePagination table={table} showSelected={false} />
       </div>
+
+      <CustomDialog
+        open={isExportCSVConfirmOpen}
+        onOpenChange={setIsExportCSVConfirmOpen}
+        title="Export Sales CSV?"
+        description="This will export the current sales transactions to a CSV file."
+        confirmText="Export"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsExportCSVConfirmOpen(false);
+          exportSalesCSV(saleTransactions?.rows ?? []);
+        }}
+      />
+
+      <CustomDialog
+        open={isExportReportConfirmOpen}
+        onOpenChange={setIsExportReportConfirmOpen}
+        title="Export Sales Report?"
+        description="This will generate and download a PDF report of the current sales transactions."
+        confirmText="Export"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsExportReportConfirmOpen(false);
+          handleDownloadPdfreport(saleTransactions?.rows ?? []);
+        }}
+      />
     </section>
   );
 }

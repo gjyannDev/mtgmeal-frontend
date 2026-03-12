@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SelectField } from "@/my-components/form/SelectField";
 import { Badge } from "@/components/ui/badge";
+import { DataTable } from "@/my-components/ui/data-table";
+import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import RiderTrackingMap from "@/modules/delivery/components/map/RiderTrackingMap";
-import { useGetOnlineRiders } from "@/modules/delivery/queries/delivery-board.queries";
+import {
+  useGetOnlineRiders,
+  useGetAllRiders,
+} from "@/modules/delivery/queries/delivery-board.queries";
 import { useRiderLocationStream } from "@/modules/delivery/hooks/use-rider-location-stream";
 import { useGetAllDeliveryArea } from "@/modules/user/queries/address.queries";
 import { mapDeliveryAreasToOptions } from "@/utils/select-options.utils";
@@ -23,9 +29,14 @@ import {
   getShiftDuration,
   getTimeSinceUpdate,
 } from "@/modules/delivery/utils/delivery.utils";
+import { riderRosterColumns } from "@/modules/delivery/components/table/rider-roster.columns";
 
 export default function RiderTrackingPage() {
   const [selectedRider, setSelectedRider] = useState<OnlineRider | null>(null);
+
+  // Roster table state
+  const [rosterPageIndex, setRosterPageIndex] = useState(0);
+  const [rosterPageSize, setRosterPageSize] = useState(10);
 
   const form = useForm<RiderTrackingFilterValues>({
     resolver: zodResolver(RiderTrackingFilterSchema),
@@ -57,6 +68,12 @@ export default function RiderTrackingPage() {
     filterDeliveryArea ? { deliveryArea: filterDeliveryArea } : undefined,
   );
 
+  const {
+    data: allRidersData,
+    isLoading: isRosterLoading,
+    isError: isRosterError,
+  } = useGetAllRiders();
+
   const { isConnected, onlineRiders: sseRiders } =
     useRiderLocationStream(onlineRidersData);
 
@@ -76,6 +93,32 @@ export default function RiderTrackingPage() {
       setSelectedRider(rider);
     }
   };
+
+  const allRiders = useMemo(() => allRidersData?.riders ?? [], [allRidersData]);
+
+  const paginatedRiders = useMemo(() => {
+    const start = rosterPageIndex * rosterPageSize;
+    return allRiders.slice(start, start + rosterPageSize);
+  }, [allRiders, rosterPageIndex, rosterPageSize]);
+
+  const rosterTable = useReactTable({
+    data: paginatedRiders,
+    columns: riderRosterColumns,
+    pageCount: Math.ceil(allRiders.length / rosterPageSize),
+    state: {
+      pagination: { pageIndex: rosterPageIndex, pageSize: rosterPageSize },
+    },
+    manualPagination: true,
+    getCoreRowModel: getCoreRowModel(),
+    onPaginationChange: (updater) => {
+      const newState =
+        typeof updater === "function"
+          ? updater({ pageIndex: rosterPageIndex, pageSize: rosterPageSize })
+          : updater;
+      setRosterPageIndex(newState.pageIndex);
+      setRosterPageSize(newState.pageSize);
+    },
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -245,6 +288,27 @@ export default function RiderTrackingPage() {
               )}
             </CardContent>
           </Card>
+        </div>
+      </div>
+
+      {/* All Riders Roster Table */}
+      <div className="flex flex-col gap-24">
+        <div className="flex justify-between items-center">
+          <div className="flex flex-col gap">
+            <h2 className="font-display text-accent">Rider Roster</h2>
+            <p className="font-body text-2xl">{allRiders.length}</p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <DataTable
+            table={rosterTable}
+            isLoading={isRosterLoading}
+            isError={isRosterError}
+            errorMessage="Failed to load riders."
+            noDataMessage="No riders found."
+          />
+          <DataTablePagination table={rosterTable} showSelected={false} />
         </div>
       </div>
     </div>

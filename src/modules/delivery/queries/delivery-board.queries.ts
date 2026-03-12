@@ -474,3 +474,14 @@ export const useGetOnlineRiders = (filters?: OnlineRidersFilterValue) => {
     refetchInterval: 1000 * 15, // Refetch every 15 seconds as fallback
   });
 };
+
+/**
+ * Get all riders (active/not-deleted) for the admin roster table
+ */
+export const useGetAllRiders = () => {
+  return useQuery<RidersResponse, Error>({
+    queryKey: [...deliveryBoardKeys.riders.all(), "all"],
+    queryFn: () => deliveryBoardService.getAvailableRiders({ isActive: true }),
+    staleTime: 1000 * 60 * 2,
+  });
+};

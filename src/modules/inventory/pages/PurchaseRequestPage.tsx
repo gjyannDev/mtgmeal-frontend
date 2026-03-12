@@ -20,12 +20,14 @@ import type { PurchaseRequestData } from "../purchase-request.schema";
 import { Button } from "@/components/ui/button";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 export default function PurchaseRequestPage() {
   const navigate = useNavigate();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [isGeneratePRConfirmOpen, setIsGeneratePRConfirmOpen] = useState(false);
 
   const { data, isLoading, isError } = usePurchaseRequests({
     pageIndex,
@@ -77,12 +79,7 @@ export default function PurchaseRequestPage() {
           <div></div>
           <Button
             size="sm"
-            onClick={() =>
-              generatePR.mutate(
-                {},
-                buildCallbacks("create", "Purchase Request"),
-              )
-            }
+            onClick={() => setIsGeneratePRConfirmOpen(true)}
             disabled={generatePR.isPending}
           >
             <ClipboardList className="mr-1 h-4 w-4" />
@@ -117,6 +114,20 @@ export default function PurchaseRequestPage() {
           </CardContent>
         </Card>
       </div>
+
+      <CustomDialog
+        open={isGeneratePRConfirmOpen}
+        onOpenChange={setIsGeneratePRConfirmOpen}
+        title="Generate Purchase Request?"
+        description="This will create a new purchase request based on current stock alerts."
+        confirmText="Generate"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsGeneratePRConfirmOpen(false);
+          generatePR.mutate({}, buildCallbacks("create", "Purchase Request"));
+        }}
+      />
     </div>
   );
 }

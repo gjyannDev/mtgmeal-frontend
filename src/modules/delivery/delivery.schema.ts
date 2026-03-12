@@ -115,6 +115,10 @@ export const RiderProfileSchema = z.object({
   vehiclePlateNumber: z.string(),
   isActive: z.boolean(),
   phoneNumber: z.string(),
+  // GPS Tracking Fields (optional — populated from the rider profile model)
+  isOnline: z.boolean().optional(),
+  lastLocationUpdate: z.string().nullable().optional(),
+  trackingStartedAt: z.string().nullable().optional(),
 });
 
 export const RiderProfileReturnedSchema = RiderProfileSchema.extend({
@@ -170,7 +174,7 @@ export const DeliveryTasksResponseSchema = z.object({
 });
 
 export const RidersResponseSchema = z.object({
-  riders: z.array(RiderProfileSchema),
+  riders: z.array(RiderProfileReturnedSchema),
 });
 
 export const RiderOptionsReturnedSchema = RiderProfileSchema.pick({

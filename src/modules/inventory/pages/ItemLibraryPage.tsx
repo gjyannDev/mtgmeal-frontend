@@ -43,6 +43,8 @@ export default function ItemLibraryPage() {
   const [pageSize, setPageSize] = useState(10);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [isDownloadReportConfirmOpen, setIsDownloadReportConfirmOpen] =
+    useState(false);
 
   const downloadReport = useDownloadStockStatusReport();
   const { buildCallbacks } = useMutationCallbacks({
@@ -125,6 +127,22 @@ export default function ItemLibraryPage() {
         variant="error"
         onConfirm={handleConfirmClose}
       />
+      <CustomDialog
+        open={isDownloadReportConfirmOpen}
+        onOpenChange={setIsDownloadReportConfirmOpen}
+        title="Download Stock Status Report?"
+        description="This will generate and download the current stock status report."
+        confirmText="Download"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsDownloadReportConfirmOpen(false);
+          downloadReport.mutate(
+            undefined,
+            buildCallbacks("download", "Stock Status Report"),
+          );
+        }}
+      />
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap">
           <h2 className="font-display text-accent">Total Items</h2>
@@ -134,12 +152,7 @@ export default function ItemLibraryPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() =>
-              downloadReport.mutate(
-                undefined,
-                buildCallbacks("download", "Stock Status Report"),
-              )
-            }
+            onClick={() => setIsDownloadReportConfirmOpen(true)}
             disabled={downloadReport.isPending || !itemData?.rows?.length}
           >
             <FileDown className="mr-1 h-4 w-4" />

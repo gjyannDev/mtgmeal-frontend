@@ -73,6 +73,23 @@ export default function UsersPage() {
   const { data: deliveryAreasData } = useGetAllDeliveryArea();
   const deliveryAreaOptions = mapDeliveryAreasToOptions(deliveryAreasData);
 
+  // Accurate per-role totals — fetch count only (limit: 1) for each role
+  const { data: adminCountData } = useGetStaffUsers({
+    role: "admin",
+    page: 1,
+    limit: 1,
+  });
+  const { data: kitchenCountData } = useGetStaffUsers({
+    role: "kitchen",
+    page: 1,
+    limit: 1,
+  });
+  const { data: riderCountData } = useGetStaffUsers({
+    role: "rider",
+    page: 1,
+    limit: 1,
+  });
+
   // Mutations
   const createStaffUser = useCreateStaffUser();
   const updateAdminUser = useUpdateAdminUser();
@@ -208,12 +225,9 @@ export default function UsersPage() {
     },
   });
 
-  const adminCount =
-    staffData?.users.filter((u) => u.role === "admin").length ?? 0;
-  const kitchenCount =
-    staffData?.users.filter((u) => u.role === "kitchen").length ?? 0;
-  const riderCount =
-    staffData?.users.filter((u) => u.role === "rider").length ?? 0;
+  const adminCount = adminCountData?.pagination.total ?? 0;
+  const kitchenCount = kitchenCountData?.pagination.total ?? 0;
+  const riderCount = riderCountData?.pagination.total ?? 0;
 
   return (
     <div className="flex flex-col gap-6">

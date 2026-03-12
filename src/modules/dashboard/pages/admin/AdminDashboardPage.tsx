@@ -37,6 +37,7 @@ import { useNavigate } from "react-router-dom";
 import { formatCurrencyAmount } from "@/utils/utils";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { GeneratingOverlay } from "@/my-components/ui/generating-overlay";
+import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 import {
   stockConfig,
   topMealPlansConfig,
@@ -47,6 +48,9 @@ export default function AdminDashboardPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [isDownloadReportConfirmOpen, setIsDownloadReportConfirmOpen] =
+    useState(false);
+  const [isGeneratePRConfirmOpen, setIsGeneratePRConfirmOpen] = useState(false);
 
   const generatePR = useGeneratePurchaseRequest();
   const downloadReport = useDownloadStockStatusReport();
@@ -218,11 +222,7 @@ export default function AdminDashboardPage() {
                   variant="outline"
                   size="sm"
                   className="w-full sm:w-auto"
-                  onClick={() =>
-                    downloadReport.mutate(undefined, {
-                      onError: () => {},
-                    })
-                  }
+                  onClick={() => setIsDownloadReportConfirmOpen(true)}
                   disabled={
                     downloadReport.isPending ||
                     !stockAlertTableData?.rows?.length
@@ -237,15 +237,7 @@ export default function AdminDashboardPage() {
                 <Button
                   size="sm"
                   className="w-full sm:w-auto"
-                  onClick={() =>
-                    generatePR.mutate(
-                      {},
-                      buildCallbacks("create", "Purchase Request", {
-                        onSuccess: () =>
-                          navigate("/admin/inventory/purchase-requests"),
-                      }),
-                    )
-                  }
+                  onClick={() => setIsGeneratePRConfirmOpen(true)}
                   disabled={
                     generatePR.isPending || !stockAlertTableData?.rows?.length
                   }
@@ -319,6 +311,39 @@ export default function AdminDashboardPage() {
           />
         </div>
       </div>
+
+      <CustomDialog
+        open={isDownloadReportConfirmOpen}
+        onOpenChange={setIsDownloadReportConfirmOpen}
+        title="Download Stock Status Report?"
+        description="This will generate and download the current stock status report."
+        confirmText="Download"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsDownloadReportConfirmOpen(false);
+          downloadReport.mutate(undefined, { onError: () => {} });
+        }}
+      />
+
+      <CustomDialog
+        open={isGeneratePRConfirmOpen}
+        onOpenChange={setIsGeneratePRConfirmOpen}
+        title="Generate Purchase Request?"
+        description="This will create a new purchase request based on current stock alerts."
+        confirmText="Generate"
+        cancelText="Cancel"
+        variant="default"
+        onConfirm={() => {
+          setIsGeneratePRConfirmOpen(false);
+          generatePR.mutate(
+            {},
+            buildCallbacks("create", "Purchase Request", {
+              onSuccess: () => navigate("/admin/inventory/purchase-requests"),
+            }),
+          );
+        }}
+      />
     </div>
   );
 }
