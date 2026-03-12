@@ -1,7 +1,7 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis } from "recharts";
 import { ErrorAlert } from "@/my-components/error/ErrorAlert";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -174,6 +174,14 @@ export function ChartBarLabel({
               radius={barRadius}
               maxBarSize={48}
             >
+              {chartData.map((entry, index) =>
+                (entry as Record<string, unknown>).fill ? (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={String((entry as Record<string, unknown>).fill)}
+                  />
+                ) : null,
+              )}
               {showLabel && (
                 <LabelList
                   position="top"

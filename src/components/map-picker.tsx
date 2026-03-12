@@ -427,12 +427,15 @@ export function MapPicker({
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <MapClickHandler onClick={handlePositionChange} disabled={disabled} />
+          <MapClickHandler
+            onClick={(latlng) => handlePositionChange(latlng, true)}
+            disabled={disabled}
+          />
           <MapCenterUpdater center={center} shouldUpdate={shouldUpdateCenter} />
           {coordinates && (
             <DraggableMarker
               position={[coordinates.latitude, coordinates.longitude]}
-              onDragEnd={handlePositionChange}
+              onDragEnd={(latlng) => handlePositionChange(latlng, true)}
               disabled={disabled}
             />
           )}

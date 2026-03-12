@@ -87,9 +87,21 @@ export default function AdminDashboardPage() {
     isError: isStockError,
   } = useStockAlertTable(pageIndex, pageSize);
 
-  const topMealPlansData = (salesAnalytics?.topMealPlans ?? []).map((p) => ({
+  const topMealPlanColors = [
+    "hsl(142, 71%, 45%)",
+    "hsl(217, 91%, 60%)",
+    "hsl(280, 87%, 65%)",
+    "hsl(25, 95%, 53%)",
+    "hsl(0, 84%, 60%)",
+    "hsl(190, 90%, 50%)",
+    "hsl(45, 93%, 47%)",
+    "hsl(330, 80%, 60%)",
+  ];
+
+  const topMealPlansData = (salesAnalytics?.topMealPlans ?? []).map((p, i) => ({
     name: p._id,
     revenue: p.totalRevenue / 100,
+    fill: topMealPlanColors[i % topMealPlanColors.length],
   }));
 
   const stockAlertData = [
@@ -168,7 +180,7 @@ export default function AdminDashboardPage() {
             isError={isSalesError}
           />
           <StatCard
-            title="Total Orders (This Month)"
+            title="Total Transactions (This Month)"
             value={salesAnalytics?.totalRevenue.totalTransactions ?? 0}
             icon={ShoppingBag}
             iconClassName="text-primary"

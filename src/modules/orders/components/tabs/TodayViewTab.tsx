@@ -23,7 +23,7 @@ import type {
 } from "@/modules/orders/types/orders.types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tabTriggerClass } from "@/constants/classNames";
-import { ChefHat, CookingPot, FileDown, Loader2 } from "lucide-react";
+import { CheckCircle2, ChefHat, CookingPot, FileDown } from "lucide-react";
 import { aggregatedIngredientsColumns } from "@/modules/orders/components/table/aggregated-ingredient.columns";
 import { Button } from "@/components/ui/button";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -210,73 +210,82 @@ export default function TodayViewTab() {
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
       <div className="flex flex-col gap-24 pt-12">
-        <div className="flex flex-col gap-20 items-start justify-between w-full">
-          <div className="flex flex-wrap gap-3 sm:gap-8 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          {/* Left group: Delivery filters */}
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <SelectField
               name="deliveryArea"
               label="Delivery Area"
               control={control}
-              placeholder="Select area"
+              placeholder="All areas"
               options={deliveryAreaOptions}
               error={errors.deliveryArea?.message}
-              width="w-full sm:w-[188px]"
+              width="w-full sm:w-[175px]"
               isClearable
             />
             <SelectField
               name="deliveryWindow"
               label="Delivery Window"
               control={control}
-              placeholder="Select window"
+              placeholder="All windows"
               options={[
                 { value: "AM", label: "AM" },
                 { value: "PM", label: "PM" },
               ]}
               error={errors.deliveryWindow?.message}
-              width="w-full sm:w-[188px]"
+              width="w-full sm:w-[175px]"
               isClearable
             />
-            <div className="flex items-end w-full sm:w-auto">
-              <Button
-                size="sm2"
-                type="button"
-                className="w-full sm:w-auto"
-                onClick={handleDownloadAllergyReport}
-                disabled={!kitchenDate || isDownloadingReport || !hasData}
-              >
-                {isDownloadingReport ? (
-                  <Loader2 className="animate-spin" />
-                ) : (
-                  <FileDown />
-                )}
-                Allergy Report
-              </Button>
-            </div>
           </div>
-          <div className="flex flex-wrap items-end gap-3 sm:gap-12 w-full">
+
+          {/* Right group: Status + Update + Allergy */}
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <SelectField
               name="targetStatus"
               label="Target Status"
               control={control}
-              placeholder="Target status"
+              placeholder="Set status…"
               options={[
                 { value: "in_kitchen", label: "In Kitchen" },
                 { value: "prepared", label: "Prepared" },
               ]}
               error={errors.targetStatus?.message}
-              width="w-full sm:w-[188px]"
+              width="w-full sm:w-[175px]"
               isClearable
             />
-            <Button
-              size="sm2"
-              type="button"
-              className="w-full sm:w-auto"
-              onClick={() => setIsDialogOpen(true)}
-              disabled={selectedCount === 0 || !targetStatus}
-            >
-              Update Status
-            </Button>
+
+            {/* Spacer label keeps buttons flush with the selects */}
+            <div className="flex flex-col gap-1">
+              <span className="text-sm invisible select-none">_</span>
+              <Button
+                size="sm"
+                type="button"
+                className="w-full sm:w-auto gap-2"
+                onClick={() => setIsDialogOpen(true)}
+                disabled={selectedCount === 0 || !targetStatus}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                Update Status
+              </Button>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-sm invisible select-none">_</span>
+              <Button
+                size="sm"
+                variant="outline"
+                type="button"
+                className="w-full sm:w-auto border-primary text-primary hover:bg-primary hover:text-background hover:border-primary"
+                onClick={handleDownloadAllergyReport}
+                disabled={!kitchenDate || isDownloadingReport || !hasData}
+              >
+                <FileDown className="w-3.5 h-3.5" />
+                Allergy Report
+              </Button>
+            </div>
           </div>
         </div>
+
         <div className="flex flex-col gap-12">
           <div className="space-y-3">
             <Tabs defaultValue="customerOrders">
@@ -340,7 +349,7 @@ export default function TodayViewTab() {
               </TabsContent>
               <TabsContent
                 value="aggregatedIngredients"
-                className="flex flex-col gap-12"
+                className="flex flex-col gap-24"
               >
                 <div className="flex flex-col gap-12">
                   <h3 className="font-display">

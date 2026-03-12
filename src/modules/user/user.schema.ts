@@ -21,9 +21,12 @@ export const AddressSchema = z.object({
   state: z.string().optional(),
   postalCode: z.string().nonempty({ message: "Postal code is required" }),
   country: z.string().nonempty({ message: "Country is required" }),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .regex(/^09\d{9}$/, "Phone number must start with 09 and be 11 digits")
+    .optional(),
   isDefault: z.boolean(),
-  email: z.string().email({ message: "Invalid email address" }),
+  email: emailSchema,
   // Manual coordinates from map picker (optional)
   coordinates: CoordinatesSchema.optional().nullable(),
 });

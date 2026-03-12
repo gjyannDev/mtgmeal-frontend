@@ -120,30 +120,32 @@ export default function StorePickUpTab() {
       />
       <div className="flex flex-col gap-24">
         <div className="flex justify-between pt-12 items-end">
-          <div className="flex gap-32">
-            <SelectField
-              name="deliveryArea"
-              label="Delivery Area"
-              control={control}
-              placeholder="Select area"
-              options={deliveryAreaOptions}
-              error={errors.deliveryArea?.message}
-              width="w-[188px]"
-              isClearable
-            />
-            <SelectField
-              name="deliveryWindow"
-              label="Delivery Window"
-              control={control}
-              placeholder="Select window"
-              options={[
-                { value: "AM", label: "AM" },
-                { value: "PM", label: "PM" },
-              ]}
-              error={errors.deliveryWindow?.message}
-              width="w-[188px]"
-              isClearable
-            />
+          <div className="flex gap-12">
+            <div className="flex gap-12">
+              <SelectField
+                name="deliveryArea"
+                label="Delivery Area"
+                control={control}
+                placeholder="Select area"
+                options={deliveryAreaOptions}
+                error={errors.deliveryArea?.message}
+                width="w-[188px]"
+                isClearable
+              />
+              <SelectField
+                name="deliveryWindow"
+                label="Delivery Window"
+                control={control}
+                placeholder="Select window"
+                options={[
+                  { value: "AM", label: "AM" },
+                  { value: "PM", label: "PM" },
+                ]}
+                error={errors.deliveryWindow?.message}
+                width="w-[188px]"
+                isClearable
+              />
+            </div>
             <TableSearchInput
               column={pickUpOrdersTable.getColumn("saleTransactionId")}
               placeholder="Search customer name..."

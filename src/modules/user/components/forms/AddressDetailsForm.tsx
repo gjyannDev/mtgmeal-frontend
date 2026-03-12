@@ -25,11 +25,14 @@ import {
 } from "../../user.schema";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { formatAddress } from "@/utils/utils";
-import { MapPicker, type MapPickerCoordinates } from "@/components/map-picker";
+import {
+  MapPicker,
+  type MapPickerCoordinates,
+  type ReverseGeocodedAddress,
+} from "@/components/map-picker";
 import { AddressSearchField } from "./AddressSearchField";
-import { hereGeocodingService } from "../../services/here-geocoding.services";
-import type { ResolvedAddress } from "@/modules/user/types/user.types";
 import type { AddressDetailsParams } from "@/modules/meal-plans/types/meal.plan.types";
+import type { ResolvedAddress } from "@/modules/user/types/user.types";
 
 export default function AddressDetailsForm({
   onClose,
@@ -44,7 +47,7 @@ export default function AddressDetailsForm({
     : "Add a new address for the billing information";
 
   const [step, setStep] = useState<number>(0);
-  const steps = ["Details", "Location"];
+  const steps = ["Details", "Location", "Address"];
 
   const { buildCallbacks } = useMutationCallbacks({
     entityName: "Address",
@@ -111,9 +114,8 @@ export default function AddressDetailsForm({
   );
 
   const handleCoordinatesChange = useCallback(
-    async (coords: MapPickerCoordinates) => {
+    (coords: MapPickerCoordinates) => {
       const currentValues = form.getValues();
-
       reset(
         {
           ...currentValues,
@@ -125,27 +127,20 @@ export default function AddressDetailsForm({
         },
         { keepDirty: true, keepTouched: true },
       );
+    },
+    [form, reset],
+  );
 
-      const result = await hereGeocodingService.reverseGeocode(
-        coords.latitude,
-        coords.longitude,
-      );
-      if (!result) return;
-
-      const latestValues = form.getValues();
-      const houseNumber = result.address.houseNumber ?? "";
-      const street = result.address.street ?? "";
-      const line1 = houseNumber ? `${houseNumber} ${street}` : street;
-
+  const handleAddressResolved = useCallback(
+    (address: ReverseGeocodedAddress) => {
+      const currentValues = form.getValues();
       reset(
         {
-          ...latestValues,
-          line1: line1.trim() || latestValues.line1,
-          city:
-            result.address.city ?? result.address.district ?? latestValues.city,
-          state:
-            result.address.state ?? result.address.county ?? latestValues.state,
-          postalCode: result.address.postalCode || latestValues.postalCode,
+          ...currentValues,
+          line1: address.line1 || currentValues.line1,
+          city: address.city || currentValues.city,
+          state: address.state || currentValues.state,
+          postalCode: address.postalCode || currentValues.postalCode,
           country: "PH",
         },
         { keepDirty: true, keepTouched: true },
@@ -174,8 +169,21 @@ export default function AddressDetailsForm({
   };
 
   const handleNextStep = async () => {
-    const valid = await trigger(["fullName", "email"]);
-    if (valid) setStep(1);
+    if (step === 0) {
+      const valid = await trigger(["fullName", "email", "phone"]);
+      if (valid) setStep(1);
+    } else if (step === 1) {
+      if (!watchedCoordinates) {
+        form.setError("coordinates", {
+          type: "manual",
+          message: "Please set a map pin for your delivery location.",
+        });
+        return;
+      }
+      form.clearErrors("coordinates");
+      const valid = await trigger(["coordinates"]);
+      if (valid) setStep(2);
+    }
   };
 
   useEffect(() => {
@@ -277,13 +285,19 @@ export default function AddressDetailsForm({
             </FieldSet>
           )}
 
-          {/* ────────── Step 2: Address & Map ────────── */}
+          {/* ────────── Step 2: Map Pin ────────── */}
           {step === 1 && (
             <FieldSet>
               <FieldGroup className="flex gap-12">
-                <h2 className="font-display text-base text-secondary-black">
-                  Confirm Delivery Location
-                </h2>
+                <div className="flex flex-col">
+                  <h2 className="font-display text-base text-secondary-black">
+                    Confirm Delivery Location
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Search for your address or drop a pin on the map to set your
+                    delivery location.
+                  </p>
+                </div>
                 <FieldGroup className="flex gap-12">
                   <AddressSearchField
                     label="Search for your address"
@@ -294,16 +308,31 @@ export default function AddressDetailsForm({
                 <MapPicker
                   initialCoordinates={mapPickerCoordinates}
                   onChange={handleCoordinatesChange}
-                  height="250px"
+                  onAddressResolved={handleAddressResolved}
+                  height="280px"
                   accuracy={watchedCoordinates?.accuracy ?? null}
                 />
+                {errors.coordinates && (
+                  <p className="text-xs text-destructive">
+                    {errors.coordinates.message as string}
+                  </p>
+                )}
               </FieldGroup>
+            </FieldSet>
+          )}
 
-              {/* Editable address fields (auto-filled by search) */}
+          {/* ────────── Step 3: Address Details ────────── */}
+          {step === 2 && (
+            <FieldSet>
               <FieldGroup className="flex gap-12">
-                <h2 className="font-display text-base text-secondary-black">
-                  Address Details
-                </h2>
+                <div className="flex flex-col">
+                  <h2 className="font-display text-base text-secondary-black">
+                    Address Details
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Review and edit the auto-filled address details below.
+                  </p>
+                </div>
 
                 <TextField
                   name="line1"
@@ -323,8 +352,8 @@ export default function AddressDetailsForm({
 
                 <TextField
                   name="state"
-                  label="State"
-                  placeholder="Enter state"
+                  label="Province"
+                  placeholder="Enter province"
                   register={register}
                   error={errors.state?.message}
                 />
@@ -352,18 +381,30 @@ export default function AddressDetailsForm({
 
           {/* ────────── Footer ────────── */}
           <SheetFooter className="mt-6">
-            {step === 0 ? (
+            {step < steps.length - 1 ? (
               <div className="flex flex-row gap-12 self-end">
-                <SheetClose asChild>
+                {step === 0 ? (
+                  <SheetClose asChild>
+                    <Button
+                      key="cancel-address-btn"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => reset()}
+                    >
+                      Cancel
+                    </Button>
+                  </SheetClose>
+                ) : (
                   <Button
-                    key="cancel-address-btn"
+                    key="back-step-btn"
+                    type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => reset()}
+                    onClick={() => setStep((s) => s - 1)}
                   >
-                    Cancel
+                    Back
                   </Button>
-                </SheetClose>
+                )}
                 <Button
                   key="next-step-btn"
                   type="button"
@@ -380,7 +421,7 @@ export default function AddressDetailsForm({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setStep(0)}
+                  onClick={() => setStep((s) => s - 1)}
                 >
                   Back
                 </Button>

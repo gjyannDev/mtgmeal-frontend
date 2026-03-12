@@ -1,10 +1,5 @@
 import type { Table } from "@tanstack/react-table";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -58,8 +53,8 @@ export function DataTablePagination<TData>({
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
         </div>
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Button
+        <div className="flex items-center gap-1 sm:gap-16">
+          {/* <Button
             variant="outline"
             size="icon"
             className="hidden size-8 lg:flex"
@@ -68,7 +63,7 @@ export function DataTablePagination<TData>({
           >
             <span className="sr-only">Go to first page</span>
             <ChevronsLeft />
-          </Button>
+          </Button> */}
           <Button
             variant="outline"
             size="icon"
@@ -89,7 +84,7 @@ export function DataTablePagination<TData>({
             <span className="sr-only">Go to next page</span>
             <ChevronRight />
           </Button>
-          <Button
+          {/* <Button
             variant="outline"
             size="icon"
             className="hidden size-8 lg:flex"
@@ -98,7 +93,7 @@ export function DataTablePagination<TData>({
           >
             <span className="sr-only">Go to last page</span>
             <ChevronsRight />
-          </Button>
+          </Button> */}
         </div>
       </div>
     </div>
