@@ -57,7 +57,7 @@ export default function HomePage() {
                 src={HeroSectionImage}
                 alt="Home Hero"
                 loading="eager"
-                className="w-full h-156 object-cover md:h-[388px] lg:h-[532px] lg:object-contain"
+                className="w-full object-cover md:h-[388px] lg:h-[532px] lg:object-contain"
               />
             </div>
           </div>

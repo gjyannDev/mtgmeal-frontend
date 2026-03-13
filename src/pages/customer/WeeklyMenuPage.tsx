@@ -32,7 +32,7 @@ export default function WeeklyMenuPage() {
         <section className="pt-68 pb-56 bg-text-white lg:py-88 xl:py-120">
           <div className="flex flex-col gap-20 md:gap-28">
             <div className="flex flex-col gap-16 md:flex-row md:gap-44 md:items-center">
-              <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1">
+              <div className="-mx-4 sm:-mx-24 md:mx-0 md:flex-1">
                 <img
                   src={ImageTwo}
                   alt="ImageTwo"
@@ -78,7 +78,7 @@ export default function WeeklyMenuPage() {
               </div>
             </div>
             <div className="flex flex-col gap-16 md:flex-row-reverse md:items-center">
-              <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1">
+              <div className="-mx-4 sm:-mx-24 md:mx-0 md:flex-1">
                 <img
                   src={ImageThree}
                   alt="ImageThree"
@@ -105,7 +105,7 @@ export default function WeeklyMenuPage() {
                       </div>
                       <div>
                         <p className="font-body text-[11.5px] font-semibold md:text-base lg:text-xl xl:text-3xl">
-                          Don’t forget to sign up first before placing your
+                          Don't forget to sign up first before placing your
                           orders to avoid any errors.
                         </p>
                       </div>
@@ -127,7 +127,7 @@ export default function WeeklyMenuPage() {
             </div>
           </div>
         </section>
-        <section className="full-bleed pt-56 pb-1 bg-hero-secondary lg:pt-80 lg:pb-8 xl:pt-112 xl:pb-40">
+        <section className="full-bleed py-56 bg-hero-secondary lg:pt-80 lg:pb-8 xl:pt-112 xl:pb-40">
           <div className="main-container flex flex-col lg:gap-8">
             <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">
               Subscription Information
@@ -145,9 +145,9 @@ export default function WeeklyMenuPage() {
                 className="w-full max-w-md rounded-lg object-cover"
               />
             </div>
-            <div className="my-88 bg-red-primary w-full h-[364px] rounded-xl md:h-[364px] lg:my-140 lg:h-[468px] xl:h-[540px]">
+            <div className="-my-80 bg-red-primary w-full h-[364px] rounded-xl md:h-[364px] lg:-my-212 lg:h-[468px] xl:h-[540px]">
               <div className="py-108 flex flex-col gap-12 md:ml-40 md:gap-32 lg:mx-64 lg:gap-40 xl:gap-60 xl:mx-80">
-                <div className="flex flex-col gap-4 md:-mt-48 lg:-mt-32 lg:gap-12 xl:-mt-4">
+                <div className="flex flex-col gap-4 md:-mt-12  lg:-mt-32 lg:gap-12 xl:-mt-4">
                   <h1 className="font-display text-sm font-bold md:text-2xl lg:text-4xl xl:text-5xl">
                     High Protein Plan
                   </h1>
@@ -159,7 +159,7 @@ export default function WeeklyMenuPage() {
                     </ul>
                   </div>
                 </div>
-                <div className="flex flex-col gap-8 md:mr-12 md:flex-row md:gap-32  lg:flex-row lg:mt-20 lg:gap-128 xl:flex-row xl:gap-128">
+                <div className="flex flex-col gap-8 md:mr-12 md:flex-row md:gap-32 lg:flex-row lg:mt-20 lg:gap-128 xl:flex-row xl:gap-128">
                   <div className="flex flex-col gap-0.5 lg:gap-8">
                     <h1 className="font-display text-sm font-bold md:text-lg lg:text-2xl xl:text-4xl">
                       Promo 1:
@@ -183,7 +183,7 @@ export default function WeeklyMenuPage() {
             </div>
           </div>
         </section>
-        <section className="pt-64 md:pt-76 lg:pt-88 xl:pt-112">
+        <section className="pt-20 md:pt-96 lg:pt-320 xl:pt-200">
           <div className="flex flex-col gap-20 md:gap-12">
             <div className="flex flex-col lg:gap-8">
               <h1 className="font-display text-lg font-bold md:text-2xl lg:text-4xl xl:text-5xl">

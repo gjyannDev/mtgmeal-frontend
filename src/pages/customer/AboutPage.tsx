@@ -35,7 +35,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="md:flex md:items-center md:gap-20 md:mt-16 lg:mt-24 lg:gap-32 xl:mt-32 xl:gap-40">
-            <div className="-mx-16 sm:-mx-24 md:mx-0 md:flex-1 my-12">
+            <div className="-mx-4 sm:-mx-24 md:mx-0 md:flex-1 my-12">
               <img
                 src={AboutImageTwo}
                 alt="AboutImageTwo"

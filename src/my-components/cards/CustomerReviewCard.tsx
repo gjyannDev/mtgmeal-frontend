@@ -68,11 +68,11 @@ export default function CustomerReviewCard() {
             <div>
               <CarouselPrevious
                 size="icon-sm"
-                className="-mr-16 md:mr-24 lg:mr-156"
+                className="-mr-8 md:mr-28 lg:mr-156"
               />
               <CarouselNext
                 size="icon-sm"
-                className="mr-[1.5px] md:mr-12 lg:mr-100"
+                className="mr-12 md:mr-20 lg:mr-100"
               />
             </div>
           </Carousel>
