@@ -12,6 +12,7 @@ import { useGetCancellationRequests } from "@/modules/orders/queries/orders.quer
 import { useGetSalesAnalytics } from "@/modules/sales/queries/sales.queries";
 import { PeriodFilter } from "@/modules/sales/types/sales.types";
 import { useGetCustomerStats } from "@/modules/user/queries/customer-feedback.queries";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { ChartBarLabel } from "@/my-components/charts/BarChartLineLable";
 import { ChartPieLabel } from "@/my-components/charts/PieChart";
 import { StatCard } from "@/my-components/cards/StatCard";
@@ -45,6 +46,7 @@ import {
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
+  const { data: authUser } = useAuthUser();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -174,40 +176,42 @@ export default function AdminDashboardPage() {
       <div></div>
       <div className="flex flex-col gap-24">
         {/* ===== STAT CARDS ===== */}
-        <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
-          <StatCard
-            title="Net Revenue (This Month)"
-            value={`₱${formatCurrencyAmount(salesAnalytics?.totalRevenue.netRevenue ?? 0)}`}
-            icon={TrendingUp}
-            iconClassName="text-green-600"
-            isLoading={isSalesLoading}
-            isError={isSalesError}
-          />
-          <StatCard
-            title="Total Transactions (This Month)"
-            value={salesAnalytics?.totalRevenue.totalTransactions ?? 0}
-            icon={ShoppingBag}
-            iconClassName="text-primary"
-            isLoading={isSalesLoading}
-            isError={isSalesError}
-          />
-          <StatCard
-            title="Active Subscriptions"
-            value={customerStats?.activeSubscriptions ?? 0}
-            icon={Users}
-            iconClassName="text-blue-600"
-            isLoading={isCustomerStatsLoading}
-            isError={isCustomerStatsError}
-          />
-          <StatCard
-            title="Pending Cancellations"
-            value={pendingCancellations?.totalCount ?? 0}
-            icon={AlertTriangle}
-            iconClassName="text-destructive"
-            isLoading={isPendingCancellationsLoading}
-            isError={isPendingCancellationsError}
-          />
-        </div>
+        {authUser?.role === "admin" && (
+          <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+            <StatCard
+              title="Net Revenue (This Month)"
+              value={`₱${formatCurrencyAmount(salesAnalytics?.totalRevenue.netRevenue ?? 0)}`}
+              icon={TrendingUp}
+              iconClassName="text-green-600"
+              isLoading={isSalesLoading}
+              isError={isSalesError}
+            />
+            <StatCard
+              title="Total Transactions (This Month)"
+              value={salesAnalytics?.totalRevenue.totalTransactions ?? 0}
+              icon={ShoppingBag}
+              iconClassName="text-primary"
+              isLoading={isSalesLoading}
+              isError={isSalesError}
+            />
+            <StatCard
+              title="Active Subscriptions"
+              value={customerStats?.activeSubscriptions ?? 0}
+              icon={Users}
+              iconClassName="text-blue-600"
+              isLoading={isCustomerStatsLoading}
+              isError={isCustomerStatsError}
+            />
+            <StatCard
+              title="Pending Cancellations"
+              value={pendingCancellations?.totalCount ?? 0}
+              icon={AlertTriangle}
+              iconClassName="text-destructive"
+              isLoading={isPendingCancellationsLoading}
+              isError={isPendingCancellationsError}
+            />
+          </div>
+        )}
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-lg">Inventory Status</h1>
           <Card>
@@ -252,7 +256,11 @@ export default function AdminDashboardPage() {
                   variant="outline"
                   size="sm"
                   className="w-full sm:w-auto"
-                  onClick={() => navigate("/admin/inventory/purchase-requests")}
+                  onClick={() => {
+                    const basePath =
+                      authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+                    navigate(`${basePath}/inventory/purchase-requests`);
+                  }}
                   disabled={!stockAlertTableData?.rows?.length}
                 >
                   View All PRs
@@ -339,7 +347,11 @@ export default function AdminDashboardPage() {
           generatePR.mutate(
             {},
             buildCallbacks("create", "Purchase Request", {
-              onSuccess: () => navigate("/admin/inventory/purchase-requests"),
+              onSuccess: () => {
+                const basePath =
+                  authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+                navigate(`${basePath}/inventory/purchase-requests`);
+              },
             }),
           );
         }}

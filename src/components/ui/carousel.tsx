@@ -55,7 +55,7 @@ function Carousel({
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },
-    plugins
+    plugins,
   );
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
@@ -84,7 +84,7 @@ function Carousel({
         scrollNext();
       }
     },
-    [scrollPrev, scrollNext]
+    [scrollPrev, scrollNext],
   );
 
   React.useEffect(() => {
@@ -144,7 +144,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
         className={cn(
           "flex",
           orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          className
+          className,
         )}
         {...props}
       />
@@ -163,7 +163,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation === "horizontal" ? "pl-4" : "pt-4",
-        className
+        className,
       )}
       {...props}
     />
@@ -180,10 +180,10 @@ function CarouselPrevious({
 
   const svgSizeClass =
     size === "icon-sm"
-      ? "size-20 md:size-40 lg:size-56 xl:size-72"
+      ? "size-20 md:size-40 lg:size-52 xl:size-72"
       : size === "icon-lg"
-      ? "size-48 md:size-56"
-      : "size-28 md:size-32 lg:size-40";
+        ? "size-48 md:size-56"
+        : "size-28 md:size-32 lg:size-40";
 
   return (
     <Button
@@ -195,7 +195,7 @@ function CarouselPrevious({
         orientation === "horizontal"
           ? "-top-112 right-40 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
+        className,
       )}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
@@ -219,8 +219,8 @@ function CarouselNext({
     size === "icon-sm"
       ? "size-32 md:size-56 lg:size-80 xl:size-100"
       : size === "icon-lg"
-      ? "size-48 md:size-56"
-      : "size-28 md:size-32 lg:size-40";
+        ? "size-48 md:size-56"
+        : "size-28 md:size-32 lg:size-40";
 
   return (
     <Button
@@ -232,7 +232,7 @@ function CarouselNext({
         orientation === "horizontal"
           ? "-top-112 -right-12 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        className
+        className,
       )}
       disabled={!canScrollNext}
       onClick={scrollNext}

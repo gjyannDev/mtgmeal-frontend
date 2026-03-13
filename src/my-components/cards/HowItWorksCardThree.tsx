@@ -5,7 +5,7 @@ export default function HowItWorksCardThree() {
   return (
     <div className="flex items-center ">
       <div>
-        <Card className="py-[41.5px] px-12 w-full bg-card-two border-none rounded-none md:py-56 lg:py-56 lg:px-8 lg:w-228 lg:h-[364px]">
+        <Card className="py-[41.5px] px-12 w-full bg-card-two border-none rounded-none md:py-56 lg:py-56 lg:px-8 lg:w-256 lg:h-[364px]">
           <CardContent className="p-0 m-0 flex flex-col items-center text-center ">
             <div className="flex flex-col gap-12 md:gap-20 lg:gap-24">
               <div>

@@ -16,10 +16,10 @@ export default function ChooseUsCardsFive() {
         </Card>
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-[11.5px] font-bold md:text-base lg:text-xl lg:max-w-200">
+        <h2 className="font-display text-[11.5px] font-bold md:text-base lg:text-xl">
           Hassle-Free and Convenient
         </h2>
-        <p className="font-body text-[9.5px] text-black-secondary font-medium md:text-sm lg:text-lg lg:max-w-220">
+        <p className="font-body text-[9.5px] text-black-secondary font-medium md:text-sm lg:text-lg lg:max-w-md">
           Forget about meal prep and grocery shopping. We’ve got you covered
           with delicious meals delivered straight to your door. All you have to
           do is eat!

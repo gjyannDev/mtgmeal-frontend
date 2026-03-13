@@ -106,6 +106,22 @@ export const kitchenRoutes: RouteObject = {
               }),
             },
             {
+              path: "inventory/purchase-requests",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/PurchaseRequestPage")
+                ).default,
+              }),
+            },
+            {
+              path: "inventory/purchase-requests/:id",
+              lazy: async () => ({
+                Component: (
+                  await import("@/modules/inventory/pages/PurchaseRequestDetailPage")
+                ).default,
+              }),
+            },
+            {
               path: "notifications",
               lazy: async () => ({
                 Component: (

@@ -48,6 +48,10 @@ export const KITCHEN_HEADER_CONFIG: Record<
     title: "Meal Library",
     description: "Create and Manage inventory meals",
   },
+  "/kitchen/inventory/purchase-requests": {
+    title: "Purchase Request",
+    description: "View All of the purchase request.",
+  },
   "/kitchen/notifications": {
     title: "Notifications",
     description: "Manage notifications.",
@@ -126,6 +130,12 @@ export const KITCHEN_MAIN_ITEMS = [
         description: "Description",
         key: "inventory-meals",
         url: "/kitchen/inventory/meal-library",
+      },
+      {
+        title: "Purchase Request",
+        description: "Description",
+        key: "purchase-request",
+        url: "/kitchen/inventory/purchase-requests",
       },
     ],
   },

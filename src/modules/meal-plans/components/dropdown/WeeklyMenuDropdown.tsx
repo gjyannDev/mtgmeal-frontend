@@ -9,6 +9,7 @@ import {
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { navigate } from "@/lib/navigation";
 import { useDeleteWeeklyMenu } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import type { WeeklyMenuDropDownProps } from "@/modules/meal-plans/types/meal.plan.types";
 import type { WeeklyMenuDetailData } from "@/modules/meal-plans/meal-plans.schema";
 import { CustomDialog } from "@/my-components/dialog/CustomDialog";
@@ -22,6 +23,7 @@ import WeeklyMenuPDF from "../pdf/WeeklyMenuPDF";
 export default function WeeklyMenuDropdown({
   weeklyMenu,
 }: WeeklyMenuDropDownProps) {
+  const { data: authUser } = useAuthUser();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -42,7 +44,8 @@ export default function WeeklyMenuDropdown({
   };
 
   const handleEdit = () => {
-    navigate(`/admin/weekly-menu-builder/${weeklyMenu._id}/edit`);
+    const basePath = authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+    navigate(`${basePath}/weekly-menu-builder/${weeklyMenu._id}/edit`);
   };
 
   const handleDownloadPdf = async () => {

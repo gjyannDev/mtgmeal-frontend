@@ -15,8 +15,9 @@ export default function CustomerReviewCard() {
   const reviews = [
     {
       id: 1,
-      description: "Thank you sa araw-araw na sakit ng ulo, Ghian. ",
-      name: "Des",
+      description:
+        "Very impressed with the food quality. The grilled items were juicy and flavorful. The Asian menu last week added a nice variety too.",
+      name: "Deserre Vinluan",
       avatarIcon: "",
     },
     {
@@ -67,11 +68,11 @@ export default function CustomerReviewCard() {
             <div>
               <CarouselPrevious
                 size="icon-sm"
-                className="-mr-16 md:mr-24 lg:mr-56"
+                className="-mr-16 md:mr-24 lg:mr-156"
               />
               <CarouselNext
                 size="icon-sm"
-                className="mr-[1.5px] md:mr-12 lg:mr-24"
+                className="mr-[1.5px] md:mr-12 lg:mr-100"
               />
             </div>
           </Carousel>

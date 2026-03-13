@@ -19,6 +19,7 @@ import {
   useUpdatePurchaseRequestStatus,
   useUpdateDraftItems,
 } from "@/modules/inventory/queries/purchase-request.queries";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { useMutationCallbacks } from "@/hooks/use-mutation-callbacks";
 import { cn } from "@/lib/utils";
 import { pdf } from "@react-pdf/renderer";
@@ -48,6 +49,7 @@ const STATUS_BADGE_STYLE: Record<string, string> = {
 export default function PurchaseRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { data: authUser } = useAuthUser();
   const [isEditing, setIsEditing] = useState(false);
   const [editedQtys, setEditedQtys] = useState<Record<string, string>>({});
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -87,7 +89,11 @@ export default function PurchaseRequestDetailPage() {
           variant="ghost"
           size="sm"
           className="w-fit"
-          onClick={() => navigate("/admin/inventory/purchase-requests")}
+          onClick={() => {
+            const basePath =
+              authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+            navigate(`${basePath}/inventory/purchase-requests`);
+          }}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Purchase Requests
@@ -190,7 +196,11 @@ export default function PurchaseRequestDetailPage() {
             variant="ghost"
             size="sm"
             className="bg-none"
-            onClick={() => navigate("/admin/inventory/purchase-requests")}
+            onClick={() => {
+              const basePath =
+                authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+              navigate(`${basePath}/inventory/purchase-requests`);
+            }}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Purchase Requests

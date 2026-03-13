@@ -64,60 +64,71 @@ export default function AboutPage() {
               Fueling your journey with fresh, tasty meals made just for you.
             </p>
           </div>
-          <div className="lg:mt-48 lg:flex lg:flex-row lg:gap-64 lg:items-center xl:gap-96">
-            <div>
-              <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.25px] bg-line-primary mt-20 md:mt-16 lg:h-[2.5px] xl:mt-20 xl:w-[712px] xl:h-[3px]">
+
+          <div className="main-container lg:mt-48 lg:flex lg:flex-row lg:gap-16 lg:items-center xl:gap-24">
+            {/* Stats lines section */}
+            <div className="flex-1 min-w-0">
+              {/* Stat 1 */}
+              <div className="relative w-full h-[1.25px] bg-line-primary mt-20 md:mt-16 lg:h-[2.5px] xl:mt-20 xl:h-[3px]">
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45 lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
               </div>
-              <div className="flex items-baseline gap-2 ml-48 md:justify-center md:gap-20 md:translate-y-12 lg:ml-108 lg:justify-start xl:ml-172">
-                <h1 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
+              <div className="flex items-baseline gap-2 pl-12 md:pl-16 lg:pl-20 xl:pl-24">
+                <h2 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
                   2
-                </h1>
+                </h2>
                 <p className="font-body text-[10px] text-black-secondary font-medium md:text-base lg:text-lg xl:text-2xl">
                   types of meals tailored for your fitness goals
                 </p>
               </div>
-              <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.50px] bg-line-primary md:mt-20 lg:h-[2.5px] xl:w-[712px] xl:h-[3.5px]">
+
+              {/* Stat 2 */}
+              <div className="relative w-full h-[1.50px] bg-line-primary lg:h-[2.5px] xl:h-[3.5px]">
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rounded-full lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
               </div>
-              <div className="flex items-baseline gap-2 ml-48 md:ml-196 md:gap-20 md:translate-y-12 lg:ml-108 lg:justify-start xl:ml-172">
-                <h1 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
+              <div className="flex items-baseline gap-2 pl-12 md:pl-16 lg:pl-20 xl:pl-24">
+                <h2 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
                   4
-                </h1>
+                </h2>
                 <p className="font-body text-[10px] text-black-secondary font-medium md:text-base lg:text-lg xl:text-2xl">
                   years of meal planning experience
                 </p>
               </div>
-              <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.25px] bg-line-primary md:mt-20 lg:h-[2.5px] xl:w-[712px] xl:h-[3px]">
+
+              {/* Stat 3 */}
+              <div className="relative w-full h-[1.25px] bg-line-primary lg:h-[2.5px] xl:h-[3px]">
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45 lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
               </div>
-              <div className="flex items-baseline gap-2 ml-48 md:ml-196 md:gap-20 md:translate-y-12 lg:ml-108 lg:justify-start xl:ml-172">
-                <h1 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
+              <div className="flex items-baseline gap-2 pl-12 md:pl-16 lg:pl-20 xl:pl-24">
+                <h2 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
                   8
-                </h1>
+                </h2>
                 <p className="font-body text-[10px] text-black-secondary font-medium md:text-base lg:text-lg xl:text-2xl">
                   areas now served across the Philippines
                 </p>
               </div>
-              <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.50px] bg-line-primary md:mt-20 lg:h-[3px] xl:w-[712px] xl:h-[3.5px]">
+
+              {/* Stat 4 */}
+              <div className="relative w-full h-[1.50px] bg-line-primary lg:h-[3px] xl:h-[3.5px]">
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rounded-full lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
               </div>
-              <div className="flex items-baseline gap-2 md:ml-100 md:gap-20 md:translate-y-12 lg:ml-12 lg:justify-start xl:ml-32">
-                <h1 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
+              <div className="flex items-baseline gap-2 pl-4 md:pl-8 lg:pl-4 xl:pl-8">
+                <h2 className="font-body text-4xl font-semibold md:text-5xl xl:text-7xl">
                   2,5k+
-                </h1>
+                </h2>
                 <p className="font-body text-[10px] text-black-secondary font-medium md:text-base lg:text-lg xl:text-2xl">
                   meals delivered monthly
                 </p>
               </div>
-              <div className="relative w-full lg:w-[524px] lg:ml-0 h-[1.25px] bg-line-primary md:mt-20 lg:h-[2.5px] xl:w-[712px] xl:h-[3.5px]">
+              <div className="relative w-full h-[1.25px] bg-line-primary lg:h-[2.5px] xl:h-[3.5px]">
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-line-primary rotate-45 lg:w-2 lg:h-2 xl:w-3.5 xl:h-3.5"></span>
               </div>
             </div>
-            <div className="mt-16 md:mt-20 lg:text-right lg:flex lg:flex-col lg:items-end lg:gap-8">
-              <h1 className="font-display text-base max-w-3xs font-bold md:text-lg lg:text-3xl lg:max-w-2xl xl:text-4xl xl:max-w-md">
+
+            {/* Right text section */}
+            <div className="flex-1 min-w-0 mt-16 md:mt-20 lg:text-right lg:flex lg:flex-col lg:items-end lg:gap-8">
+              <h2 className="font-display text-base font-bold md:text-lg lg:text-3xl xl:text-4xl xl:max-w-md">
                 How We Help You Eat Better
-              </h1>
+              </h2>
               <p className="font-body text-sm text-black-secondary font-medium mt-4 md:text-base lg:text-2xl xl:text-3xl xl:max-w-lg">
                 We create fresh, portioned meals tailored to your health goals
                 and deliver them straight to your door. Eating better has never

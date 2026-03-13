@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { navigate } from "@/lib/navigation";
 import { weeklyMenuColumns } from "@/modules/meal-plans/components/table/weekly.menu.columns";
 import { useGetWeeklyMenuTableData } from "@/modules/meal-plans/queries/meal.plan.queries";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { DataTable } from "@/my-components/ui/data-table";
 import { DataTablePagination } from "@/my-components/ui/data-table-paginated";
 import {
@@ -16,6 +17,7 @@ import WeeklyMenuDetailDialog from "@/modules/meal-plans/components/dialog/Weekl
 import type { WeeklyMenuTableData } from "@/modules/meal-plans/meal-plans.schema";
 
 export default function WeeklyMenuBuilderPage() {
+  const { data: authUser } = useAuthUser();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -62,7 +64,11 @@ export default function WeeklyMenuBuilderPage() {
         <Button
           variant="default"
           size="sm"
-          onClick={() => navigate("/admin/weekly-menu-builder/create-menu")}
+          onClick={() => {
+            const basePath =
+              authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+            navigate(`${basePath}/weekly-menu-builder/create-menu`);
+          }}
         >
           <PlusIcon className="mr-2 h-4 w-4" />
           New Weekly Menu

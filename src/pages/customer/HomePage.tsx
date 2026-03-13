@@ -77,7 +77,7 @@ export default function HomePage() {
               <ChooseUsCards />
               <ChooseUsCardsTwo />
             </div>
-            <div className="lg:flex lg:justify-start lg:-mt-100">
+            <div className="lg:flex lg:justify-start lg:-mt-120">
               <ChooseUsCardsThree />
             </div>
             <div className="lg:flex lg:flex-col">
@@ -168,28 +168,28 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hidden lg:flex lg: lg:columns-4 lg:relative lg:justify-around">
-            <div className="lg:absolute lg:-left-12 lg:-bottom-[588px]">
+            <div className="lg:absolute lg:-left-4 lg:-bottom-[580px]">
               <img
                 src={ArrowOneImage}
                 alt="Arrow One"
                 loading="lazy"
-                className="lg:rotate-x-368 lg:rotate-y-20 lg:-rotate-z-10 lg:w-xs lg:h-172"
+                className="lg:rotate-x-380 lg:rotate-y-20 lg:-rotate-z-10 lg:w-sm lg:h-172"
               />
             </div>
-            <div className="lg:absolute lg:right-[432px] lg:-bottom-[372px]">
+            <div className="lg:absolute lg:right-[532px] lg:-bottom-[372px]">
               <img
                 src={ArrowTwoImage}
                 alt="Arrow Two"
                 loading="lazy"
-                className="lg:rotate-x-336 lg:-rotate-z-8 lg:w-68"
+                className="lg:rotate-x-336 lg:-rotate-z-8 lg:w-80"
               />
             </div>
-            <div className="lg:absolute lg:right-112 lg:top-32">
+            <div className="lg:absolute lg:right-148 lg:top-32">
               <img
                 src={ArrowThreeImage}
                 alt="Arrow Three"
                 loading="lazy"
-                className="lg:h-132 lg:rotate-x-356 lg:rotate-y-25 lg:w-[324px] lg:rotate-z-8"
+                className="lg:h-132 lg:rotate-x-356 lg:rotate-y-25 lg:w-[380px] lg:rotate-z-8"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <div className="hidden lg:flex justify-center gap-[340px] -mt-[320px]">
+          <div className="hidden lg:flex justify-center gap-[396px] -mt-[320px]">
             <div className="">
               <img
                 src={PhotoOneImg}

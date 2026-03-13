@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Item, ItemContent, ItemDescription } from "@/components/ui/item";
 import { cn } from "@/lib/utils";
 import type { NotificationItemParams } from "@/modules/notifications/types/notification.types";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import {
   formatRelativeTime,
   getNotificationIcon,
@@ -40,6 +41,7 @@ export default function NotificationItem({
   const isUnread = notification.status === "unread";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: authUser } = useAuthUser();
 
   const { mutate: markAsRead } = useMarkAsRead();
 
@@ -53,7 +55,12 @@ export default function NotificationItem({
   const handleActionClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (notification.actionUrl) {
-      navigate(notification.actionUrl);
+      // Transform /admin/ URLs to /kitchen/ for kitchen users
+      let targetUrl = notification.actionUrl;
+      if (authUser?.role === "kitchen" && targetUrl.includes("/admin/")) {
+        targetUrl = targetUrl.replace("/admin/", "/kitchen/");
+      }
+      navigate(targetUrl);
     }
 
     if (notification.status === "unread") {

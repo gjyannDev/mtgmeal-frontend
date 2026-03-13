@@ -11,6 +11,7 @@ import {
 import { ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuthUser } from "@/modules/user/queries/user.queries";
 import { purchaseRequestColumns } from "../components/table/purchase-request.columns";
 import {
   useGeneratePurchaseRequest,
@@ -24,6 +25,7 @@ import { CustomDialog } from "@/my-components/dialog/CustomDialog";
 
 export default function PurchaseRequestPage() {
   const navigate = useNavigate();
+  const { data: authUser } = useAuthUser();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -60,7 +62,8 @@ export default function PurchaseRequestPage() {
   });
 
   const handleRowClick = (row: PurchaseRequestData) => {
-    navigate(`/admin/inventory/purchase-requests/${row._id}`);
+    const basePath = authUser?.role === "kitchen" ? "/kitchen" : "/admin";
+    navigate(`${basePath}/inventory/purchase-requests/${row._id}`);
   };
 
   return (

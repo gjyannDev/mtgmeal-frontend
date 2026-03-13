@@ -16,10 +16,10 @@ export default function ChooseUsCardsThree() {
         </Card>
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-[11.5px] font-bold md:text-base lg:text-xl lg:max-w-200">
+        <h2 className="font-display text-[11.5px] font-bold md:text-base lg:text-xl">
           Simple and Secure Ordering
         </h2>
-        <p className="font-body text-[9.5px] text-black-secondary font-medium md:text-sm lg:text-lg lg:max-w-232">
+        <p className="font-body text-[9.5px] text-black-secondary font-medium md:text-sm lg:text-lg lg:max-w-md">
           Ordering is quick, easy, and secure. Plus, with automated updates and
           reminders, you’ll always stay on track with your plan.
         </p>
