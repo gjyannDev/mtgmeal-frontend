@@ -1,1 +1,0 @@
-import{j as o}from"./vendor-query-Baa0D19n.js";import{c as s}from"./index-BOj8K1nF.js";function r({className:t,...e}){return o.jsx("div",{"data-slot":"skeleton",className:s("bg-accent animate-pulse rounded-md",t),...e})}export{r as S};
