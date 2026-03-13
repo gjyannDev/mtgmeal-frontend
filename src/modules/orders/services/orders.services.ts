@@ -157,6 +157,19 @@ export class OrderService {
     return apiClient.patch(`${this.adminBasePath}/orders/bulk-status`, data);
   };
 
+  bulkUpdateOrderStatusByFilter = (data: {
+    kitchenDate: string;
+    deliveryArea?: string;
+    deliveryWindow?: string;
+    customerNotes?: "with_notes" | "without_notes";
+    orderStatus: "in_kitchen" | "prepared";
+  }) => {
+    return apiClient.patch(
+      `${this.adminBasePath}/orders/bulk-status/by-filter`,
+      data,
+    );
+  };
+
   // ============ Allergy Report Services ============
   downloadAllergyReport = async (params: {
     kitchenDate: string;

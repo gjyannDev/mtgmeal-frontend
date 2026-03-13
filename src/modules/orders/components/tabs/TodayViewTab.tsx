@@ -15,6 +15,7 @@ import { useFormContext } from "react-hook-form";
 import {
   useGetDKVOrdersTableData,
   useBulkUpdateOrderStatus,
+  useBulkUpdateOrderStatusByFilter,
 } from "../../queries/orders.queries";
 import { kitchenViewColumns } from "../table/kitchen-view.columns";
 import type {
@@ -59,6 +60,9 @@ export default function TodayViewTab() {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [pendingUpdateScope, setPendingUpdateScope] = useState<
+    "selected" | "all" | null
+  >(null);
   const [selectedOrder, setSelectedOrder] =
     useState<DailyKitchenViewTableData | null>(null);
   const [isDownloadingReport, setIsDownloadingReport] = useState(false);
@@ -67,6 +71,7 @@ export default function TodayViewTab() {
     entityName: "Orders",
     onClose: () => {
       setIsDialogOpen(false);
+      setPendingUpdateScope(null);
       setRowSelection({});
     },
   });
@@ -85,6 +90,8 @@ export default function TodayViewTab() {
     pageSize,
   });
   const { mutate: bulkUpdateStatus } = useBulkUpdateOrderStatus();
+  const { mutate: bulkUpdateStatusByFilter } =
+    useBulkUpdateOrderStatusByFilter();
   const deliveryAreaOptions = mapDeliveryAreasToOptions(getAllDeliveryArea);
 
   const customerOrdersTable = useReactTable({
@@ -133,16 +140,42 @@ export default function TodayViewTab() {
 
   const selectedRows = customerOrdersTable.getSelectedRowModel().rows;
   const selectedCount = selectedRows.length;
-  const hasData = customerOrdersTable.getRowModel().rows.length > 0;
+  const totalMatchingCount = DKVData?.ordersData.totalCount ?? 0;
+  const hasData = totalMatchingCount > 0;
+  const dialogTargetCount =
+    pendingUpdateScope === "all" ? totalMatchingCount : selectedCount;
 
   const handleBulkUpdateStatus = () => {
-    if (!targetStatus) return;
+    if (!targetStatus || !pendingUpdateScope) return;
 
-    const orderIds = selectedRows.map((r) => r.original.id);
+    const normalizedCustomerNotes =
+      customerNotes === "with_notes" || customerNotes === "without_notes"
+        ? customerNotes
+        : undefined;
 
-    bulkUpdateStatus(
-      { orderIds, orderStatus: targetStatus },
-      buildCallbacks("update", `${orderIds.length} order(s)`),
+    if (pendingUpdateScope === "selected") {
+      const orderIds = selectedRows.map((r) => r.original.id);
+      if (orderIds.length === 0) return;
+
+      bulkUpdateStatus(
+        { orderIds, orderStatus: targetStatus },
+        buildCallbacks("update", `${orderIds.length} order(s)`),
+      );
+
+      return;
+    }
+
+    if (!kitchenDate) return;
+
+    bulkUpdateStatusByFilter(
+      {
+        kitchenDate,
+        deliveryArea: deliveryArea || undefined,
+        deliveryWindow: deliveryWindow || undefined,
+        customerNotes: normalizedCustomerNotes,
+        orderStatus: targetStatus,
+      },
+      buildCallbacks("update", `${totalMatchingCount} order(s)`),
     );
   };
 
@@ -201,7 +234,7 @@ export default function TodayViewTab() {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         title="Update Order Status"
-        description={`Are you sure you want to update ${selectedCount} order${selectedCount > 1 ? "s" : ""} to "${targetStatus === "in_kitchen" ? "In Kitchen" : "Prepared"}"?`}
+        description={`Are you sure you want to update ${dialogTargetCount} order${dialogTargetCount > 1 ? "s" : ""} to "${targetStatus === "in_kitchen" ? "In Kitchen" : "Prepared"}"?`}
         confirmText="Confirm"
         cancelText="Cancel"
         variant="default"
@@ -210,7 +243,7 @@ export default function TodayViewTab() {
       <div>{/* Put the cards in here */}</div>
       <div>{/* Put the second cards in here */}</div>
       <div className="flex flex-col gap-24 pt-12">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div className="flex flex-col sm:justify-between gap-16">
           {/* Left group: Delivery filters */}
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <SelectField
@@ -261,11 +294,31 @@ export default function TodayViewTab() {
                 size="sm"
                 type="button"
                 className="w-full sm:w-auto gap-2"
-                onClick={() => setIsDialogOpen(true)}
+                onClick={() => {
+                  setPendingUpdateScope("selected");
+                  setIsDialogOpen(true);
+                }}
                 disabled={selectedCount === 0 || !targetStatus}
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                Update Status
+                Update Selected
+              </Button>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-sm invisible select-none">_</span>
+              <Button
+                size="sm"
+                type="button"
+                className="w-full sm:w-auto gap-2"
+                onClick={() => {
+                  setPendingUpdateScope("all");
+                  setIsDialogOpen(true);
+                }}
+                disabled={!hasData || !targetStatus}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                Update All Order
               </Button>
             </div>
 

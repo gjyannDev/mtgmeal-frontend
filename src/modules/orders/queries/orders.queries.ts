@@ -194,6 +194,25 @@ export const useBulkUpdateOrderStatus = () => {
   });
 };
 
+export const useBulkUpdateOrderStatusByFilter = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: {
+      kitchenDate: string;
+      deliveryArea?: string;
+      deliveryWindow?: string;
+      customerNotes?: "with_notes" | "without_notes";
+      orderStatus: "in_kitchen" | "prepared";
+    }) => orderService.bulkUpdateOrderStatusByFilter(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.order.lists(),
+      });
+    },
+  });
+};
+
 // ============ On-Hold Order Queries ============
 export const useGetOnHoldOrders = (filters: OnHoldOrdersFilterValue) => {
   return useQuery<PaginatedOnHoldOrderResponse, Error>({
