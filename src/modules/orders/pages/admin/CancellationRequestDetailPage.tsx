@@ -398,12 +398,6 @@ export default function CancellationRequestDetailPage() {
                     {subscription.daysOccurences} days
                   </p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Payment ID</p>
-                  <p className="font-mono text-xs truncate">
-                    {request.paymentIntentId}
-                  </p>
-                </div>
               </div>
             </CardContent>
           </Card>
