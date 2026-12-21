@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import Nutrition from "@/assets/images/Nutrition.png";
+import Nutrition from "@/assets/images/nutrition.png";
 
 export default function HowItWorksCardTwo() {
   return (
