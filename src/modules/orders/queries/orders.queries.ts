@@ -22,6 +22,7 @@ import type {
 import { transformedDKVOrdersTableData } from "../utils/orders.utils";
 import { orderService } from "@/modules/orders/services/orders.services";
 import { orderKeys } from "@/modules/orders/queries/orders.keys";
+import { useAuthUserStore } from "@/modules/user/stores/user.stores";
 
 export const useGetDKVOrdersTableData = (
   filters: DKVOrdersTableFilterValue,
@@ -170,9 +171,12 @@ export const useGetDeliveredOrderById = (taskId: string) => {
 // ==================== SUBSCRIPTION QUERIES ====================
 
 export const useGetWeeklySubscriptionCounts = () => {
+  const { user } = useAuthUserStore();
+
   return useQuery<WeeklySubscriptionCount[], Error>({
     queryKey: orderKeys.subscription.weeklyCounts(),
     queryFn: () => orderService.getWeeklySubscriptionCounts(),
+    enabled: !!user, // needs login; a 401 here would send guests to sign-in
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
 };
